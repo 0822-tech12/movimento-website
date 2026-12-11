@@ -2,11 +2,12 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff">
-  <meta name="description" content="우리 반의 시와 그림, 사진을 한 권의 문집으로 만듭니다. 모비멘토의 문집 견본을 펼쳐보고 교재·행사 인쇄물·영상 제작도 만나보세요.">
-  <title>모비멘토 | 학교 문집·교재와 제작 서비스</title>
+  <meta name="description" content="우리 반의 시와 그림, 사진을 한 권의 문집으로 만듭니다. 모비멘토의 문집 견본을 펼쳐보고 교재·행사 인쇄물·영상·홈페이지 제작도 만나보세요.">
+  <title>모비멘토 | 학교 문집·인쇄·홈페이지 제작</title>
   <link rel="canonical" href="https://www.movimento.co.kr/">
   <link rel="icon" type="image/png" href="assets/movimento-symbol.png">
   <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="detail.css"><link rel="stylesheet" href="ledger.css"><link rel="stylesheet" href="workbench.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="print-directory.css"><link rel="stylesheet" href="book-guide.css">
+  <link rel="stylesheet" href="web-production.css">
   <style>.wordmark { filter:url(#wordmark-paper) }</style>
   <script defer src="detail.js"></script><script defer src="experience.js"></script><script defer src="campaign.js"></script><script defer src="print-directory.js"></script><script defer src="book-guide.js"></script><script defer src="site.js"></script>
 </head>
@@ -16,7 +17,7 @@
   <header class="mast"><div class="nav-row">
     <a href="#home" class="brand" aria-label="모비멘토 홈"><img class="wordmark" src="assets/movimento-wordmark.png" alt="Movimento 모비멘토" width="1304" height="259"></a>
     <nav id="primary-nav" class="primary-nav" aria-label="주 메뉴">
-      <a href="#books" data-nav="books">문집·교재</a><a href="#print" data-nav="print">인쇄 품목</a><a href="#events" data-nav="events">행사 인쇄물</a><a href="#media" data-nav="media">영상·음악</a><a class="nav-about" href="#about" data-nav="about">회사소개</a>
+      <a href="#books" data-nav="books">문집·교재</a><a href="#print" data-nav="print">인쇄 품목</a><a href="#events" data-nav="events">행사 인쇄물</a><a href="#media" data-nav="media">영상·음악</a><a href="web-production.html">홈페이지 제작</a><a class="nav-about" href="#about" data-nav="about">회사소개</a>
     </nav>
     <a class="nav-contact" href="#order/start" data-nav="order">제작 안내</a>
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="전체 메뉴 열기"><span></span><span></span></button>
@@ -73,7 +74,7 @@
     </section>
     <section id="services" class="catalog wrap" aria-labelledby="services-heading">
       <div class="catalog-head"><h2 id="services-heading" tabindex="-1">제작 분야</h2>
-      <div class="service-filter" role="group" aria-label="서비스 분야 선택"><button type="button" data-filter="all" aria-pressed="true">전체</button><button type="button" data-filter="print" aria-pressed="false">인쇄·제작</button><button type="button" data-filter="media" aria-pressed="false">영상·음악</button><button type="button" data-filter="software" aria-pressed="false" hidden>개발 중인 소프트웨어</button></div></div>
+      <div class="service-filter" role="group" aria-label="서비스 분야 선택"><button type="button" data-filter="all" aria-pressed="true">전체</button><button type="button" data-filter="print" aria-pressed="false">인쇄·제작</button><button type="button" data-filter="media" aria-pressed="false">영상·음악</button><button type="button" data-filter="website" aria-pressed="false">홈페이지</button><button type="button" data-filter="software" aria-pressed="false" hidden>개발 중인 소프트웨어</button></div></div>
       <div class="service-list">
         <article class="product-card" data-kind="print"><a href="#books">
           <div class="product-art"><img src="assets/campaign/books-product.webp" alt="" loading="lazy" width="1120" height="840"></div>
@@ -90,6 +91,11 @@
         <article class="product-card" data-kind="media"><a href="#media">
           <div class="product-art"><img src="assets/campaign/media-product.webp" alt="" loading="lazy" width="1200" height="900"></div>
           <h3>영상·음악 제작</h3><p>제품·단체 소개영상과 노래</p></a></article>
+        <article class="product-card website-card" data-kind="website"><a href="web-production.html">
+          <div class="product-art" aria-hidden="true"><div class="website-art">
+            <div class="website-art-browser"><div class="website-art-toolbar"><i></i><i></i><i></i></div><div class="website-art-nav"><b>우리동네 문화센터</b><span>센터 소개　 소식</span></div><div class="website-art-banner"><strong>동네에서 만나는<br>새로운 배움</strong></div><div class="website-art-list"><b>센터 소식</b><span>여름 프로그램 참여 안내</span></div></div>
+            <div class="website-art-phone"><i></i><b>우리동네 문화센터</b><div>동네에서 만나는<br>새로운 배움</div><span>센터 소식</span></div>
+          </div></div><h3>홈페이지 제작·유지관리</h3><p>학교·기관·기업 홈페이지의 신규 제작과 개편</p></a></article>
       </div><span id="filter-status" class="sr-only" role="status"></span>
     </section>
     <section class="features" aria-label="분야별 제품 이야기">
@@ -105,13 +111,13 @@
       </article>
     </section>
     <section class="company-support wrap" aria-label="회사소개 및 고객지원">
-      <div><p class="category">모비멘토 소개</p><h2>필요한 일이 더<br>수월하게 이루어지도록.</h2><p>문집을 엮는 선생님, 축제를 준비하는 담당자와 함께 책의 첫 장과 행사장의 첫인상을 만듭니다.</p><a class="underlink" href="#about">모비멘토가 일하는 방식</a></div>
+      <div><p class="category">모비멘토 소개</p><h2>필요한 일이 더<br>수월하게 이루어지도록.</h2><p>문집을 엮는 선생님, 행사를 준비하는 담당자, 기관을 알리는 운영자와 함께 책과 인쇄물, 홈페이지를 만듭니다.</p><a class="underlink" href="#about">모비멘토가 일하는 방식</a></div>
       <div><p class="category">문집 주문</p><h2>우리 반 문집,<br>어디서부터 시작할까요?</h2><p>아이들이 쓴 글을 모으나요, 사진을 엮나요? 책에 담을 내용부터 고르면 어울리는 종이와 제본을 비교할 수 있습니다.</p><a class="underlink" href="#books/guide">원고에 맞는 사양 찾기</a></div>
     </section>
   </main>
   <footer class="foot"><div class="foot-grid wrap">
     <div class="foot-brand"><a href="#home" aria-label="모비멘토 홈"><img class="wordmark" src="assets/movimento-wordmark.png" width="1304" height="259" alt="Movimento 모비멘토"></a><p>모비멘토 주식회사</p></div>
-    <nav aria-label="하단 제작 분야"><h2>제작 분야</h2><a href="#books">문집·교재</a><a href="#print">인쇄 품목</a><a href="#events">행사 인쇄물</a><a href="#media">영상·음악 제작</a></nav>
+    <nav aria-label="하단 제작 분야"><h2>제작 분야</h2><a href="#books">문집·교재</a><a href="#print">인쇄 품목</a><a href="#events">행사 인쇄물</a><a href="#media">영상·음악 제작</a><a href="web-production.html">홈페이지 제작·유지관리</a></nav>
     <nav aria-label="회사 및 지원"><h2>회사 및 지원</h2><a href="#about">회사소개</a><a href="notices.html">전자공고</a><a href="#services">전체 제작 분야</a><a href="#software">개발 중인 행정업무 시스템</a></nav>
     </div></footer>
   <dialog class="sample-viewer" aria-labelledby="sample-title">
