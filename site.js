@@ -39,7 +39,7 @@
   window.MovimentoDetail.mountPreviews(main);
   const home = main.innerHTML;
   const pageTitles = {
-    home: "학교 문집·교재와 제작 서비스", services: "제작 분야",
+    home: "문집·인쇄·홈페이지 제작", services: "제작 분야",
     software: "행정 업무 소프트웨어", books: "문집·교재 제작", print: "인쇄 품목", events: "행사 인쇄물",
     media: "영상·음악 제작", about: "모비멘토 소개", notices: "전자공고", inquiry: "문의서 작성", try: "제품 체험", order: "제작 안내", orders: "주문 조회"
   };
