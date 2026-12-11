@@ -55,7 +55,7 @@
     const specs = defaults(slug, catalog);
     const result = guide.querySelector(".bgk-result");
     if (!specs) {
-      result.innerHTML = '<p>이 구성의 용지나 제본이 변경되었습니다. <a class="bgk-text-link" href="#order/books">문집 주문서에서 사양 고르기</a></p>';
+      result.innerHTML = '<p>이 구성의 용지나 제본이 변경되었습니다. <a class="bgk-text-link" href="#order/books">문집 견적 사양 고르기</a></p>';
       return;
     }
     const entries = [
@@ -66,7 +66,7 @@
     result.innerHTML = `<figure class="bgk-studio" data-book-look="${slug}">${p.page}<figcaption>내지 배치 예시</figcaption></figure>
       <div class="bgk-spec"><h3>${p.title}</h3><p class="bgk-reason">${p.reason}</p>
         <dl>${entries.map(([key, value]) => `<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>
-        <a class="bgk-start" href="#order/books/guide/${slug}">이 사양의 제작 안내 <span aria-hidden="true">↗</span></a>
+        <a class="bgk-start" href="#order/books/guide/${slug}">이 구성으로 견적 사양 작성 <span aria-hidden="true">↗</span></a>
       </div>`;
   }
 
@@ -90,7 +90,7 @@
       } catch {
         if (!guide.isConnected) return;
         if (location.protocol === "file:") {
-          area.innerHTML = '<p>로컬 주문사이트를 열면 사양을 비교할 수 있습니다. <a class="bgk-text-link" href="http://127.0.0.1:8794/#books">주문사이트에서 보기</a></p>';
+          area.innerHTML = '<p>제작 사양을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</p>';
         } else {
           area.innerHTML = '<p>책 사양을 불러오지 못했습니다. <button class="bgk-retry" type="button">다시 불러오기</button></p>';
           area.querySelector("button").onclick = load;

@@ -6,12 +6,12 @@
   <title>모비멘토 | 문집·인쇄·홈페이지 제작</title>
   <link rel="canonical" href="https://www.movimento.co.kr/">
   <link rel="icon" type="image/png" href="assets/movimento-symbol.png">
-  <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="detail.css"><link rel="stylesheet" href="ledger.css"><link rel="stylesheet" href="workbench.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="print-directory.css"><link rel="stylesheet" href="book-guide.css">
+  <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="detail.css"><link rel="stylesheet" href="ledger.css"><link rel="stylesheet" href="workbench.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="print-directory.css"><link rel="stylesheet" href="book-guide.css"><link rel="stylesheet" href="order.css?v=20">
   <link rel="stylesheet" href="web-production.css">
   <style>.wordmark { filter:url(#wordmark-paper) }</style>
-  <script defer src="detail.js?v=19"></script><script defer src="experience.js"></script><script defer src="campaign.js"></script><script defer src="print-directory.js"></script><script defer src="book-guide.js"></script><script defer src="site.js?v=19"></script>
+  <script defer src="detail.js?v=20"></script><script defer src="experience.js?v=20"></script><script defer src="campaign.js"></script><script defer src="print-directory.js"></script><script defer src="book-guide.js?v=20"></script><script defer src="order.js?v=20"></script><script defer src="site.js?v=20"></script>
 </head>
-<body>
+<body data-public-quote>
   <a class="skip-content" href="#content">본문으로 바로가기</a>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><filter id="wordmark-paper" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .0625 .125 .1875 .25 .3125 .375 .4375 .5 .5625 .625 .6875 .75 .824 .914 1 1"/><feFuncG type="table" tableValues="0 .0625 .125 .1875 .25 .3125 .375 .4375 .5 .5625 .625 .6875 .75 .824 .914 1 1"/><feFuncB type="table" tableValues="0 .0625 .125 .1875 .25 .3125 .375 .4375 .5 .5625 .625 .6875 .75 .824 .914 1 1"/></feComponentTransfer></filter></defs></svg>
   <header class="mast"><div class="nav-row">
@@ -19,7 +19,7 @@
     <nav id="primary-nav" class="primary-nav" aria-label="주 메뉴">
       <a href="#books" data-nav="books">문집·교재</a><a href="#print" data-nav="print">인쇄 품목</a><a href="#events" data-nav="events">행사 인쇄물</a><a href="#media" data-nav="media">영상·음악</a><a href="web-production.html">홈페이지 제작</a><a class="nav-about" href="#about" data-nav="about">회사소개</a>
     </nav>
-    <a class="nav-contact" href="#order/start" data-nav="order">제작 안내</a>
+    <a class="nav-contact" href="#order/start" data-nav="order">제작 견적</a>
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="전체 메뉴 열기"><span></span><span></span></button>
   </div></header>
   <main id="content" tabindex="-1">
@@ -34,12 +34,12 @@
         <article class="campaign campaign-events" id="campaign-events" data-campaign="events" role="group" aria-roledescription="슬라이드" aria-label="2 / 3 · 행사 인쇄물" hidden>
           <picture><source media="(max-width:700px)" srcset="assets/campaign/events-tall.webp" width="840" height="1120"><img src="assets/campaign/events-wide.webp" width="1920" height="800" loading="lazy" alt="짙은 남색 벽에 걸린 여름 상영회 포스터. 크림색 종이에 찍은 제목 아래로 푸른 물결이 펼쳐진다."></picture>
           <div class="campaign-shell"><div class="campaign-copy"><p>행사 인쇄물</p><h2>멀리서도 보이는<br>우리 행사.</h2>
-            <div class="campaign-links"><a class="button-solid" href="#try/events">행사 인쇄물 체험</a><a class="underlink" href="#order/events">행사 인쇄물 제작 안내</a></div></div></div>
+            <div class="campaign-links"><a class="button-solid" href="#try/events">행사 인쇄물 체험</a><a class="underlink" href="#order/events">행사 인쇄물 견적 사양</a></div></div></div>
         </article>
         <article class="campaign campaign-media" id="campaign-media" data-campaign="media" role="group" aria-roledescription="슬라이드" aria-label="3 / 3 · 영상·음악" hidden>
           <picture><source media="(max-width:700px)" srcset="assets/campaign/media-tall.webp" width="900" height="1200"><img src="assets/campaign/media-wide.webp" width="1920" height="800" loading="lazy" alt="짙은 남색 스튜디오에 놓인 촬영 카메라와 헤드폰."></picture>
           <div class="campaign-shell"><div class="campaign-copy"><p>영상·음악 제작</p><h2>우리의 이야기를<br>영상과 노래로.</h2>
-            <div class="campaign-links"><a class="button-solid" href="#order/video">소개영상 제작 안내</a><a class="underlink" href="#media">제작 분야 보기</a></div></div></div>
+            <div class="campaign-links"><a class="button-solid" href="#order/video">소개영상 견적 사양</a><a class="underlink" href="#media">제작 분야 보기</a></div></div></div>
         </article>
       </div>
       <div class="deck-tools" role="group" aria-label="캠페인 선택 및 재생">
@@ -69,7 +69,7 @@
       <div class="anthology-reading">
         <p class="proof-story">세 줄의 시가 책에 실리면 어떤 모습일까요? 「여름」의 행갈이를 살리고, 맞은편에는 시 속의 나무를 그려 넣었습니다.</p>
         <nav aria-label="문집 견본 목차"><a href="#try/books/spread">시와 그림 펼쳐보기 <span aria-hidden="true">↗</span></a><a href="#try/books/essay">글과 사진 펼쳐보기 <span aria-hidden="true">↗</span></a></nav>
-        <a class="button-solid proof-quote" href="#order/books/seasons">이 문집의 제작 안내</a>
+        <a class="button-solid proof-quote" href="#order/books/seasons">이 문집으로 견적 사양 작성</a>
       </div>
     </section>
     <section id="services" class="catalog wrap" aria-labelledby="services-heading">
@@ -101,12 +101,12 @@
     <section class="features" aria-label="분야별 제품 이야기">
       <article class="feature feature-events">
         <div class="feature-copy"><p class="category">행사 인쇄물</p><h3>입구의 플래카드부터<br>손안의 식순지까지.</h3>
-          <p class="feature-lead">여름 상영회의 현수막, 세로 배너, 식순지를 한 벌로 구성했습니다. 필요한 품목과 수량을 바꿔 우리 행사에 맞춰보세요.</p><div class="feature-links"><a class="button-solid" href="#order/events/screening">이 행사 구성의 제작 안내</a><a class="underlink" href="#events">제작 품목 보기</a></div></div>
+          <p class="feature-lead">여름 상영회의 현수막, 세로 배너, 식순지를 한 벌로 구성했습니다. 필요한 품목과 수량을 바꿔 우리 행사에 맞춰보세요.</p><div class="feature-links"><a class="button-solid" href="#order/events/screening">이 행사 구성으로 견적 사양 작성</a><a class="underlink" href="#events">제작 품목 보기</a></div></div>
         <figure class="feature-art"><img src="assets/campaign/events-feature.webp" alt="여름 상영회 가로 플래카드 아래에 포스터와 배포용 식순지를 함께 놓은 행사장 시안." width="1600" height="800" loading="lazy"></figure>
       </article>
       <article class="feature feature-media">
         <div class="feature-copy"><p class="category">영상·음악 제작</p><h3>어떤 모습으로,<br>어떤 소리로 기억될까.</h3>
-          <p class="feature-lead">제품을 소개하는 한 편의 영상부터 단체의 이야기를 담은 노래까지, 전할 내용과 쓰일 자리에 맞춰 만듭니다.</p><div class="feature-links"><a class="button-solid" href="#order/music">노래 제작 안내</a><a class="underlink" href="#media">제작 분야 보기</a></div></div>
+          <p class="feature-lead">제품을 소개하는 한 편의 영상부터 단체의 이야기를 담은 노래까지, 전할 내용과 쓰일 자리에 맞춰 만듭니다.</p><div class="feature-links"><a class="button-solid" href="#order/music">노래 제작 견적 사양</a><a class="underlink" href="#media">제작 분야 보기</a></div></div>
         <figure class="feature-art"><img src="assets/campaign/media-feature.webp" srcset="assets/campaign/media-audio.webp 960w, assets/campaign/media-feature.webp 1536w" sizes="(max-width:700px) 100vw, 58vw" alt="녹음용 마이크와 믹싱 콘솔이 놓인 녹음 스튜디오." width="1536" height="1024" loading="lazy"></figure>
       </article>
     </section>
@@ -118,7 +118,7 @@
   <footer class="foot"><div class="foot-grid wrap">
     <div class="foot-brand"><a href="#home" aria-label="모비멘토 홈"><img class="wordmark" src="assets/movimento-wordmark.png" width="1304" height="259" alt="Movimento 모비멘토"></a><p>모비멘토 주식회사</p></div>
     <nav aria-label="하단 제작 분야"><h2>제작 분야</h2><a href="#books">문집·교재</a><a href="#print">인쇄 품목</a><a href="#events">행사 인쇄물</a><a href="#media">영상·음악 제작</a><a href="web-production.html">홈페이지 제작·유지관리</a></nav>
-    <nav aria-label="회사 및 지원"><h2>회사 및 지원</h2><a href="#about">회사소개</a><a href="notices.html">전자공고</a><a href="#services">전체 제작 분야</a><a href="#software">개발 중인 행정업무 시스템</a></nav>
+    <nav aria-label="회사 및 지원"><h2>회사 및 지원</h2><a href="#about">회사소개</a><a href="notices.html">전자공고</a><a href="#order/start">제작 견적</a><a href="#services">전체 제작 분야</a><a href="#software">개발 중인 행정업무 시스템</a></nav>
     </div></footer>
   <dialog class="sample-viewer" aria-labelledby="sample-title">
     <header><h2 id="sample-title"></h2><div><button type="button" data-sample-scale aria-pressed="false">원본 크기</button><button type="button" data-sample-close autofocus>닫기</button></div></header>

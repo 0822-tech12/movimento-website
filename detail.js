@@ -27,10 +27,10 @@
       ["music", "노래 제작", "제품 광고음악, 기념행사·단체 노래", "media-audio.webp"]
     ];
     return `<article class="quote-start wrap">
-      <header><h1>무엇을 제작하시나요?</h1><p>제작 분야별 견본과 사양을 살펴보세요. 온라인 주문 접수는 준비 중입니다.</p></header>
+      <header><h1>무엇을 제작하시나요?</h1><p>만들고 싶은 품목을 골라 견적 사양을 작성하고 요청서를 PDF로 저장하세요.</p></header>
       <div class="quote-categories">
         <section class="quote-book"><img src="assets/campaign/books-feature.webp" alt="펼쳐진 학급 문집 견본" width="1536" height="1024">
-          <div><h2>문집·교재</h2><nav aria-label="문집 주문 방법"><a class="button-solid" href="#order/books">문집 제작 안내</a><a class="underlink" href="#books/guide">용도별 사양 고르기</a></nav></div>
+          <div><h2>문집·교재</h2><nav aria-label="문집 견적 사양"><a class="button-solid" href="#order/books">문집 견적 사양 작성</a><a class="underlink" href="#books/guide">용도별 사양 고르기</a></nav></div>
         </section>
         <nav class="quote-other" aria-label="분야별 견적 요청">${choices.map(([id,name,uses,img]) =>
           `<a href="#order/${id}"><img src="assets/campaign/${img}" alt="" width="90" height="68"><span><strong>${name}</strong><small>${uses}</small></span><i aria-hidden="true">↗</i></a>`).join("")}</nav>
@@ -172,7 +172,7 @@
         ["판형과 제본", "예상 쪽수와 책을 펼쳐 쓸 방식에 따라 무선, 스프링, 와이어링, 중철 제본을 고릅니다."],
       ],
       process: "원고 상태와 예상 사양을 바탕으로 편집·인쇄·배송 견적을 검토합니다. 제작 가능 일정은 최종 파일 확정일과 책을 받을 날짜를 함께 놓고 협의합니다.",
-      cta: "문집·교재 제작 안내",
+      cta: "문집·교재 견적 사양 작성",
       related: ["print", "events", "media"],
     },
     events: {
@@ -187,7 +187,7 @@
         ["자료와 디자인", "행사명, 로고, 프로그램 순서, 장소 안내 등 준비된 자료를 보고 시안 작업과 수정 범위를 협의합니다."],
       ],
       process: "품목별 크기, 수량, 소재, 디자인 작업과 배송 조건을 확인해 견적을 검토합니다. 행사 준비에 쓸 수 있도록 시안 확정일과 필요한 수령일을 함께 협의합니다.",
-      cta: "행사 인쇄물 제작 안내",
+      cta: "행사 인쇄물 견적 사양 작성",
       related: ["books", "media"],
     },
   };
@@ -214,7 +214,7 @@
       <section class="md-hero"><div class="md-intro">
         <p class="md-overline">영상·음악 제작</p><h1>보여줄 장면,<br>기억될 소리.</h1>
         <p class="md-lead">제품이 쓰이는 순간이나 단체가 함께한 시간을 영상으로 담습니다. 이름과 이야기에서 출발해 제품이나 단체를 위한 노래도 만듭니다.</p>
-        <div class="md-intro-actions">${orderButton("video","소개영상 제작 안내")}<a class="md-text-action" href="#order/music">노래 제작 안내</a></div>
+        <div class="md-intro-actions">${orderButton("video","소개영상 견적 사양 작성")}<a class="md-text-action" href="#order/music">노래 제작 견적 사양</a></div>
       </div>${film("studio","녹음 장면 제작 예시")}</section>
       <section class="md-section"><div class="md-section-heading"><h2>어디에 쓰시나요?</h2><p>사용할 장면과 듣는 사람을 기준으로 영상의 길이와 노래의 분위기를 정합니다.</p></div>
       <div class="md-stories">

@@ -41,7 +41,7 @@
   const pageTitles = {
     home: "문집·인쇄·홈페이지 제작", services: "제작 분야",
     software: "행정 업무 소프트웨어", books: "문집·교재 제작", print: "인쇄 품목", events: "행사 인쇄물",
-    media: "영상·음악 제작", about: "모비멘토 소개", notices: "전자공고", inquiry: "문의서 작성", try: "제품 체험", order: "제작 안내", orders: "주문 조회"
+    media: "영상·음악 제작", about: "모비멘토 소개", notices: "전자공고", inquiry: "문의서 작성", try: "제품 체험", order: "제작 견적", orders: "주문 조회"
   };
   const details = new Set(["software", "books", "events", "media", "about", "notices"]);
   let previous = "";
@@ -236,14 +236,16 @@
       if (renderedHash !== hash) window.MovimentoCatalog.mount(main);
     } else if (page === "order" && option === "start") {
       if (renderedHash !== hash) main.innerHTML = window.MovimentoDetail.orderStart();
-    } else if (["order","orders","inquiry"].includes(page)) {
+    } else if (page === "order") {
+      if (renderedHash !== hash) window.MovimentoOrder.mount(main, option || "books", view, item);
+    } else if (["orders","inquiry"].includes(page)) {
       const links = { books:["#books/guide","문집 사양 비교"], events:["#try/events","행사 인쇄물 견본"],
         print:["#print","인쇄 품목 보기"], video:["#media","영상·음악 제작 보기"],
         music:["#media","영상·음악 제작 보기"], software:["#software","행정업무 시스템 안내"] };
       const [href, label] = Object.hasOwn(links, option) ? links[option] : ["#order/start","제작 분야 보기"];
-      const title = page === "inquiry" ? "문의 접수 준비 중" : "온라인 주문 준비 중";
+      const title = page === "inquiry" ? "문의 접수 준비 중" : "온라인 견적 조회 준비 중";
       main.innerHTML = `<section class="wrap missing-page"><h1>${title}</h1>
-        <p style="margin-top:12px">공개 홈페이지에서 제작 견본과 사양을 먼저 확인하실 수 있습니다.</p>
+        <p style="margin-top:12px">제작 견적 메뉴에서 사양을 선택하고 요청서를 PDF로 저장할 수 있습니다.</p>
         <p style="margin-top:20px"><a class="text-link" href="${href}">${label}</a></p></section>`;
     } else {
       main.innerHTML = '<section class="wrap missing-page"><h1>페이지를 찾을 수 없습니다.</h1><p><a class="text-link" href="#home">홈으로 돌아가기</a></p></section>';

@@ -17,12 +17,12 @@
     books: {
       name: "문집·교재", question: "『사이의 계절』을 펼쳐보세요.",
       intro: "한 권의 문집에 시와 그림, 짧은 산문과 사진을 담았습니다. 표지와 두 가지 내지 시안을 넘겨보세요.",
-      next: "이 견본의 제작 안내", href: "#order/books/seasons", secondary: "제작 사양 보기", secondaryHref: "#books",
+      next: "이 견본으로 견적 사양 작성", href: "#order/books/seasons", secondary: "제작 사양 보기", secondaryHref: "#books",
     },
     events: {
       name: "행사 인쇄물", question: "여름 상영회, 어떤 모습으로 만날까요?",
       intro: "같은 상영회의 디자인이 입구의 세로 배너, 벽의 포스터, 손에 쥐는 식순지, 멀리서 읽는 플래카드에 어떻게 담기는지 살펴보세요.",
-      next: "이 행사 구성의 제작 안내", href: "#order/events/screening", secondary: "행사 제작 품목 보기", secondaryHref: "#events",
+      next: "이 행사 구성으로 견적 사양 작성", href: "#order/events/screening", secondary: "행사 제작 품목 보기", secondaryHref: "#events",
     },
   };
 
