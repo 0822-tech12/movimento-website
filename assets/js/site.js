@@ -1,0 +1,66 @@
+/* ─────────────────────────────────────────────
+   연락처·회사 정보: 여기만 채우면 모든 페이지 하단에 반영됩니다.
+   빈 값("")은 화면에 "준비 중"으로 표시됩니다.
+   ───────────────────────────────────────────── */
+const COMPANY = {
+  대표자: "",
+  사업자등록번호: "",
+  주소: "",
+  전화: "",
+  이메일: "",
+  카카오톡: "",
+};
+
+(() => {
+  const here = document.body.dataset.page;
+  const menu = [
+    ["web", "홈페이지"], ["books", "문집·교재"], ["print", "인쇄"], ["events", "행사"], ["media", "영상·음악"],
+    ["portfolio", "견본"], ["about", "회사소개"],
+  ];
+  const links = menu.map(([id, name]) =>
+    `<a href="${id}.html"${id === here ? ' aria-current="page"' : ""}>${name}</a>`).join("");
+
+  const tv = ".0625 .125 .1875 .25 .3125 .375 .4375 .5 .5625 .625 .6875 .75 .824 .914 1 1";
+  const fn = (c) => `<feFunc${c} type="table" tableValues="0 ${tv}"/>`;
+  document.body.insertAdjacentHTML("afterbegin", `
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><filter id="wordmark-paper" color-interpolation-filters="sRGB"><feComponentTransfer>${fn("R")}${fn("G")}${fn("B")}</feComponentTransfer></filter></defs></svg>
+    <header class="masthead">
+      <a class="logo" href="index.html" aria-label="모비멘토 홈"><img src="assets/img/logo.png" alt="Movimento 모비멘토"></a>
+      <nav id="site-nav" aria-label="주 메뉴">${links}<a class="btn" href="order.html#order/start">제작 견적</a></nav>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">메뉴</button>
+    </header>`);
+
+  const val = (k) => COMPANY[k] ? COMPANY[k].replace(/</g, "&lt;") : `<span class="blank">준비 중</span>`;
+  const rows = [["펴낸 곳", "모비멘토 주식회사"], ["대표자", val("대표자")], ["사업자등록번호", val("사업자등록번호")],
+    ["주소", val("주소")], ["전화", val("전화")], ["이메일", val("이메일")], ["카카오톡", val("카카오톡")]];
+  document.body.insertAdjacentHTML("beforeend", `
+    <footer class="colophon">
+      <div class="colophon-in">
+        <img src="assets/img/logo-white.png" alt="Movimento 모비멘토">
+        <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      </div>
+      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}.html">${name}</a>`).join("")}<a href="order.html#order/start">제작 견적</a><a href="contact.html">문의</a><a href="notices.html">전자공고</a></nav>
+      <p>© MOVIMENTO. All rights reserved.</p>
+    </footer>${["contact", "order"].includes(here) ? "" : `<a class="fab" href="order.html#order/start">제작 견적</a>`}`);
+
+  const fab = document.querySelector(".fab");
+  if (fab) {
+    const foot = document.querySelector(".colophon");
+    const tick = () => fab.classList.toggle("on", scrollY > 500 && foot.getBoundingClientRect().top > innerHeight - 40);
+    addEventListener("scroll", tick, { passive: true }); tick();
+  }
+
+  const toggle = document.querySelector(".nav-toggle");
+  const set = (on) => {
+    document.body.classList.toggle("nav-open", on);
+    toggle.setAttribute("aria-expanded", on);
+    toggle.textContent = on ? "닫기" : "메뉴";
+  };
+  toggle.addEventListener("click", () => set(!document.body.classList.contains("nav-open")));
+  addEventListener("keydown", (e) => e.key === "Escape" && set(false));
+
+  const seen = new IntersectionObserver((list) => list.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+  }));
+  document.querySelectorAll(".rv").forEach((el) => seen.observe(el));
+})();
