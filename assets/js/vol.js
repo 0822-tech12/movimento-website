@@ -49,7 +49,7 @@
     const open = () => {
       lb.querySelector("img").src = img.currentSrc || img.src;
       lb.querySelector("img").alt = img.alt;
-      lb.querySelector("p").textContent = (img.closest("figure")?.textContent || "") + " · AI로 제작한 예시 이미지";
+      lb.querySelector("p").textContent = (img.closest("figure")?.textContent || "");
       lb.hidden = false;
     };
     img.addEventListener("click", open);

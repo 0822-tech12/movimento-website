@@ -25,7 +25,7 @@
         ${cards.map(([href, name, uses, img, vc]) => `<a class="qs-card" href="${href}" style="--vc:${vc}"><img src="assets/img/demo/s/${img}.webp" alt="" width="112" height="112"><span><strong>${name}</strong><small>${uses}</small></span><i aria-hidden="true">↗</i></a>`).join("")}
         <a class="qs-card" href="#print" style="--vc:#4a3552"><img src="assets/img/demo/s/print-set.webp" alt="" width="112" height="112"><span><strong>전체 인쇄 품목</strong><small>용지·규격·제본 사양 목록</small></span><i aria-hidden="true">↗</i></a>
       </div>
-      <p class="qs-note">화면의 이미지는 AI로 제작한 예시이며 실제 고객 납품 사례가 아닙니다. 견적은 요청서의 내용을 확인한 뒤 안내합니다.</p>
+      <p class="qs-note">견적은 요청서의 내용을 확인한 뒤 안내합니다.</p>
     </article>`;
   }
 
