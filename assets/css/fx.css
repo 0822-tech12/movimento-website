@@ -43,7 +43,9 @@
   white-space: nowrap; width: max-content; font-family: var(--serif); font-weight: 800; line-height: 1.12;
   font-size: clamp(64px, 12.5vw, 230px); will-change: transform;
 }
-.surge-row.hollow { color: transparent; -webkit-text-stroke: 1.5px #e2aab3; }
+/* 속 빈 글자: 가변 글꼴은 획이 겹치는 안쪽 선까지 그려져 글씨가 깨져 보이므로,
+   글자 속을 배경색으로 채우고(paint-order) 윤곽선은 바깥쪽 절반만 보이게 한다. */
+.surge-row.hollow { color: var(--wine); -webkit-text-stroke: 3px #e2aab3; paint-order: stroke fill; }
 
 /* 책 카드 입체 기울기 */
 .vol { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out, box-shadow .35s; }
