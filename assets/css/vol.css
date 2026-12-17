@@ -176,3 +176,25 @@ body[data-page="web"] .samples .gal { columns: 2; }
   .vp .ask { position: static; }
   .vp .cmore-in { grid-template-columns: 1fr; }
 }
+
+/* ───── 견본·회사소개: 같은 책 표지 디자인 ───── */
+body[data-page="portfolio"] { --vc: #9a7536; --vd: #3f2e10; --cvimg: url(../img/lux/cover-4.webp); }
+body[data-page="about"] { --vc: #6b2a35; --vd: #2c0e15; --cvimg: url(../img/lux/leather-wine.webp); }
+
+.vp .filters button { background: rgba(255, 255, 255, .06); border-color: rgba(236, 215, 168, .35); color: #ecd7a8; border-radius: 99px; font-family: var(--mono); font-size: 13.5px; letter-spacing: .04em; }
+.vp .filters button:hover { border-color: #ecd7a8; }
+.vp .filters button[aria-pressed="true"] { background: #ecd7a8; border-color: #ecd7a8; color: var(--vd); }
+
+.vp .co-dl { max-width: 960px; margin: 0; background: #fff; border: 1px solid var(--rule); border-top: 4px solid var(--vc); border-radius: 6px 6px 24px 24px; padding: 6px clamp(20px, 3vw, 34px) 12px; }
+.vp .co-dl div { display: grid; grid-template-columns: 10em 1fr; gap: 18px; padding: 17px 0; border-bottom: 1px solid var(--rule); }
+.vp .co-dl div:last-child { border-bottom: 0; }
+.vp .co-dl dt { font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: .08em; color: var(--vc); padding-top: 3px; }
+.vp .co-dl dd { margin: 0; word-break: keep-all; }
+.vp .co-dl a { color: var(--vc); text-decoration: underline; text-underline-offset: 3px; }
+
+.vnext-row.five { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 1180px) { .vnext-row.five { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) {
+  .vnext-row.five { grid-template-columns: repeat(2, 1fr); }
+  .vp .co-dl div { grid-template-columns: 1fr; gap: 4px; }
+}

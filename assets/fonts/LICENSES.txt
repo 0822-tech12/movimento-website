@@ -1,0 +1,5 @@
+이 폴더의 글꼴과 assets/js/lenis.min.js 는 오픈소스입니다.
+- Pretendard (SIL Open Font License 1.1) https://github.com/orioncactus/pretendard
+- Outfit (SIL Open Font License 1.1) https://fonts.google.com/specimen/Outfit
+- IBM Plex Mono (SIL Open Font License 1.1) https://github.com/IBM/plex
+- Lenis 1.3.8 (MIT License) https://github.com/darkroomengineering/lenis

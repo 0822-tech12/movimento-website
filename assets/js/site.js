@@ -43,7 +43,7 @@ const COMPANY = {
         <img src="assets/img/logo-white.png" alt="Movimento 모비멘토">
         <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       </div>
-      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="order#order/start">제작 견적</a><a href="contact">문의</a><a href="notices">전자공고</a></nav>
+      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="order#order/start">제작 견적</a><a href="contact">문의</a><a href="notices">전자공고</a><a href="privacy">개인정보처리방침</a></nav>
       <p>© MOVIMENTO. All rights reserved.</p>
     </footer>${["contact", "order"].includes(here) ? "" : `<a class="fab" href="order#order/start">제작 견적</a>`}`);
 
