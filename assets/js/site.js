@@ -13,20 +13,24 @@ const COMPANY = {
 
 (() => {
   const here = document.body.dataset.page;
+  /* 예전 주소(about.html 등)로 들어와도 주소창에는 확장자 없는 깨끗한 주소로 보여 줍니다. */
+  if (/\.html$/.test(location.pathname) && /(^|\.)movimento\.co\.kr$/.test(location.hostname)) {
+    history.replaceState(null, "", location.pathname.replace(/index\.html$/, "").replace(/\.html$/, "") + location.search + location.hash);
+  }
   const menu = [
     ["web", "홈페이지"], ["books", "문집·교재"], ["print", "인쇄"], ["events", "행사"], ["media", "영상·음악"],
     ["portfolio", "견본"], ["about", "회사소개"],
   ];
   const links = menu.map(([id, name]) =>
-    `<a href="${id}.html"${id === here ? ' aria-current="page"' : ""}>${name}</a>`).join("");
+    `<a href="${id}"${id === here ? ' aria-current="page"' : ""}>${name}</a>`).join("");
 
   const tv = ".0625 .125 .1875 .25 .3125 .375 .4375 .5 .5625 .625 .6875 .75 .824 .914 1 1";
   const fn = (c) => `<feFunc${c} type="table" tableValues="0 ${tv}"/>`;
   document.body.insertAdjacentHTML("afterbegin", `
     <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><filter id="wordmark-paper" color-interpolation-filters="sRGB"><feComponentTransfer>${fn("R")}${fn("G")}${fn("B")}</feComponentTransfer></filter></defs></svg>
     <header class="masthead">
-      <a class="logo" href="index.html" aria-label="모비멘토 홈"><img src="assets/img/logo.png" alt="Movimento 모비멘토"></a>
-      <nav id="site-nav" aria-label="주 메뉴">${links}<a class="btn" href="order.html#order/start">제작 견적</a></nav>
+      <a class="logo" href="./" aria-label="모비멘토 홈"><img src="assets/img/logo.png" alt="Movimento 모비멘토"></a>
+      <nav id="site-nav" aria-label="주 메뉴">${links}<a class="btn" href="order#order/start">제작 견적</a></nav>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">메뉴</button>
     </header>`);
 
@@ -39,9 +43,9 @@ const COMPANY = {
         <img src="assets/img/logo-white.png" alt="Movimento 모비멘토">
         <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       </div>
-      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}.html">${name}</a>`).join("")}<a href="order.html#order/start">제작 견적</a><a href="contact.html">문의</a><a href="notices.html">전자공고</a></nav>
+      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="order#order/start">제작 견적</a><a href="contact">문의</a><a href="notices">전자공고</a></nav>
       <p>© MOVIMENTO. All rights reserved.</p>
-    </footer>${["contact", "order"].includes(here) ? "" : `<a class="fab" href="order.html#order/start">제작 견적</a>`}`);
+    </footer>${["contact", "order"].includes(here) ? "" : `<a class="fab" href="order#order/start">제작 견적</a>`}`);
 
   const fab = document.querySelector(".fab");
   if (fab) {

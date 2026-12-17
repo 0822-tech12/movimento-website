@@ -1,11 +1,11 @@
 /* Vol.1~5 서브 페이지: 마우스 따라 기울기, 다른 권 링크, 견본 확대 */
 (() => {
   const VOL = {
-    web: [1, "홈페이지", "web.html"],
-    books: [2, "문집·교재", "books.html"],
-    print: [3, "홍보물·서식지", "print.html"],
-    events: [4, "행사 인쇄물", "events.html"],
-    media: [5, "영상·음악", "media.html"],
+    web: [1, "홈페이지", "web"],
+    books: [2, "문집·교재", "books"],
+    print: [3, "홍보물·서식지", "print"],
+    events: [4, "행사 인쇄물", "events"],
+    media: [5, "영상·음악", "media"],
   };
   const here = document.body.dataset.page;
   if (!VOL[here]) return;

@@ -1,19 +1,19 @@
-/* 제작 견적·인쇄 품목·문집 사양 찾기를 한 페이지(order.html)에서 주소의 # 로 전환합니다.
+/* 제작 견적·인쇄 품목·문집 사양 찾기를 한 페이지(order)에서 주소의 # 로 전환합니다.
    기능 코드(order.js, print-directory.js, book-guide.js)는 기존 사이트 것을 그대로 씁니다. */
 (() => {
   "use strict";
   const main = document.getElementById("content");
   const names = { start: "제작 견적", order: "제작 견적", print: "인쇄 품목", guide: "문집 사양 찾기" };
   // 기존 화면 안의 링크가 가리키던 곳을 새 사이트의 페이지로 연결합니다.
-  const away = { home: "index.html", services: "index.html", books: "books.html", events: "events.html", about: "about.html",
-    notices: "notices.html", media: "media.html", software: "index.html", try: null, inquiry: "contact.html", orders: "contact.html" };
-  const tryTo = { books: "books.html#samples", events: "events.html#samples" };
+  const away = { home: "./", services: "./", books: "books", events: "events", about: "about",
+    notices: "notices", media: "media", software: "./", try: null, inquiry: "contact", orders: "contact" };
+  const tryTo = { books: "books#samples", events: "events#samples" };
 
   function startView() {
     const cards = [
       ["#order/events", "행사 인쇄물", "현수막, 배너, 식순지, 포스터", "event-poster-film", "#9a7536"],
       ["#order/print", "홍보물·서식지", "전단, 리플렛, 설문지, 업무 서식", "print-leaflet", "#a85f4d"],
-      ["web.html#request", "홈페이지 제작", "신규 제작, 개편, 유지관리", "web-school", "#2f5248"],
+      ["web#request", "홈페이지 제작", "신규 제작, 개편, 유지관리", "web-school", "#2f5248"],
     ];
     return `<article class="qs">
       <header class="qs-head"><small>Quote</small><h1>무엇을<br>제작하시나요?</h1>
@@ -33,7 +33,7 @@
     const [page = "order", option, view, item] = location.hash.slice(1).split("/").filter(Boolean);
     const isGuide = page === "books" && option === "guide";
     if (!isGuide && Object.hasOwn(away, page)) {
-      if (page === "try") location.replace(tryTo[option] || "portfolio.html");
+      if (page === "try") location.replace(tryTo[option] || "portfolio");
       else location.replace(away[page]);
       return;
     }
