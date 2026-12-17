@@ -5,8 +5,7 @@
     books: [2, "문집·교재", "books"],
     print: [3, "홍보물·서식지", "print"],
     events: [4, "행사 인쇄물", "events"],
-    media: [5, "영상·음악", "media"],
-  };
+ };
   const here = document.body.dataset.page;
   const isVol = !!VOL[here];
   if (!isVol && !["portfolio", "about"].includes(here)) return; // 견본·회사소개도 같은 디자인을 씁니다
@@ -31,7 +30,7 @@
     band.insertAdjacentHTML("beforebegin", `
       <section class="vnext" aria-label="${isVol ? "다른 권" : "분야별 안내"}">
         <h2 class="rv"><small>${isVol ? "OTHER VOLUMES" : "ALL VOLUMES"}</small>${isVol ? "다른 권도 펼쳐 보세요" : "분야별로 자세히 보세요"}</h2>
-        <div class="vnext-row${isVol ? "" : " five"}">${others.map(([, [n, name, href]]) =>
+        <div class="vnext-row${isVol ? " three" : ""}">${others.map(([, [n, name, href]]) =>
           `<a class="rv" href="${href}" style="--c:${colors[n]};background-image:url(assets/img/lux/cover-${n}.webp)"><small>Vol.${n}</small><b>${name}</b></a>`).join("")}</div>
       </section>`);
     document.querySelectorAll(".vnext .rv").forEach((el) => el.classList.add("in"));

@@ -192,7 +192,7 @@ body[data-page="about"] { --vc: #6b2a35; --vd: #2c0e15; --cvimg: url(../img/lux/
 .vp .co-dl dd { margin: 0; word-break: keep-all; }
 .vp .co-dl a { color: var(--vc); text-decoration: underline; text-underline-offset: 3px; }
 
-.vnext-row.five { grid-template-columns: repeat(5, 1fr); }
+.vnext-row.three { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 1180px) { .vnext-row.five { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 900px) {
   .vnext-row.five { grid-template-columns: repeat(2, 1fr); }

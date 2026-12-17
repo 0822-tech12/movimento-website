@@ -26,8 +26,8 @@
   h1.querySelectorAll("b").forEach((b) => { splitNode(b); b.classList.add("split"); });
 
   /* 2. 작업물 속으로: 이미지를 깊이별로 배치 */
-  const names = ["book-anthology", "event-poster-film", "web-center", "print-flyer", "book-anniversary", "media-album", "event-banner", "web-learning", "book-poetry",
-    "print-leaflet", "event-program", "media-edit", "book-record", "web-school", "print-survey", "event-poster-concert", "book-workbook", "event-placard",
+  const names = ["book-anthology", "event-poster-film", "web-center", "print-flyer", "book-anniversary", "scene-print", "event-banner", "web-learning", "book-poetry",
+    "print-leaflet", "event-program", "scene-event", "book-record", "web-school", "print-survey", "event-poster-concert", "book-workbook", "event-placard",
     "web-bakery", "print-set", "scene-books", "web-corp"];
   const space = $(".dive-space"), STEP = 300;
   const cards = names.map((name, i) => {

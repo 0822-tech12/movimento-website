@@ -6,7 +6,7 @@
   const names = { start: "제작 견적", order: "제작 견적", print: "인쇄 품목", guide: "문집 사양 찾기" };
   // 기존 화면 안의 링크가 가리키던 곳을 새 사이트의 페이지로 연결합니다.
   const away = { home: "./", services: "./", books: "books", events: "events", about: "about",
-    notices: "notices", media: "media", software: "./", try: null, inquiry: "contact", orders: "contact" };
+    notices: "notices", media: "./", software: "./", try: null, inquiry: "contact", orders: "contact" };
   const tryTo = { books: "books#samples", events: "events#samples" };
 
   function startView() {

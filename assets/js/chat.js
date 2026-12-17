@@ -7,7 +7,7 @@
   if (!D || document.getElementById("mchat")) return;
   const MAIL = D.mail, FAQ = D.faq, TOPICS = D.topics, KEY = "mchat:v1";
   const PAGE = document.body.dataset.page || "index";
-  const PAGE_TOPIC = { books: "books", print: "print", events: "events", web: "web", media: "media", about: "company" }[PAGE];
+  const PAGE_TOPIC = { books: "books", print: "print", events: "events", web: "web", about: "company" }[PAGE];
   const byId = Object.fromEntries(FAQ.map((e) => [e.id, e]));
   /* 담당자가 판단해야 하는 내용은 자동으로 답하지 않습니다. */
   const SENSITIVE = /환불|불량|파손|클레임|보상|계약서|세금계산서|입금|계좌|카드번호|비밀번호|주민|여권|학생명단|소송|법적|취소하|주문취소|반품/;
@@ -15,7 +15,7 @@
   /* ── 질문 찾기 ── */
   const norm = (s) => String(s).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   /* 질문 속 분야를 알려 주는 말: 같은 분야의 답을 조금 더 앞에 둡니다. */
-  const HINTS = { web: /홈페이지|사이트|웹/, media: /영상|동영상|노래|음악|작곡|로고송/, books: /문집|교재|책|기록집/,
+  const HINTS = { web: /홈페이지|사이트|웹/, books: /문집|교재|책|기록집/,
     events: /행사|현수막|배너|플래카드|포스터|식순/, print: /명함|전단|리플|설문|다이어리|서식/ };
   const keys = FAQ.map((e) => ({ e, terms: [...new Set([e.q, ...e.terms].map(norm).filter(Boolean))] }));
   const grams = (s) => { const g = new Map(); for (let i = 0; i < s.length - 1; i++) { const k = s.slice(i, i + 2); g.set(k, (g.get(k) || 0) + 1); } return g; };
@@ -113,7 +113,7 @@
 
   const launch = root.querySelector(".mc-launch"), log = root.querySelector(".mc-log");
   const form = root.querySelector(".mc-form"), input = root.querySelector("#mc-input");
-  const safeHref = (h) => /^(order|contact|web|books|print|events|media|about|privacy|portfolio|notices)(#[\w/-]*)?$/.test(h) || /^mailto:/.test(h) ? h : "#";
+  const safeHref = (h) => /^(order|contact|web|books|print|events|about|privacy|portfolio|notices)(#[\w/-]*)?$/.test(h) || /^mailto:/.test(h) ? h : "#";
 
   /* 로그 항목: {t:"bot"|"user"|"note", s:문장} 또는 {t:"acts", a:[[글자, 주소 또는 cmd:명령, 흐리게]]} */
   function draw(item) {

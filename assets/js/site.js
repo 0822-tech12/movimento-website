@@ -18,7 +18,7 @@ const COMPANY = {
     history.replaceState(null, "", location.pathname.replace(/index\.html$/, "").replace(/\.html$/, "") + location.search + location.hash);
   }
   const menu = [
-    ["web", "홈페이지"], ["books", "문집·교재"], ["print", "인쇄"], ["events", "행사"], ["media", "영상·음악"],
+    ["web", "홈페이지"], ["books", "문집·교재"], ["print", "인쇄"], ["events", "행사"],
     ["portfolio", "견본"], ["about", "회사소개"],
   ];
   const links = menu.map(([id, name]) =>
@@ -69,7 +69,7 @@ const COMPANY = {
   document.querySelectorAll(".rv").forEach((el) => seen.observe(el));
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
-  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=2" });
-  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=2" }));
+  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=3" });
+  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=3" }));
   document.body.append(faq);
 })();

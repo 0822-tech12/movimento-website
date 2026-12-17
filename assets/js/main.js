@@ -5,8 +5,8 @@
   /* 작업물 벽: 네 줄, 줄마다 다른 그림과 속도 */
   const columns = [
     [52, ["demo/s/book-anthology.webp", "demo/s/scene-event.webp", "demo/s/web-learning.webp", "demo/s/book-anniversary.webp", "demo/s/print-flyer.webp"]],
-    [66, ["demo/s/event-poster-film.webp", "demo/s/scene-books.webp", "demo/s/media-album.webp", "demo/s/print-leaflet.webp", "demo/s/book-record.webp"]],
-    [58, ["demo/s/web-center.webp", "demo/s/book-spread.webp", "demo/s/media-shoot.webp", "demo/s/event-banner.webp", "demo/s/book-workbook.webp"]],
+    [66, ["demo/s/event-poster-film.webp", "demo/s/scene-books.webp", "demo/s/web-corp.webp", "demo/s/print-leaflet.webp", "demo/s/book-record.webp"]],
+    [58, ["demo/s/web-center.webp", "demo/s/book-spread.webp", "demo/s/print-set.webp", "demo/s/event-banner.webp", "demo/s/book-workbook.webp"]],
     [74, ["demo/s/book-poetry.webp", "demo/s/event-poster-concert.webp", "demo/s/scene-print.webp", "demo/s/web-school.webp", "demo/s/scene-books.webp"]],
   ];
   const wall = $(".wall");
@@ -24,7 +24,7 @@
 
   /* 문장을 어절로 나누기 */
   const text = $(".say-text");
-  const keys = ["책으로", "종이", "노래를", "화면을", "모비멘토는"]; /* 순서 유지 */
+  const keys = ["책으로", "종이", "화면을", "모비멘토는"]; /* 순서 유지 */
   text.innerHTML = text.textContent.trim().split(/\s+/)
     .map((w) => `<span${keys.some((k) => w.startsWith(k)) ? ' class="key"' : ""}>${w}</span>`).join(" ");
   const words = [...text.children];
