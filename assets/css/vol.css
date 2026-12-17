@@ -141,3 +141,38 @@ body[data-page="web"] .samples .gal { columns: 2; }
 @media (prefers-reduced-motion: reduce) {
   .vhero::before, .vfan img, .vmarq div { animation: none; }
 }
+
+/* ── 홈페이지 제작 상담 (web.html #request) ── */
+.vp .consult-lead { max-width: 640px; margin: -6px 0 clamp(24px, 3vw, 40px); color: var(--muted); line-height: 1.8; }
+.vp .consult-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
+.vp .ask { position: sticky; top: 96px; padding: clamp(20px, 2.4vw, 30px); border: 1px solid var(--rule); border-top: 4px solid var(--vc); border-radius: 18px; background: var(--leaf); }
+.vp .ask h3 { margin: 0 0 16px; font: 700 1.2rem/1.3 var(--serif); letter-spacing: -.02em; }
+.vp .ask-chips { display: grid; gap: 8px; }
+.vp .ask-chip { text-align: left; padding: 11px 14px; border: 1px solid var(--rule); border-radius: 10px; background: #fff; color: var(--ink); font: 500 14px/1.45 inherit; cursor: pointer; transition: border-color .25s, background .25s, color .25s; }
+.vp .ask-chip:hover { border-color: var(--vc); background: color-mix(in srgb, var(--vc) 8%, #fff); }
+.vp .ask-q { display: grid; gap: 8px; margin-top: 18px; font-size: 13.5px; font-weight: 600; }
+.vp .ask-q span { display: flex; gap: 8px; }
+.vp .ask-q input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; font: inherit; font-weight: 400; }
+.vp .ask-q input:focus { border-color: var(--vc); outline: none; }
+.vp .ask-q .btn { padding: 11px 16px; font-size: 14px; white-space: nowrap; }
+.vp .ask-a { min-height: 1.6em; margin: 16px 0 0; font-size: 14.5px; line-height: 1.75; color: var(--ink); }
+.vp .ask-src { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--vc); text-decoration: underline; text-underline-offset: 5px; }
+.vp .cform { max-width: none; padding: clamp(20px, 2.6vw, 34px); border: 1px solid var(--rule); border-radius: 18px; background: var(--leaf); }
+.vp .cform label[hidden] { display: none; }
+.vp .cmore { border-top: 1px solid var(--rule); padding-top: 14px; }
+.vp .cmore summary { cursor: pointer; font-weight: 700; font-size: 14.5px; color: var(--vc); }
+.vp .cmore-in { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+.vp .cmore-in .full { grid-column: 1 / -1; }
+.vp .cmore-in label, .vp .cmore-in fieldset { display: grid; gap: 8px; font-size: 14px; font-weight: 600; border: 0; padding: 0; min-width: 0; }
+.vp .cmore-in input:not([type=checkbox]), .vp .cmore-in select, .vp .cmore-in textarea { padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; font: inherit; font-weight: 400; }
+.vp .cmore-in textarea { min-height: 96px; }
+.vp .csmall { margin: 0; font-size: 12.8px; line-height: 1.7; color: var(--muted); }
+.vp .cdraft textarea { width: 100%; padding: 16px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; font: 400 14px/1.7 inherit; resize: vertical; }
+.vp .cdraft label { display: grid; gap: 9px; font-size: 14px; font-weight: 600; }
+.vp .cdraft .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 8px; }
+.vp .cform select, .vp .cform input:not([type=checkbox]), .vp .cform textarea { background: #fff; border-radius: 8px; }
+@media (max-width: 960px) {
+  .vp .consult-grid { grid-template-columns: 1fr; }
+  .vp .ask { position: static; }
+  .vp .cmore-in { grid-template-columns: 1fr; }
+}
