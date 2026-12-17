@@ -50,11 +50,11 @@
     const s = text(); pre.textContent = s;
     if (a.dataset.a === "mail") {
       const sub = "[제작 견적 문의] " + f.type.value + (f.org.value ? " · " + f.org.value : "");
-      let body = s;
-      const mk = () => "mailto:movi261216@gmail.com?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(body);
-      let cut = false;
+      const tail = "\n…(길어서 일부만 담았습니다. 전체 내용은 '요청서 복사'로 붙여넣어 주세요.)";
+      let body = s, cut = false;
+      const mk = () => "mailto:movi261216@gmail.com?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(body + (cut ? tail : ""));
       while (mk().length > 1800 && body.length > 40) { body = body.slice(0, Math.floor(body.length * 0.85)); cut = true; }
-      if (cut) { body += "\n…(길어서 일부만 담았습니다. 전체 내용은 '요청서 복사'로 붙여넣어 주세요.)"; out.value = "내용이 길어 일부만 담았어요. '요청서 복사'로 전체를 붙여넣어 주세요."; }
+      if (cut) { out.value = "내용이 길어 일부만 담았어요. '요청서 복사'로 전체를 붙여넣어 주세요."; }
       else out.value = "메일 앱을 엽니다. 열리지 않으면 요청서를 복사해 보내 주세요.";
       location.href = mk();
     } else if (a.dataset.a === "copy") {

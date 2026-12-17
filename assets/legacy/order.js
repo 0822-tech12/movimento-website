@@ -172,17 +172,16 @@
   }
   function printIssue(v) {
     const item = printGroups().find(group => group.id === v.category)?.items.find(entry => entry.id === v.kind);
-    const qty = Number(v.quantity), per = Math.max(1, Number(v.designs) || 1);
+    const qty = Number(v.quantity), per = item?.id === "business-card" ? Math.max(1, Number(v.designs) || 1) : 1;
     if (!item || !qty) return "";
-    if (item.quantityMin && qty < item.quantityMin * (item.id === "business-card" ? per : 1) ||
-        item.quantityMax && qty > item.quantityMax * (item.id === "business-card" ? per : 1))
-      return `${item.name}은 ${item.quantityHelp?.split(" · ")[0] || "정해진 수량"} 범위에서 주문할 수 있어요.`;
+    if (item.quantityMin && qty < item.quantityMin * per || item.quantityMax && qty > item.quantityMax * per)
+      return `수량을 확인해 주세요. ${item.name}: ${item.quantityHelp?.split(" · ")[0] || "정해진 범위 안에서 주문할 수 있어요."}`;
     return "";
   }
   function bookIssue(v) {
     const qty = Number(v.quantity), pages = Number(v.pages);
     if ((v.binding === hardcover || v.printMethod === "옵셋 (500부 이상)") && qty < 500)
-      return (v.binding === hardcover ? "양장(하드커버)" : "옵셋 인쇄") + "은 500부부터 주문할 수 있어요. 수량이나 사양을 바꿔 주세요.";
+      return "수량을 확인해 주세요. " + (v.binding === hardcover ? "양장(하드커버)" : "옵셋 인쇄") + ": 500부부터 주문할 수 있어요.";
     if (v.binding === "미싱") {
       if (v.pages && v.pages !== "미정" && (pages < 24 || pages > 200 || pages % 4)) return "미싱제본은 24~200페이지, 4의 배수로 만들 수 있어요.";
       if (["A4 가로"].includes(v.size)) return "미싱제본은 가로형(297 × 210 mm)으로 만들 수 없어요.";
@@ -217,7 +216,7 @@
     const custom = additionalFields(item);
     const defined = new Set(custom.map(field => field.key));
     fields.push(
-      { key: "quantity", label: item.quantityStep > 1 ? "총 인쇄 매수" : "주문 수량", type: "number", unit: item.quantityUnit, step: item.quantityStep || 1,
+      { key: "quantity", label: item.quantityLabel || (item.quantityStep > 1 ? "총 인쇄 매수" : "주문 수량"), type: "number", unit: item.quantityUnit, step: item.quantityStep || 1,
         help: item.quantityHelp || (item.quantityStep > 1 ? `한 권은 ${item.quantityStep}장입니다. 예를 들어 2권은 ${item.quantityStep * 2}장을 입력해 주세요.` : "") },
       ...(item.noSize || defined.has("size") ? [] : [{ key: "size", label: "완성 규격", suggestions: [...new Set([...(item.sizes || []), consult])], placeholder: "규격을 선택하거나 직접 입력" }]),
       ...paperFields(item, "paper", "weight", values), ...paperFields(item, "coverPaper", "coverWeight", values, true),
