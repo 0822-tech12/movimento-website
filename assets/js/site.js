@@ -67,4 +67,9 @@ const COMPANY = {
     if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
   }));
   document.querySelectorAll(".rv").forEach((el) => seen.observe(el));
+
+  /* FAQ 채팅 안내 (assets/js/chat.js) */
+  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=2" });
+  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=2" }));
+  document.body.append(faq);
 })();
