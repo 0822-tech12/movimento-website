@@ -26,7 +26,7 @@ const COMPANY = {
     <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><filter id="wordmark-paper" color-interpolation-filters="sRGB"><feComponentTransfer>${fn("R")}${fn("G")}${fn("B")}</feComponentTransfer></filter></defs></svg>
     <header class="masthead">
       <a class="logo" href="index.html" aria-label="모비멘토 홈"><img src="assets/img/logo.png" alt="Movimento 모비멘토"></a>
-      <nav id="site-nav" aria-label="주 메뉴">${links}<a class="btn" href="contact.html">제작 상담</a></nav>
+      <nav id="site-nav" aria-label="주 메뉴">${links}<a class="btn" href="order.html#order/start">제작 견적</a></nav>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">메뉴</button>
     </header>`);
 
@@ -39,9 +39,9 @@ const COMPANY = {
         <img src="assets/img/logo-white.png" alt="Movimento 모비멘토">
         <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       </div>
-      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}.html">${name}</a>`).join("")}<a href="contact.html">제작 상담</a></nav>
+      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}.html">${name}</a>`).join("")}<a href="order.html#order/start">제작 견적</a><a href="contact.html">문의</a><a href="notices.html">전자공고</a></nav>
       <p>© MOVIMENTO. All rights reserved.</p>
-    </footer>${here === "contact" ? "" : `<a class="fab" href="contact.html">제작 상담</a>`}`);
+    </footer>${["contact", "order"].includes(here) ? "" : `<a class="fab" href="order.html#order/start">제작 견적</a>`}`);
 
   const fab = document.querySelector(".fab");
   if (fab) {
