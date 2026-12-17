@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제작 견적 | 모비멘토</title>
+<meta name="description" content="문집·인쇄·영상·음악·홈페이지 제작 견적 요청서">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 236 251'%3E%3Cpath fill='%236b2a35' d='M0 0h72v251H0zM87 0h149v166H87z'/%3E%3Cpath fill='%23a46b76' d='M87 181h149v70H87z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="contact">
+<main>
+<section class="sub-hero"><div class="en rv">Contact</div>
+<div class="row rv"><h1>무엇을<br>제작하시나요?</h1><p>무엇을, 누구를 위해, 언제까지 필요한지만 알려 주셔도 됩니다. 작성한 요청서는 복사하거나 파일로 저장할 수 있으며, 온라인 접수는 준비 중입니다. 이 화면에 적은 내용은 서버로 전송되지 않습니다.</p></div></section><section class="sec" style="padding-top:10px"><form class="form" id="f">
+<fieldset class="full"><legend>제작 분야</legend><div class="chips"><label><input type="radio" name="type" value="문집·교재" checked><span>문집·교재</span></label><label><input type="radio" name="type" value="홍보물·서식지"><span>홍보물·서식지</span></label><label><input type="radio" name="type" value="행사 인쇄물"><span>행사 인쇄물</span></label><label><input type="radio" name="type" value="소개영상"><span>소개영상</span></label><label><input type="radio" name="type" value="노래 제작"><span>노래 제작</span></label><label><input type="radio" name="type" value="홈페이지 제작"><span>홈페이지 제작</span></label><label><input type="radio" name="type" value="기타"><span>기타</span></label></div></fieldset>
+<label>기관·회사명 (선택)<input type="text" name="org" autocomplete="organization"></label>
+<label>담당자 (선택)<input type="text" name="who"></label>
+<label>수량·규모 (선택)<input type="text" name="qty" placeholder="예: A5 문집 100부 / 홈페이지 8페이지"></label>
+<label>받고 싶은 날짜 (선택)<input type="date" name="date"></label>
+<label class="full">필요한 내용<textarea name="memo" placeholder="용도, 원고·자료 준비 상태, 참고할 견본 등을 적어 주세요."></textarea></label>
+<div class="full acts"><button class="btn" type="button" data-a="copy">요청서 복사</button><button class="btn line" type="button" data-a="save">파일로 저장</button><output></output></div>
+<pre class="full"></pre>
+</form></section>
+</main>
+<script src="assets/js/site.js"></script>
+<script>
+(() => {
+  const f = document.getElementById("f"), out = f.querySelector("output"), pre = f.querySelector("pre");
+  const t = new URLSearchParams(location.search).get("t");
+  [...f.type].forEach((r) => { if (r.value === t) r.checked = true; });
+  const text = () => ["[모비멘토 제작 견적 요청서]", "제작 분야: " + f.type.value,
+    "기관·회사명: " + (f.org.value || "-"), "담당자: " + (f.who.value || "-"),
+    "수량·규모: " + (f.qty.value || "-"), "받고 싶은 날짜: " + (f.date.value || "-"),
+    "", "필요한 내용:", f.memo.value || "-"].join("\n");
+  f.addEventListener("submit", (e) => e.preventDefault());
+  f.addEventListener("click", async (e) => {
+    const a = e.target.closest("[data-a]"); if (!a) return;
+    const s = text(); pre.textContent = s;
+    if (a.dataset.a === "copy") {
+      try { await navigator.clipboard.writeText(s); out.value = "요청서를 복사했습니다."; }
+      catch { out.value = "자동 복사가 되지 않았습니다. 아래 내용을 선택해 복사해 주세요."; }
+    } else {
+      const u = URL.createObjectURL(new Blob(["\ufeff" + s], { type: "text/plain" }));
+      const l = Object.assign(document.createElement("a"), { href: u, download: "모비멘토_견적요청서.txt" });
+      l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); out.value = "파일로 저장했습니다.";
+    }
+  });
+})();
+</script>
+</body>
+</html>
