@@ -1,37 +1,32 @@
-(() => {
+﻿(() => {
   "use strict";
 
   const profiles = {
     essay: {
-      title: "글 중심 문집", choice: "시·산문", kind: "문집", binding: "perfect",
-      size: "A5", color: "흑백", paper: "woodfree-cream", weight: 100,
+      title: "글 중심 문집", choice: "시·산문", kind: "문집", binding: "무선제본",
+      size: "A5", color: "1도 (흑백)", paper: "미색모조 100g",
       reason: "시나 산문처럼 글이 많은 책에는 따뜻한 미색 내지가 어울립니다. 손에 들고 읽기 편한 A5에 글의 호흡과 여백을 살려 보세요.",
       page: '<div class="bgk-page bgk-poem"><span>시 모음</span><strong>여름</strong><p>운동장 가장자리,<br>가장 늦은 잎 하나가<br>여름을 붙들고 있다.</p></div>'
     },
     photo: {
-      title: "사진 중심 문집", choice: "사진·그림", kind: "문집", binding: "perfect",
-      size: "B5", color: "컬러", paper: "snow-white", weight: 150,
+      title: "사진 중심 문집", choice: "사진·그림", kind: "문집", binding: "무선제본",
+      size: "B5", color: "4도 (컬러)", paper: "스노우 150g",
       reason: "사진 옆에 캡션을 놓을 수 있도록 B5로 공간을 넓혔습니다. 잔잔한 광택의 스노우지에 사진과 그림을 컬러로 담는 구성입니다.",
       page: '<div class="bgk-page bgk-photo"><span>사진 기록</span><strong>쉬는 시간</strong><img src="assets/img/demo/s/scene-books.webp" alt="" loading="lazy"><p>햇빛이 깃든 학교 마당.</p></div>'
     },
     workbook: {
-      title: "필기용 교재", choice: "수업·필기", kind: "교재", binding: "coil",
-      size: "A4", color: "흑백", paper: "woodfree-white", weight: 100,
-      reason: "펼쳐 놓고 쓰는 교재에는 스프링 제본이 편합니다. A4 크기의 백색 모조지에 문제를 읽고 답을 적을 자리를 넉넉하게 둡니다.",
+      title: "필기용 교재", choice: "수업·필기", kind: "교재", binding: "원링",
+      size: "A4", color: "1도 (흑백)", paper: "백색모조 100g",
+      reason: "펼쳐 놓고 쓰는 교재에는 링 제본(원링)이 편합니다. A4 크기의 백색 모조지에 문제를 읽고 답을 적을 자리를 넉넉하게 둡니다.",
       page: '<div class="bgk-page bgk-workbook"><span>관찰 활동지</span><strong>나무 관찰 노트</strong><p>오늘 발견한 잎의 모양을<br>글과 그림으로 남겨 보세요.</p><div class="bgk-lines"></div></div>'
     }
   };
 
-  function defaults(slug, catalog) {
+  /* 잉크플로우 책 주문 사양 값 그대로 */
+  function defaults(slug) {
     if (!Object.hasOwn(profiles, slug)) return null;
     const p = profiles[slug];
-    const book = catalog?.groups?.find(group => group.id === "books")?.items?.find(item => item.id === p.binding);
-    const paper = catalog?.papers?.[p.paper];
-    const weights = book?.weights?.[p.paper] || paper?.weights;
-    if (!paper?.name || !book?.name || !book.sizes?.includes(p.size) || !book.colors?.includes(p.color) ||
-        !book.paperIds?.includes(p.paper) || !weights?.includes(p.weight)) return null;
-    return { kind:p.kind, size:p.size, binding:book.name, color:p.color, innerPaper:p.paper,
-      innerWeight:String(p.weight), editing:"상담 후 결정", pages:"미정" };
+    return { kind:p.kind, size:p.size, binding:p.binding, color:p.color, innerPaper:p.paper, editing:"상담 후 결정", pages:"미정" };
   }
   function title(slug) { return Object.hasOwn(profiles, slug) ? profiles[slug].title : ""; }
 
@@ -60,7 +55,7 @@
     }
     const entries = [
       ["판형 · 제본", specs.size + " · " + specs.binding],
-      ["내지 용지", catalog.papers[specs.innerPaper].name + " " + specs.innerWeight + " g/㎡"],
+      ["내지 용지", specs.innerPaper],
       ["내지 인쇄", specs.color]
     ];
     result.innerHTML = `<figure class="bgk-studio" data-book-look="${slug}">${p.page}<figcaption>내지 배치 예시</figcaption></figure>
@@ -101,3 +96,4 @@
   }
   window.MovimentoBookGuide = { render, bind, defaults, title };
 })();
+

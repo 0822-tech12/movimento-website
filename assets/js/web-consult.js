@@ -72,8 +72,12 @@
     ].filter(Boolean);
     const subject = "[홈페이지 제작 상담] " + f.category.value, body = lines.join("\n");
     area.value = subject + "\n\n" + body;
-    mail.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    draft.hidden = false; out.value = "메일 초안을 만들었습니다.";
+    let mbody = body, cut = false;
+    const mk = () => "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(mbody);
+    while (mk().length > 1800 && mbody.length > 40) { mbody = mbody.slice(0, Math.floor(mbody.length * 0.85)); cut = true; }
+    if (cut) mbody += "\n…(길어서 일부만 담았습니다. 전체 내용은 '제목과 내용 복사'로 붙여넣어 주세요.)";
+    mail.href = mk();
+    draft.hidden = false; out.value = cut ? "내용이 길어 메일에는 일부만 담았어요. 전체는 '제목과 내용 복사'를 이용해 주세요." : "메일 초안을 만들었습니다.";
     mail.focus({ preventScroll: true });
   });
   draft.querySelector("[data-copy]").addEventListener("click", async () => {

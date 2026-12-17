@@ -72,34 +72,123 @@
   }
   function additionalFields(item) {
     return (item?.fields || []).map(field => field.options ?
-      { ...field, options: [...new Set([...field.options, consult])] } :
+      { ...field, options: item.exact ? field.options : [...new Set([...field.options, consult])] } :
       { ...field, allowUnknown: field.type === "number" });
+  }
+  /* 문집·교재 견적: 잉크플로우 책 주문(/easy) 사양과 같은 항목·값 (2026-12-17 조사) */
+  const inkBook = {
+    sizes: [["A4", "210 × 297 mm"], ["A4 가로", "297 × 210 mm"], ["A5", "148 × 210 mm"], ["A5 가로", "210 × 148 mm"], ["A6", "105 × 148 mm"],
+      ["B5", "182 × 257 mm"], ["B6", "128 × 182 mm"], ["신국판", "152 × 225 mm"], ["46판", "128 × 188 mm"], ["크라운판", "176 × 248 mm"],
+      ["국배판", "210 × 297 mm"], ["4×6배판", "188 × 257 mm"], ["문고판", "105 × 148 mm"], ["수첩판", "88 × 128 mm"],
+      ["정사각(210)", "210 × 210 mm"], ["정사각(200)", "200 × 200 mm"]].map(([value, mm]) => ({ value, name: value + " · " + mm })).concat([{ value: "직접 입력", name: "직접 입력" }]),
+    bindings: ["무선제본", "날개무선", "원링", "트윈링", "중철", "미싱", "양장 (하드커버) · 500부부터"],
+    edges: ["세로형 좌철", "세로형 상철", "가로형 좌철", "가로형 상철"],
+    coverPapers: ["스노우 200g", "스노우 250g", "스노우 300g", "아트지 200g", "아트지 250g", "아트지 300g", "랑데뷰 240g", "아르떼 230g"],
+    innerPapers: ["미색모조 80g", "미색모조 100g", "백색모조 80g", "백색모조 100g", "백색모조 120g", "백색모조 150g",
+      "에스플러스 미색 80g", "에스플러스 미색 100g", "에스플러스 백색 80g", "에스플러스 백색 100g",
+      "뉴플러스 미색 80g", "뉴플러스 미색 100g", "뉴플러스 백색 80g", "뉴플러스 백색 100g",
+      "아트지 100g", "아트지 120g", "아트지 150g", "스노우 100g", "스노우 120g", "스노우 150g"],
+    colors: ["4도 (컬러)", "1도 (흑백)"],
+    coatings: ["없음", "무광", "유광", "엠보"],
+    endpapers: ["없음", "앞뒤 1장씩", "앞뒤 2장씩"],
+    foils: ["없음", "금박", "은박", "홀로그램박"],
+    epoxies: ["없음", "에폭시 (글자만)", "에폭시 (넓은 면적)"],
+    threads: ["검정", "흰색", "빨강", "주황", "노랑", "초록", "파랑", "남색", "보라"],
+    rings: { "원링": ["검정", "흰색", "은색", "빨강", "주황", "노랑", "초록", "파랑", "남색", "보라"], "트윈링": ["검정", "은색철", "흰색"] },
+    methods: ["가장 낮은 금액으로 자동", "토너", "인디고", "디지털 윤전", "옵셋 (500부 이상)"]
+  };
+  const hardcover = inkBook.bindings[6];
+  /* 스프링·와이어링 제본: 하루프린팅 책 주문(order01.php) 사양 */
+  const haruBook = {
+    bindings: ["스프링 제본", "와이어링 제본"],
+    sizes: ["A4 (210*297mm)", "B5 (182*257mm)", "A5 (148*210mm)", "B6 (128*182mm)", "A6 (105*148mm)", "신국판 (148*225mm)", "A3 (297*420mm)", "B4 (257*364mm)", "비규격 ( A4 이하 / 직접입력 )", "비규격 ( A3 이하 / 직접입력 )"],
+    edges: ["일반형 좌철", "일반형 상철", "짧은쪽 좌철", "짧은쪽 상철"],
+    innerColors: ["흑백 (고화질)", "컬러 (고화질)", "컬러 (저화질)"],
+    coverColors: ["컬러 (고화질)", "흑백 (고화질)"],
+    coatings: ["표지 코팅안함", "무광 코팅", "유광 코팅", "엠보스 코팅", "홀로그램 코팅", "벨벳 코팅 (박 가능)"],
+    foils: ["박 안함", "금박 (유광)", "금박 (무광)", "은박", "홀로그램"],
+    endpapers: ["면지 사용안함", "앞/뒤 1 장씩", "앞/뒤 2 장씩"],
+    dividers: ["간지 사용안함", "간지 (구분)", "간지 (인쇄)"],
+    wings: ["날개 사용안함", "앞/뒤 날개", "앞/뒤 날개 + 띠지"]
+  };
+  function haruPapers(cover) {
+    const item = listed("books")?.items.find(entry => entry.id === "coil") || listed("books")?.items[0];
+    const ids = (cover ? item?.coverPaperIds : item?.paperIds) || [], weights = (cover ? item?.coverWeights : item?.weights) || {};
+    return ids.flatMap(id => (weights[id] || catalog?.papers[id]?.weights || []).map(w => (catalog?.papers[id]?.name || id) + " " + w + "g"));
   }
   function publicBookFields(values) {
     const base = Object.fromEntries(products.books.fields.map(field => [field.key, field]));
-    const choice = (key, label, options) => ({ key, label, options: [...options, consult], optional: true });
+    const pick = (key, label, options, optional = true) => ({ key, label, options, optional });
+    const binding = values.binding || "";
+    const bindingChoices = [...inkBook.bindings, ...haruBook.bindings];
+    if (haruBook.bindings.includes(binding)) {
+      const custom = /직접입력/.test(values.size || "");
+      return [
+        { key: "title", label: "책 이름(품목명)", placeholder: "예) 함께한 계절 · 여름방학 특강 교재" },
+        { ...base.kind, optional: true }, { ...base.quantity, label: "권수" },
+        { ...base.pages, label: "쪽수 (표지 제외)" },
+        pick("binding", "제본 방식", bindingChoices, false),
+        pick("bindingEdge", "제본 위치", haruBook.edges),
+        pick("size", "사이즈", haruBook.sizes, false),
+        ...(custom ? [{ key: "customWidth", label: "가로", type: "number", unit: "mm" }, { key: "customHeight", label: "세로", type: "number", unit: "mm" }] : []),
+        pick("coverPaper", "표지 종이", haruPapers(true)),
+        pick("coverSides", "표지 인쇄면", ["단면 인쇄", "양면 인쇄"]),
+        pick("coverColor", "표지 인쇄", haruBook.coverColors),
+        pick("coating", "표지 코팅", haruBook.coatings),
+        pick("innerPaper", "본문 종이", haruPapers(false)),
+        pick("innerSides", "본문 인쇄면", ["양면 인쇄", "단면 인쇄"]),
+        pick("color", "본문 인쇄", haruBook.innerColors),
+        pick("endpapers", "면지", haruBook.endpapers),
+        ...(/벨벳/.test(values.coating || "") ? [pick("foil", "박", haruBook.foils)] : []),
+        pick("dividers", "간지", haruBook.dividers),
+        pick("wings", "날개", haruBook.wings),
+        { ...base.editing, label: "모비멘토 편집", options: ["인쇄용 파일 보유", "표지 디자인", "표지·내지 편집", consult], optional: true }, due
+      ];
+    }
+    const matte = values.coating === "무광";
     return [
-      { key: "title", label: "책 제목 또는 작업명", placeholder: "예) 함께한 계절" },
-      { ...base.kind, optional: true }, base.quantity,
-      { ...base.pages, label: "내지 쪽수 (표지 제외)" },
-      { ...base.size, options: ["A4", "A4 가로", "A5", "A5 가로", "A6", "B5", "B6", "신국판", "46판", "크라운판", "국배판", "4×6배판", "문고판", "수첩판", "정사각 210mm", "정사각 200mm", "직접 입력", consult] },
-      ...((values.size === "직접 입력") ? [{ key: "customSize", label: "완성 규격 (가로 × 세로 mm)", placeholder: "예) 180 × 235" }] : []),
-      { ...base.binding, options: ["무선 제본", "날개 무선 제본", "원링 제본", "트윈링 제본", "스프링 제본", "중철 제본", "미싱 제본", "양장 제본 (500부 이상)", consult] },
-      choice("bindingEdge", "방향·제본 위치", ["세로형 좌철", "세로형 상철", "가로형 좌철", "가로형 상철"]),
-      { key: "coverPaper", label: labels.coverPaper, placeholder: "예) 스노우지", optional: true },
-      { key: "coverWeight", label: labels.coverWeight, type: "number", unit: " g/㎡", optional: true },
-      choice("coverSides", "표지 인쇄 면", ["단면", "양면"]),
-      choice("coverColor", "표지 인쇄 색상", ["컬러 (4도)", "흑백 (1도)"]),
-      choice("coating", labels.coating, ["없음", "무광", "유광", "엠보"]),
-      { key: "innerPaper", label: labels.innerPaper, placeholder: "예) 백색 모조지", optional: true },
-      { key: "innerWeight", label: labels.innerWeight, type: "number", unit: " g/㎡", optional: true },
-      choice("innerSides", "내지 인쇄 면", ["단면", "양면"]),
-      { ...base.color, label: "내지 인쇄 색상", optional: true },
-      choice("endpapers", "면지", ["없음", "앞·뒤 각 1장", "앞·뒤 각 2장"]),
-      choice("finishing", labels.finishing, values.coating === "무광" ? ["없음", "박", "에폭시"] : ["없음"]),
-      choice("printMethod", "인쇄 방식", ["토너", "인디고", "디지털 윤전", "옵셋 (500부 이상)"]),
-      { ...base.editing, optional: true }, due
+      { key: "title", label: "책 이름(품목명)", placeholder: "예) 함께한 계절 · 여름방학 특강 교재" },
+      { ...base.kind, optional: true }, { ...base.quantity, label: "제작 수량" },
+      { ...base.pages, label: "페이지 수 (표지 제외)" },
+      pick("size", "책 크기", inkBook.sizes, false),
+      ...(values.size === "직접 입력" ? [{ key: "customWidth", label: "가로", type: "number", unit: "mm" }, { key: "customHeight", label: "세로", type: "number", unit: "mm" }] : []),
+      pick("binding", "제본 방식", bindingChoices, false),
+      ...(binding === "날개무선" ? [{ key: "wingWidth", label: "날개 폭 (앞뒤 같게)", type: "number", unit: "mm" }] : []),
+      ...(inkBook.rings[binding] ? [pick("ringColor", "링 색상", inkBook.rings[binding], false)] : []),
+      ...(binding === "미싱" ? [pick("threadColor", "실 색상", inkBook.threads, false)] : []),
+      pick("bindingEdge", "제본 방향", inkBook.edges),
+      pick("coverPaper", "표지 용지", inkBook.coverPapers),
+      pick("coverSides", "표지 인쇄면", ["단면", "양면"]),
+      pick("coverColor", "표지 인쇄 색상", inkBook.colors),
+      pick("coating", "표지 코팅 (라미네이팅)", inkBook.coatings),
+      pick("innerPaper", "내지 용지", inkBook.innerPapers),
+      pick("innerSides", "내지 인쇄면", ["양면", "단면"]),
+      pick("color", "내지 인쇄 색상", inkBook.colors),
+      ...(binding === "중철" ? [] : [pick("endpapers", "면지", inkBook.endpapers)]),
+      ...(matte ? [pick("foil", "박", inkBook.foils), pick("epoxy", "에폭시", inkBook.epoxies)] : []),
+      pick("printMethod", "인쇄 방식", inkBook.methods),
+      { ...base.editing, label: "모비멘토 편집", options: ["인쇄용 파일 보유", "표지 디자인", "표지·내지 편집", consult], optional: true }, due
     ];
+  }
+  function printIssue(v) {
+    const item = printGroups().find(group => group.id === v.category)?.items.find(entry => entry.id === v.kind);
+    const qty = Number(v.quantity), per = Math.max(1, Number(v.designs) || 1);
+    if (!item || !qty) return "";
+    if (item.quantityMin && qty < item.quantityMin * (item.id === "business-card" ? per : 1) ||
+        item.quantityMax && qty > item.quantityMax * (item.id === "business-card" ? per : 1))
+      return `${item.name}은 ${item.quantityHelp?.split(" · ")[0] || "정해진 수량"} 범위에서 주문할 수 있어요.`;
+    return "";
+  }
+  function bookIssue(v) {
+    const qty = Number(v.quantity), pages = Number(v.pages);
+    if ((v.binding === hardcover || v.printMethod === "옵셋 (500부 이상)") && qty < 500)
+      return (v.binding === hardcover ? "양장(하드커버)" : "옵셋 인쇄") + "은 500부부터 주문할 수 있어요. 수량이나 사양을 바꿔 주세요.";
+    if (v.binding === "미싱") {
+      if (v.pages && v.pages !== "미정" && (pages < 24 || pages > 200 || pages % 4)) return "미싱제본은 24~200페이지, 4의 배수로 만들 수 있어요.";
+      if (["A4 가로"].includes(v.size)) return "미싱제본은 가로형(297 × 210 mm)으로 만들 수 없어요.";
+    }
+    if ((v.size === "직접 입력" || /직접입력/.test(v.size || "")) && (!(Number(v.customWidth) > 0) || !(Number(v.customHeight) > 0))) return "책의 가로와 세로 크기(mm)를 입력해 주세요.";
+    return "";
   }
   function fieldsFor(product, values) {
     if (product === "books") {
@@ -129,8 +218,8 @@
     const defined = new Set(custom.map(field => field.key));
     fields.push(
       { key: "quantity", label: item.quantityStep > 1 ? "총 인쇄 매수" : "주문 수량", type: "number", unit: item.quantityUnit, step: item.quantityStep || 1,
-        help: item.quantityStep > 1 ? `한 권은 ${item.quantityStep}장입니다. 예를 들어 2권은 ${item.quantityStep * 2}장을 입력해 주세요.` : "" },
-      { key: "size", label: "완성 규격", suggestions: [...new Set([...(item.sizes || []), consult])], placeholder: "규격을 선택하거나 직접 입력" },
+        help: item.quantityHelp || (item.quantityStep > 1 ? `한 권은 ${item.quantityStep}장입니다. 예를 들어 2권은 ${item.quantityStep * 2}장을 입력해 주세요.` : "") },
+      ...(item.noSize || defined.has("size") ? [] : [{ key: "size", label: "완성 규격", suggestions: [...new Set([...(item.sizes || []), consult])], placeholder: "규격을 선택하거나 직접 입력" }]),
       ...paperFields(item, "paper", "weight", values), ...paperFields(item, "coverPaper", "coverWeight", values, true),
       ...(!defined.has("color") && item.colors?.length ? [selectField("color", item.colors)] : []),
       ...(!defined.has("coating") && item.coatings?.length ? [{ ...selectField("coating", item.coatings), label: "코팅" }] : []),
@@ -277,16 +366,22 @@
     }
     if (d.product === "books") {
       if (publicQuote) {
-        const cover = ["coverPaper", "coverWeight", "coverSides", "coverColor", "coating"];
-        const inner = ["innerPaper", "innerWeight", "innerSides", "color"];
-        const extra = ["endpapers", "finishing", "printMethod", "editing", "deadline"];
+        const cover = ["coverPaper", "coverSides", "coverColor", "coating"];
+        const inner = ["innerPaper", "innerSides", "color"];
+        const extra = ["endpapers", "foil", "epoxy", "dividers", "wings", "printMethod", "editing", "deadline"];
         const group = keys => grid(fields.filter(field => keys.includes(field.key)));
+        const b = d.values.binding;
+        const bindingNote = b === hardcover ? "양장 기본 구성: 표지 아트지 150g 감싸기(컬러 단면·무광 코팅) · 면지 앞뒤 2장씩(백색) · 헤드밴드 · 가름끈(검정) · 본문 모조지 100g 흑백. 다른 구성은 따로 견적을 안내해 드려요."
+          : b === "미싱" ? "미싱제본은 24페이지 이상, 4의 배수로 최대 200페이지까지(용지에 따라 더 적을 수 있음) 만들어요. 최대 210 × 297 mm, 가로형은 만들 수 없어요."
+          : b === "중철" ? "중철 제본에는 면지를 넣지 않아요."
+          : inkBook.rings[b] ? "링 제본에는 반투명 PP 커버가 포함돼요." : "";
         return grid(fields.filter(field => ![...cover, ...inner, ...extra].includes(field.key))) +
+          (bindingNote ? `<p class="mo-stock-hint">${escape(bindingNote)}</p>` : "") +
           `<fieldset class="mo-book-stock"><legend>표지</legend>${group(cover)}</fieldset>
           <fieldset class="mo-book-stock"><legend>내지</legend>${group(inner)}</fieldset>
           <details class="mo-advanced" data-advanced ${d.advancedOpen ? "open" : ""}>
-            <summary>면지·후가공·인쇄 방식과 편집 범위</summary>
-            <p class="mo-help">박과 에폭시는 무광 코팅을 선택하면 요청할 수 있습니다. 용지·제본 조합은 견적에서 확인합니다.</p>${group(extra)}
+            <summary>면지·박·후가공·인쇄 방식과 편집</summary>
+            <p class="mo-help">${haruBook.bindings.includes(b) ? "박은 표지 코팅을 벨벳으로 고르면 나타나요." : "박과 에폭시는 표지 코팅을 무광으로 고르면 나타나요."}</p>${group(extra)}
           </details>`;
       }
       const first = ["kind", "binding"];
@@ -461,6 +556,14 @@
   function summary(record) {
     return definitionList([...specRows(record), ["주문자", record.name], ["이메일", record.email], ["요청 사항", record.note], ["참고 파일", record.file ? "PDF 첨부 완료" : "첨부 없음"]], "mo-summary");
   }
+  function quoteMailHref(record) {
+    const specs = record.specs || {};
+    const work = String(specs.title || specs.name || "").trim().slice(0, 40);
+    const name = products[record.product]?.name || "제작";
+    const subject = "[제작 견적 문의] " + name + (work ? " · " + work : "");
+    const body = "안녕하세요. 첨부한 PDF(제작 사양서)로 견적을 요청드립니다.\n\n회신 연락처:\n기관·회사명:\n";
+    return "mailto:movi261216@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  }
   function reviewButton(busy) {
     return `<button type="button" class="mo-outline" data-review-sheet aria-haspopup="dialog" ${busy ? "disabled" : ""}>제작 사양서 인쇄·PDF</button>`;
   }
@@ -493,7 +596,7 @@
       dialog.setAttribute("aria-label", "제작 사양서 미리보기");
       dialog.innerHTML = `<div class="mo-review-toolbar"><strong>인쇄 미리보기</strong>
         <div><button type="button" data-close-sheet>닫기</button><button type="button" data-print-sheet>인쇄·PDF 저장</button></div></div>
-        ${publicQuote ? '<p class="mo-review-option">PDF를 저장한 뒤 메일에 첨부하세요. <a class="mo-textlink" href="mailto:movi261216@gmail.com?subject=%5B%EC%A0%9C%EC%9E%91%20%EA%B2%AC%EC%A0%81%20%EB%AC%B8%EC%9D%98%5D%20%EB%AA%A8%EB%B9%84%EB%A9%98%ED%86%A0">견적 문의 메일 열기</a></p>' : ""}
+        ${publicQuote ? `<p class="mo-review-option"><span>① 인쇄·PDF 저장 → ② 메일에 PDF를 첨부해 보내 주세요.</span> <a class="mo-textlink" href="${escape(quoteMailHref(record))}">견적 문의 메일 열기</a></p>` : ""}
         ${record.status !== "received" && record.quote?.description ? '<label class="mo-review-option"><input type="checkbox" data-review-scope> 견적 설명 포함</label>' : ""}
         <div class="mo-review-preview"></div>`;
       shell.append(dialog);
@@ -534,7 +637,6 @@
         const suggested = guide?.defaults(item, catalog);
         if (suggested) {
           Object.assign(d.values, suggested);
-          if (publicQuote) d.values.innerPaper = catalog.papers[suggested.innerPaper].name;
           d.guideTitle = guide.title(item);
         } else if (section === "guide") d.guideUnavailable = true;
         const bindings = listed("books")?.items || [];
@@ -618,14 +720,14 @@
     form.onchange = event => {
       const key = event.target.dataset.value;
       const bookQuote = publicQuote && product === "books";
-      const changesChoices = bookQuote ? ["size", "coating"].includes(key) :
+      const changesChoices = bookQuote ? ["size", "coating", "binding"].includes(key) :
         ["category", "binding", "coverPaper", "innerPaper", "paper", product === "print" ? "kind" : "size"].includes(key);
       if (d.busy || d.body || !needsCatalog || !changesChoices) return;
       sync(form, d);
       if (product === "print" && (key === "category" || key === "kind")) {
         const keep = new Set(["name", "email", "note", "deadline", "quantity", "category", ...(key === "kind" ? ["kind"] : [])]);
         for (const saved of Object.keys(d.values)) if (!keep.has(saved)) delete d.values[saved];
-      } else if (key === "binding") {
+      } else if (key === "binding" && !bookQuote) {
         for (const saved of ["coverPaper", "coverWeight", "innerPaper", "innerWeight", "coating"]) delete d.values[saved];
       }
       updateSelections(d);
@@ -640,14 +742,8 @@
         sync(form, d);
         const empty = [...form.querySelectorAll("[data-value][required]:enabled,[data-item-value][required]:enabled")].find(input => !input.value.trim());
         if (empty) { empty.focus(); message.textContent = "필수 항목을 입력해 주세요."; return; }
-        if (product === "books" && Number(d.values.quantity) < 500) {
-          const minimum = [d.values.binding, d.values.printMethod].find(value => value?.includes("500부 이상"));
-          if (minimum) {
-            message.textContent = minimum + " 사양은 500부부터 선택할 수 있습니다. 수량이나 사양을 바꿔주세요.";
-            form.querySelector('[data-value="quantity"]').focus();
-            return;
-          }
-        }
+        const issue = product === "books" ? bookIssue(d.values) : product === "print" ? printIssue(d.values) : "";
+        if (issue) { message.textContent = issue; form.querySelector('[data-value="quantity"]')?.focus(); return; }
         message.textContent = "";
         bindReview(main, shell, payload(d));
       };

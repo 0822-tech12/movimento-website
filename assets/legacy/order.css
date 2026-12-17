@@ -1,4 +1,4 @@
-.mo-order { color:var(--ink,#202127); background:var(--paper,#fff); }
+﻿.mo-order { color:var(--ink,#202127); background:var(--paper,#fff); }
 .mo-layout {
   display:grid; grid-template-columns:minmax(230px,.68fr) minmax(0,1.2fr);
   gap:clamp(35px,6vw,105px); max-width:1280px; margin-inline:auto;
@@ -96,27 +96,27 @@
 .mo-radios label { min-height:36px; display:flex; align-items:flex-start; gap:7px; }
 .mo-guide-note { border-left:3px solid #53745d; }
 .mo-print-output { display:none; }
-.mo-review-dialog { width:min(680px,calc(100% - 24px)); max-height:88vh; max-height:88dvh; padding:0; margin:auto; border:1px solid #c2c9c4; border-radius:10px; background:#fff; color:#232c27; overflow:auto; }
-.mo-review-dialog::backdrop { background:#19231dd1; }
-.mo-review-toolbar { position:sticky; top:0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; background:#f2f5f0; border-bottom:1px solid #d4dbd4; padding:10px clamp(12px,3vw,25px); }
+.mo-review-dialog { width:min(680px,calc(100% - 24px)); max-height:88vh; max-height:88dvh; padding:0; margin:auto; border:1px solid #d5c3bf; border-radius:10px; background:#fff; color:#241519; overflow:auto; }
+.mo-review-dialog::backdrop { background:#2a1218d1; }
+.mo-review-toolbar { position:sticky; top:0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; background:#f7f1ee; border-bottom:1px solid #e6d8d4; padding:10px clamp(12px,3vw,25px); }
 .mo-review-toolbar div { display:flex; gap:7px; }
-.mo-review-toolbar button { min-height:44px; padding:7px 13px; border:1px solid #bdc6bd; border-radius:5px; color:inherit; background:white; }
-.mo-review-toolbar [data-print-sheet] { color:white; background:#283c32; border-color:#283c32; font-weight:620; }
+.mo-review-toolbar button { min-height:44px; padding:7px 13px; border:1px solid #d5c3bf; border-radius:5px; color:inherit; background:white; }
+.mo-review-toolbar [data-print-sheet] { color:white; background:#532634; border-color:#532634; font-weight:620; }
 .mo-review-option { display:flex; align-items:center; gap:8px; padding:9px clamp(16px,4vw,35px); font-size:.91rem; min-height:44px; }
-.mo-review-sheet { padding:clamp(20px,4vw,35px); font-family:"Movimento Sans","Malgun Gothic",sans-serif; font-size:15px; line-height:1.55; color:#18251f; background:white; overflow-wrap:anywhere; }
-.mo-review-sheet header { border-bottom:2px solid #24382d; padding-bottom:17px; }
-.mo-review-sheet header > span { font-weight:650; font-size:14px; color:#43554a; }
+.mo-review-sheet { padding:clamp(20px,4vw,35px); font-family:"Movimento Sans","Malgun Gothic",sans-serif; font-size:15px; line-height:1.55; color:#241519; background:white; overflow-wrap:anywhere; }
+.mo-review-sheet header { border-bottom:2px solid #532634; padding-bottom:17px; }
+.mo-review-sheet header > span { font-weight:650; font-size:14px; color:#6b4450; }
 .mo-review-sheet header h1 { margin:8px 0 4px; font-size:clamp(28px,4vw,42px); letter-spacing:-.06em; }
-.mo-review-sheet header p { font-size:13px; color:#48544d; }
-.mo-review-sheet h2 { margin:0; font-size:17px; color:#2a3931; }
-.mo-review-total { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:18px 0 22px; padding-bottom:15px; border-bottom:1px solid #d5dbd5; }
-.mo-review-total strong { display:block; color:#3a5b48; margin-bottom:4px; font-size:13px; }
+.mo-review-sheet header p { font-size:13px; color:#6b4450; }
+.mo-review-sheet h2 { margin:0; font-size:17px; color:#3a1d26; }
+.mo-review-total { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:18px 0 22px; padding-bottom:15px; border-bottom:1px solid #e6d8d4; }
+.mo-review-total strong { display:block; color:#532634; margin-bottom:4px; font-size:13px; }
 .mo-review-total p { font-size:24px; font-weight:680; }
 .mo-review-scope { margin-bottom:20px; }
 .mo-review-scope p { margin-top:5px; white-space:pre-wrap; }
 .mo-review-specs { margin:6px 0 0; }
-.mo-review-specs > div { display:grid; grid-template-columns:minmax(5em,.46fr) minmax(0,1fr); gap:12px; align-items:baseline; padding:7px 0; border-bottom:1px solid #e1e6e1; }
-.mo-review-specs dt { color:#4c5951; }
+.mo-review-specs > div { display:grid; grid-template-columns:minmax(5em,.46fr) minmax(0,1fr); gap:12px; align-items:baseline; padding:7px 0; border-bottom:1px solid #eadfdc; }
+.mo-review-specs dt { color:#6b4450; }
 .mo-review-specs dd { margin:0; white-space:pre-wrap; }
 @page movimento-specs { size:A4; margin:15mm; }
 @media print {

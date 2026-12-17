@@ -17,13 +17,24 @@
     promo: "한눈에 보이는 전단부터 펼쳐 읽는 행사 안내까지.",
     survey: "한 장씩 배부하거나 여러 장을 묶어서 회수하는 설문지.",
     forms: "한 장씩 쓰는 양식과 필요한 만큼 뜯어 쓰는 업무 서식.",
+    cards: "개인 명함부터 회사·매장 명함까지.",
+    diary: "로고를 새긴 6공 다이어리·노트·플래너. 2부부터.",
+    "binding-only": "이미 인쇄한 종이를 한 권으로 묶어 드려요.",
     events: "행사장에 걸고, 세우고, 나누어 줄 인쇄물을 고르세요."
   };
   const itemNotes = {
     perfect: "책등이 있는 문집과 교재",
-    coil: "뒤로 넘겨 쓰는 연습장과 워크북",
+    wing: "표지 앞뒤에 날개를 접어 넣은 책",
+    "one-ring": "뒤로 넘겨 쓰는 연습장과 워크북",
+    "twin-ring": "활짝 펼쳐 놓고 보는 교재와 악보",
+    coil: "뒤로 넘겨 쓰는 연습장과 보고서",
     wire: "펼쳐 놓고 보는 발표 자료",
     saddle: "장수가 적은 소책자와 프로그램북",
+    sewn: "실로 엮어 튼튼하고 활짝 펼쳐지는 책",
+    hardcover: "단단한 하드커버 소장본 · 500부부터",
+    "business-card": "종이·코팅·박까지 고르는 명함",
+    "six-ring": "표지 42종 · 내지 템플릿 100종",
+    "binding-only": "원링·트윈링·미싱(실제본)",
     flyer: "행사·모집 소식을 담은 한 장",
     "folded-leaflet": "여러 면에 순서대로 안내를 담는 리플릿",
     "corner-staple": "모서리를 고정한 여러 장의 질문지",
@@ -85,8 +96,8 @@
   async function mount(main) {
     main.innerHTML = `<article class="pc-directory wrap">
       <nav class="md-crumb" aria-label="현재 위치"><a href="#home">홈</a><span aria-hidden="true">/</span><span aria-current="page">인쇄 품목</span></nav>
-      <header class="pc-head"><div><h1>어떤 인쇄물이<br>필요하세요?</h1><p>문집, 행사 현수막, 리플릿, 업무 서식까지.<br>필요한 품목을 골라 제작 사양을 정해 보세요.</p></div>
-        <img src="assets/img/demo/print-set.webp" width="1536" height="1024" alt="파란색과 연두색 도형이 인쇄된 낱장과 접지 안내물"></header>
+      <header class="pc-head"><div><h1>어떤 인쇄물이<br>필요하세요?</h1><p>문집, 명함, 리플릿, 다이어리, 행사 현수막까지.<br>필요한 품목을 골라 제작 사양을 정해 보세요.</p></div>
+        <img src="assets/img/demo/print-set.webp" width="1536" height="1024" alt="전단, 접지 리플릿, 서식 등 다양한 인쇄 품목 견본"></header>
       <div class="pc-find" hidden><div><label for="pc-filter">품목·용도 찾기</label>
         <input id="pc-filter" type="search" autocomplete="off" placeholder="문집, 현수막, 식순지 등"></div>
         <span data-pc-count role="status"></span></div>

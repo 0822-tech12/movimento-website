@@ -198,3 +198,4 @@ body[data-page="about"] { --vc: #6b2a35; --vd: #2c0e15; --cvimg: url(../img/lux/
   .vnext-row.five { grid-template-columns: repeat(2, 1fr); }
   .vp .co-dl div { grid-template-columns: 1fr; gap: 4px; }
 }
+.vp .cform select, .vp .cform input:not([type=checkbox]), .vp .cform textarea { font-size: 16px; }
