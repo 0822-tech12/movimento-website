@@ -1,0 +1,79 @@
+/* 강한 연출 */
+
+/* 제목: 글자 하나씩 일어선다 */
+.stage h1 b.split { animation: none; }
+.stage h1 span:has(.split) { overflow: visible; perspective: 700px; }
+.stage h1 .ch {
+  display: inline-block; transform-origin: 50% 100%;
+  animation: ch-up 1s cubic-bezier(.2, 1.25, .3, 1) both;
+  animation-delay: calc(1.35s + var(--n) * 55ms);
+}
+@keyframes ch-up {
+  from { opacity: 0; transform: translateY(.7em) rotateX(-100deg); filter: blur(8px); }
+}
+.stage-text { will-change: transform, opacity; }
+
+/* 작업물 속으로 */
+.dive { height: 520vh; }
+.dive-pin {
+  position: sticky; top: 72px; height: calc(100svh - 72px); overflow: hidden; isolation: isolate;
+  background: radial-gradient(circle at 50% 50%, #5a222d 0, #1c0d10 58%, #0d0507 100%);
+  perspective: 800px;
+}
+.dive-space { position: absolute; inset: 0; transform-style: preserve-3d; }
+.dive-space img {
+  position: absolute; left: 50%; top: 50%; width: clamp(130px, 17vw, 270px); aspect-ratio: 3/4; object-fit: cover;
+  border-radius: 10px; box-shadow: 0 0 60px rgba(226, 170, 179, .25); will-change: transform, opacity; opacity: 0;
+}
+.dive-words { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 2; }
+.dive-words b {
+  grid-area: 1/1; font-family: var(--serif); font-weight: 800; color: #fff; white-space: nowrap;
+  font-size: clamp(64px, 15vw, 270px); line-height: 1; opacity: 0;
+  text-shadow: 0 0 40px rgba(13, 5, 7, .9), 0 0 100px rgba(13, 5, 7, .9);
+}
+.dive-words b:last-child { color: #e2aab3; font-size: clamp(58px, 13vw, 230px); }
+.dive-note {
+  position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; z-index: 2;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .24em; color: #a98f92;
+}
+
+/* 속도에 반응하는 초대형 글자 */
+.surge { overflow: hidden; background: var(--wine); color: #f4eee3; padding: clamp(50px, 7vw, 110px) 0; }
+.surge-row {
+  white-space: nowrap; width: max-content; font-family: var(--serif); font-weight: 800; line-height: 1.12;
+  font-size: clamp(64px, 12.5vw, 230px); will-change: transform;
+}
+.surge-row.hollow { color: transparent; -webkit-text-stroke: 1.5px #e2aab3; }
+
+/* 책 카드 입체 기울기 */
+.vol { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out, box-shadow .35s; }
+.vol::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .28), transparent 55%);
+}
+.vol:hover { translate: none; box-shadow: inset 16px 0 0 rgba(0, 0, 0, .18), 0 38px 70px rgba(50, 20, 24, .38); }
+.vol:hover::after { opacity: 1; }
+
+/* 마우스를 따라 쏟아지는 견본 */
+.trail {
+  position: absolute; z-index: 1; width: clamp(110px, 11vw, 180px); aspect-ratio: 3/4; object-fit: cover; pointer-events: none;
+  border-radius: 9px; box-shadow: 0 16px 34px rgba(50, 20, 24, .3);
+}
+.call-in { position: relative; z-index: 3; }
+.tape { z-index: 2; }
+
+/* 책갈피 진행 표시 */
+.ribbon {
+  position: fixed; z-index: 40; top: 72px; right: 14px; width: 12px; pointer-events: none;
+  height: calc(28px + var(--read, 0) * (100svh - 130px)); background: var(--wine);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
+}
+
+@media (max-width: 900px) {
+  .dive { height: 420vh; }
+  .ribbon { right: 5px; width: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dive, .ribbon { display: none; }
+}
