@@ -20,6 +20,7 @@ window.MCHAT_DATA = {
     about: ["about", "company-info", "contact"],
     order: ["quote", "pdf-save", "mail-fail", "book-guide"],
     contact: ["contact", "reply", "mail-fail"],
+    faq: ["quote", "price", "schedule", "contact"],
   },
   faq: [
     /* ── 견적·주문 ── */
