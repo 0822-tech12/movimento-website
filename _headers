@@ -1,0 +1,14 @@
+# 모비멘토 사이트 보안 헤더 (Cloudflare Workers 정적 파일용)
+# 페이지 안 meta CSP는 그대로 두고, meta로는 안 되는 것만 여기서 보냅니다.
+
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+
+# 임시 주소(workers.dev)는 검색에 노출하지 않음
+https://:name.:account.workers.dev/*
+  X-Robots-Tag: noindex

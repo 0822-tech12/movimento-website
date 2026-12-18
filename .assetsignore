@@ -1,0 +1,9 @@
+# 배포할 때 올리지 않을 파일 (.gitignore 형식)
+.git
+.github
+.assetsignore
+.nojekyll
+CNAME
+README.md
+wrangler.jsonc
+_headers
