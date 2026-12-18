@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>포트폴리오 | 모비멘토</title>
 <meta name="description" content="모비멘토 제작 견본">
 <link rel="canonical" href="https://www.movimento.co.kr/portfolio">
@@ -42,12 +44,6 @@
 </main>
 <script src="assets/js/site.js"></script>
 <script src="assets/js/vol.js"></script>
-<script>
-document.querySelector(".filters").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  document.querySelectorAll(".filters button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  document.querySelectorAll(".gal figure").forEach((f) => f.hidden = b.dataset.f !== "all" && f.dataset.c !== b.dataset.f);
-});
-</script>
+<script src="assets/js/portfolio.js"></script>
 </body>
 </html>
