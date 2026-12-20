@@ -117,6 +117,7 @@
       v(f.org.value) && "기관·회사명: " + v(f.org.value),
       v(f.site.value) && "기존 홈페이지 주소: " + v(f.site.value),
       f.date.value && "희망 공개일: " + f.date.value,
+      v(f.budget.value) && "예산: " + v(f.budget.value),
       feats.length && "필요한 메뉴와 기능: " + feats.join(", "),
       rc.label && "선택한 추천 조합: " + rc.label + (rc.edited ? " (이후 일부 수정)" : ""),
       v(f.notes.value) && "추가 요청: " + v(f.notes.value),

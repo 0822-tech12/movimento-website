@@ -43,7 +43,7 @@
   let catalog = null;
   let loadingCatalog = null;
   const consult = "상담 후 결정";
-  const labels = { recommend: "선택한 추천 조합", category: "상품 분류", kind: "상품", paper: "용지 재질", weight: "용지 평량", coverPaper: "표지 용지", coverWeight: "표지 평량", innerPaper: "내지 용지", innerWeight: "내지 평량", coating: "표지 코팅", finishing: "후가공", color: "인쇄 색상" };
+  const labels = { recommend: "선택한 추천 조합", eventName: "행사명", design: "디자인", copy: "넣을 문구", budget: "예산", category: "상품 분류", kind: "상품", paper: "용지 재질", weight: "용지 평량", coverPaper: "표지 용지", coverWeight: "표지 평량", innerPaper: "내지 용지", innerWeight: "내지 평량", coating: "표지 코팅", finishing: "후가공", color: "인쇄 색상" };
   function loadCatalog() {
     if (!loadingCatalog) loadingCatalog = Promise.resolve().then(() => window.MovimentoCatalog.load()).then(data => {
       if (!Array.isArray(data?.groups) || !data.papers) throw new Error("인쇄 사양을 읽을 수 없습니다.");
@@ -418,12 +418,10 @@
     const input = d.values;
     const isPublicBook = publicQuote && d.product === "books";
     const bookFlow = isPublicBook ? `<p class="mo-help mo-quick">필수 5가지(책 이름·수량·쪽수·책 크기·제본)만 채우면 됩니다. 용지·후가공은 비워 두셔도 상담 때 함께 정해 드려요.</p>` : "";
-    const after = isPublicBook ? `<aside class="mo-after" aria-label="보낸 뒤 진행 순서"><strong>보낸 뒤에는</strong>
-      <ol class="mo-book-flow"><li>사양 확인·견적 회신</li><li>표지·내지 PDF 준비</li><li>시안 확인</li><li>배송·결제</li></ol>
-      <p class="mo-help">인쇄용 파일이 있다면 표지 PDF와 내지 PDF를 각각 준비해 주세요. 금액과 제작 가능 여부는 사양을 확인한 뒤 안내합니다.</p></aside>` : "";
+    const after = publicQuote ? afterHTML(d.product) : "";
     const specs = `<section class="mo-section"><h2>${isPublicBook ? "문집·교재 사양 선택" : "제작 사양"}</h2>${bookFlow}${samplePreview(d)}<div data-specification>${specification(d)}</div></section>`;
     const notes = `<label class="mo-field"><span>요청 사항 <small>선택</small></span><textarea data-value="note" rows="3" maxlength="2000" placeholder="작업할 때 참고할 내용이나 원고 준비 상태를 적어주세요.">${escape(input.note)}</textarea></label>`;
-    if (publicQuote) return `<form class="mo-panel" data-create><div data-recommend>${recommendHTML(d)}</div>${specs}<div class="mo-section">${notes}</div>
+    if (publicQuote) return `<form class="mo-panel" data-create><div data-recommend>${recommendHTML(d)}</div>${specs}<div class="mo-section">${publicExtraHTML(d)}${notes}</div>
       <div class="mo-submit"><p class="mo-status" role="status" data-message></p>
       <button class="mo-primary" type="submit" data-review-sheet aria-haspopup="dialog">보낼 내용 확인</button>
       <p class="mo-help mo-nextnote">다음 화면에서 <b>메일 앱 열기</b>를 누르면 이 내용이 메일 본문에 담겨요. PDF를 만들거나 첨부하지 않아도 됩니다.</p>${after}</div></form>`;
@@ -440,6 +438,30 @@
       <div class="mo-submit"><p class="mo-status" role="status" data-message>${escape(d.message)}</p><p class="mo-status" role="status" data-connection></p>
         <button class="mo-primary" type="submit" ${d.busy ? "disabled" : ""}>${d.busy ? "접수 확인 중…" : locked ? "같은 요청으로 접수 재확인" : "견적 요청 접수"}</button></div></form>`;
   }
+  /* 공개 견적에만 있는 선택 칸: 예산(모든 품목), 행사명·디자인·문구(행사 인쇄물) */
+  const publicExtraKeys = ["eventName", "design", "copy", "budget"];
+  function publicExtraHTML(d) {
+    const v = d.values;
+    const budget = `<label class="mo-field mo-budget"><span>예산 <small>선택</small></span><input data-value="budget" maxlength="60" value="${escape(v.budget)}" placeholder="예) 50만 원 안쪽, 예산 확정 전"><small>정해진 예산이 있다면 적어 주세요. 그 안에서 맞출 수 있는 사양으로 함께 제안해 드려요.</small></label>`;
+    if (d.product !== "events") return budget;
+    const designs = ["디자인까지 맡기기 (문구·로고만 보냄)", "인쇄용 파일이 있음", "상담 후 결정"];
+    return `<div class="mo-grid">
+      <label class="mo-field"><span>행사명 <small>선택</small></span><input data-value="eventName" maxlength="80" value="${escape(v.eventName)}" placeholder="예) 2027학년도 신입생 입학식"></label>
+      <label class="mo-field"><span>디자인 <small>선택</small></span><select data-value="design"><option value="">선택해 주세요</option>${designs.map(option => `<option ${option === v.design ? "selected" : ""}>${escape(option)}</option>`).join("")}</select></label></div>
+      <label class="mo-field"><span>플래카드·배너에 넣을 문구 <small>선택</small></span><textarea data-value="copy" rows="3" maxlength="600" placeholder="예) 2027학년도 ○○고등학교 입학을 축하합니다 (아직 정해지지 않았다면 비워 두셔도 됩니다)">${escape(v.copy)}</textarea></label>
+      ${budget}`;
+  }
+  function afterHTML(product) {
+    const steps = {
+      books: [["사양 확인·견적 회신", ""], ["표지·내지 파일 준비", "원고만 있다면 편집을 맡기셔도 돼요."], ["시안 확인", ""], ["인쇄·제본 후 배송", "결제 방법은 견적과 함께 안내해요."]],
+      print: [["사양 확인·견적 회신", ""], ["인쇄 파일 준비", "파일이 없으면 디자인도 함께 상담해요."], ["시안 확인", ""], ["인쇄 후 배송", "결제 방법은 견적과 함께 안내해요."]],
+      events: [["품목·일정 확인, 견적 회신", "행사일에서 거꾸로 일정을 잡아 드려요."], ["문구·디자인 시안", "디자인을 맡기시면 시안을 먼저 보내 드려요."], ["시안 확인 후 인쇄", ""], ["행사 전에 받기", "받는 곳과 시간은 견적 때 정해요."]]
+    }[product];
+    if (!steps) return "";
+    return `<aside class="mo-after" aria-label="보낸 뒤 진행 순서"><strong>보낸 뒤에는</strong>
+      <ol class="mo-book-flow">${steps.map(([title, hint]) => `<li>${escape(title)}${hint ? `<small>${escape(hint)}</small>` : ""}</li>`).join("")}</ol>
+      <p class="mo-help">금액과 제작 가능 여부는 보내 주신 사양을 확인한 뒤 안내합니다. 견적을 받아 보시는 데는 비용이 들지 않아요.</p></aside>`;
+  }
   /* 용도별 추천 조합(절약·추천·업그레이드): 데이터는 assets/js/recommend.js */
   function recommendModel(d) {
     const R = window.MovimentoRecommend;
@@ -453,7 +475,7 @@
     if (publicQuote && d.product === "print" && !d.values.kind) return '<p class="rc-wait">품목을 고르면 용도에 맞는 추천 조합이 여기에 나타나요.</p>';
     const found = recommendModel(d);
     if (!found) return "";
-    return found.R.panel(d.product, d.product === "print" ? d.values.kind : "", { use: d.recUse, applied: d.recApplied });
+    return found.R.panel(d.product, d.product === "print" ? d.values.kind : "", { use: d.recUse, applied: d.recApplied, skip: "사양을 이미 정하셨다면 바로 작성" });
   }
   function applyRecommendation(d, use, tier) {
     const v = tier.values;
@@ -504,6 +526,7 @@
     if (d.items) specs.items = d.items.map(entry => ({ kind: entry.kind.trim(), size: entry.size.trim(), quantity: entry.quantity.trim() }));
     if (d.sample) specs.sample = d.sample;
     if (d.rec) specs.recommend = d.rec + (d.recEdited ? " (이후 일부 수정)" : "");
+    if (publicQuote) for (const key of publicExtraKeys) { const value = (d.values[key] || "").trim(); if (value) specs[key] = value; }
     const request = { product: d.product, specs, note: (d.values.note || "").trim() };
     return publicQuote ? request : { ...request, name: d.values.name.trim(), email: d.values.email.trim(), requestKey: d.key };
   }
@@ -810,7 +833,7 @@
       if (d.busy || d.body || !needsCatalog || !changesChoices) return;
       sync(form, d);
       if (product === "print" && (key === "category" || key === "kind")) {
-        const keep = new Set(["name", "email", "note", "deadline", "quantity", "category", ...(key === "kind" ? ["kind"] : [])]);
+        const keep = new Set(["name", "email", "note", "deadline", "quantity", "category", ...publicExtraKeys, ...(key === "kind" ? ["kind"] : [])]);
         for (const saved of Object.keys(d.values)) if (!keep.has(saved)) delete d.values[saved];
       } else if (key === "binding" && !bookQuote) {
         for (const saved of ["coverPaper", "coverWeight", "innerPaper", "innerWeight", "coating"]) delete d.values[saved];
@@ -824,6 +847,13 @@
       const panel = () => form.querySelector("[data-recommend]");
       const repaintPanel = () => { const target = panel(); if (target) target.innerHTML = recommendHTML(d); };
       form.addEventListener("click", event => {
+        if (event.target.closest("[data-rc-skip]")) {
+          const target = form.querySelector("[data-specification]");
+          const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          target?.closest(".mo-section")?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+          target?.querySelector("input:not([type=checkbox]),select")?.focus({ preventScroll: true });
+          return;
+        }
         const useButton = event.target.closest("[data-rc-use]");
         const applyButton = event.target.closest("[data-rc-apply]");
         if (!useButton && !applyButton) return;
@@ -854,7 +884,7 @@
       form.addEventListener("change", event => {
         if (event.target.closest("[data-recommend]")) return;
         const key = event.target.dataset.value || event.target.dataset.itemValue;
-        const notSpec = ["quantity", "pages", "title", "deadline", "note", "kind", "name", "email"].includes(key) && !(product === "events" && key === "kind");
+        const notSpec = ["quantity", "pages", "title", "deadline", "note", "kind", "name", "email", ...publicExtraKeys].includes(key) && !(product === "events" && key === "kind");
         if (product === "print" && key === "kind") { d.recUse = ""; d.rec = ""; d.recEdited = false; d.recApplied = ""; repaintPanel(); return; }
         if (notSpec) return;
         if (d.rec && !d.recEdited) d.recEdited = true;

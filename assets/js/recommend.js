@@ -302,7 +302,7 @@
         <button type="button" class="${tier.key === "rec" ? "mo-primary" : "mo-outline"}" data-rc-apply="${tier.key}" ${applied ? 'aria-pressed="true"' : ""}>${applied ? "✓ 채워 두었어요" : "이 조합으로 채우기"}</button></article>`;
     }).join("");
     return `<section class="rc" aria-label="용도별 추천 조합">
-      <div class="rc-head"><h2>용도에 맞는 조합부터 골라 보세요</h2><p>고르면 아래 사양이 채워지고, 하나씩 바꿀 수 있어요. 직접 고르고 싶다면 이 부분은 넘어가셔도 됩니다.</p></div>
+      <div class="rc-head"><h2>용도에 맞는 조합부터 골라 보세요</h2><p>고르면 아래 사양이 채워지고, 하나씩 바꿀 수 있어요.</p>${state.skip ? `<button type="button" class="rc-skip" data-rc-skip>${esc(state.skip)} <span aria-hidden="true">↓</span></button>` : ""}</div>
       ${chips}<div class="rc-tiers">${cards}</div>
       <p class="rc-foot">금액은 사양을 확인한 뒤 개별 견적으로 안내해요. ‘비용이 줄어드는 쪽·올라가는 쪽’은 추천안과 비교한 방향입니다.</p>
       <p class="rc-done" role="status" data-rc-done></p></section>`;

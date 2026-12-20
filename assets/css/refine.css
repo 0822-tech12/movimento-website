@@ -335,3 +335,19 @@ html.lb-open { overflow: hidden; scrollbar-gutter: stable; }
 @media (max-width: 560px) { .rcl-tiers > div { grid-template-columns: 1fr; gap: 3px; } }
 /* 상담 폼 격자 안에서 가로 스크롤 줄이 칸을 밀어내지 않게 */
 [data-rc-web], [data-rc-web] .rc, .rc-tiers { min-width: 0; max-width: 100%; }
+
+/* 이미 정한 고객을 위한 '바로 작성' 버튼 */
+.rc-skip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 10px; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 999px; background: #fff; color: var(--wine); font: 650 .86rem/1.2 inherit; font-family: inherit; cursor: pointer; transition: border-color .3s, background-color .3s; }
+.rc-skip:hover { border-color: var(--wine); }
+.rc-skip:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+/* 휴대폰: 용도 버튼을 한 줄로(옆으로 넘김) 줄여 보내기 버튼까지의 거리를 줄임 */
+@media (max-width: 700px) {
+  .rc-uses { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; margin-right: -4px; scrollbar-width: none; }
+  .rc-uses::-webkit-scrollbar { display: none; }
+  .rc-use { flex: 0 0 auto; scroll-snap-align: start; padding: 7px 12px; }
+  .rc-use small { display: none; }
+  .rc-use[aria-pressed="true"] small { display: block; }
+}
+/* 보낸 뒤 안내의 작은 설명, 예산 칸 */
+.mo-after .mo-book-flow li small { display: block; margin-top: 2px; color: var(--muted); font-size: .78rem; font-weight: 400; line-height: 1.5; }
+.mo-budget > small { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; line-height: 1.55; }.mo-after .mo-book-flow { display: grid; gap: 8px; }
