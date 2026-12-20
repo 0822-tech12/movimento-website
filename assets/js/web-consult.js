@@ -12,7 +12,7 @@
     { q: "홈페이지 내용을 직접 바꿀 수 있나요?", terms: ["직접 수정", "내용을 직접", "직접 바꿀", "유지보수", "유지관리", "공지 수정"],
       a: "내용을 직접 편집할지, 자료를 보내 수정 요청할지 상담에서 정할 수 있습니다. 도메인과 백업 같은 기술 관리는 따로 범위를 정합니다." },
     { q: "문집이나 인쇄물 견적도 볼 수 있나요?", terms: ["문집", "인쇄물", "인쇄 견적", "종이 종류", "제본", "플래카드"],
-      a: "제작 견적에서 품목과 사양을 고른 뒤 요청서를 PDF로 저장할 수 있습니다. 저장한 요청서를 메일로 보내면 사양 확인 후 개별 견적을 회신합니다.", href: "order#order/start", label: "인쇄물 사양 고르기" },
+      a: "제작 견적에서 품목과 사양을 고르면 사양이 메일 본문에 담깁니다. 메일 앱에서 보내기를 누르면 사양 확인 후 개별 견적을 회신합니다. PDF는 필요 없습니다.", href: "order#order/start", label: "인쇄물 사양 고르기" },
   ];
   const norm = (s) => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   const find = (text) => {
@@ -46,6 +46,38 @@
   const draft = f.querySelector(".cdraft"), area = draft.querySelector("textarea"), mail = draft.querySelector("[data-mail]");
   const noteBox = f.querySelector("[data-note]");
   const sync = () => { noteBox.hidden = f.goal.value !== "write"; };
+  /* 용도별 추천 조합(절약·추천·업그레이드): 데이터는 assets/js/recommend.js */
+  const R = window.MovimentoRecommend, slot = f.querySelector("[data-rc-web]");
+  const rc = { use: "", applied: "", label: "", edited: false, note: "" };
+  const paint = () => { if (slot && R) slot.innerHTML = R.panel("web", "", rc); };
+  if (slot && R) {
+    paint();
+    slot.addEventListener("click", (e) => {
+      const u = e.target.closest("[data-rc-use]"), a = e.target.closest("[data-rc-apply]");
+      if (u) { rc.use = u.dataset.rcUse; rc.applied = ""; paint(); slot.querySelector('[data-rc-use="' + CSS.escape(rc.use) + '"]')?.focus({ preventScroll: true }); return; }
+      if (!a) return;
+      const model = R.modelFor("web"), use = model.uses.find((x) => x.id === rc.use) || model.uses[0];
+      const tier = R.tiers(use).find((t) => t.key === a.dataset.rcApply);
+      if (!tier) return;
+      const v = tier.values;
+      if (v.type) f.type.value = v.type;
+      f.querySelectorAll('[name="feat"]').forEach((c) => { c.checked = v.features.includes(c.value); });
+      const more = f.querySelector("details.cmore"); if (more) more.open = true;
+      if (rc.note) f.notes.value = f.notes.value.replace(rc.note, "").replace(/\n{2,}/g, "\n").trim();
+      rc.note = v.note || "";
+      if (rc.note) f.notes.value = [f.notes.value.trim(), rc.note].filter(Boolean).join("\n");
+      rc.applied = use.id + ":" + tier.key; rc.label = use.label + " · " + tier.name; rc.edited = false;
+      draft.hidden = true;
+      paint();
+      slot.querySelector("[data-rc-done]").textContent = "‘" + tier.name + "’ 조합을 아래 ‘상세 요청서’에 채웠어요. 연락처만 적어 보내셔도 됩니다.";
+      out.value = "";
+    });
+    f.addEventListener("change", (e) => {
+      if (!rc.label || !["feat", "type"].includes(e.target.name)) return;
+      rc.edited = true;
+      if (rc.applied) { rc.applied = ""; paint(); }
+    });
+  }
   /* 답을 찾지 못한 질문은 요청서의 '직접 적기' 칸에 옮겨 둡니다(이미 적은 내용이 있으면 덮어쓰지 않습니다). */
   function carryAsk(q) {
     if (!q || f.note.value.trim()) return;
@@ -86,6 +118,7 @@
       v(f.site.value) && "기존 홈페이지 주소: " + v(f.site.value),
       f.date.value && "희망 공개일: " + f.date.value,
       feats.length && "필요한 메뉴와 기능: " + feats.join(", "),
+      rc.label && "선택한 추천 조합: " + rc.label + (rc.edited ? " (이후 일부 수정)" : ""),
       v(f.notes.value) && "추가 요청: " + v(f.notes.value),
     ].filter(Boolean);
     const subject = "[홈페이지 제작 상담] " + f.category.value, body = lines.join("\n");

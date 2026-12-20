@@ -91,9 +91,9 @@ const COMPANY = {
   setTimeout(() => document.querySelectorAll(".rv:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); }), 4000);
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
-  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=4" });
+  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=5" });
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
-  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=1" }));
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
   faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=5" }));
   document.body.append(faq);
 })();

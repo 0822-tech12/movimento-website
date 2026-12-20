@@ -43,7 +43,7 @@
   let catalog = null;
   let loadingCatalog = null;
   const consult = "상담 후 결정";
-  const labels = { category: "상품 분류", kind: "상품", paper: "용지 재질", weight: "용지 평량", coverPaper: "표지 용지", coverWeight: "표지 평량", innerPaper: "내지 용지", innerWeight: "내지 평량", coating: "표지 코팅", finishing: "후가공", color: "인쇄 색상" };
+  const labels = { recommend: "선택한 추천 조합", category: "상품 분류", kind: "상품", paper: "용지 재질", weight: "용지 평량", coverPaper: "표지 용지", coverWeight: "표지 평량", innerPaper: "내지 용지", innerWeight: "내지 평량", coating: "표지 코팅", finishing: "후가공", color: "인쇄 색상" };
   function loadCatalog() {
     if (!loadingCatalog) loadingCatalog = Promise.resolve().then(() => window.MovimentoCatalog.load()).then(data => {
       if (!Array.isArray(data?.groups) || !data.papers) throw new Error("인쇄 사양을 읽을 수 없습니다.");
@@ -376,8 +376,11 @@
           : inkBook.rings[b] ? "링 제본에는 반투명 PP 커버가 포함돼요." : "";
         return grid(fields.filter(field => ![...cover, ...inner, ...extra].includes(field.key))) +
           (bindingNote ? `<p class="mo-stock-hint">${escape(bindingNote)}</p>` : "") +
-          `<fieldset class="mo-book-stock"><legend>표지</legend>${group(cover)}</fieldset>
-          <fieldset class="mo-book-stock"><legend>내지</legend>${group(inner)}</fieldset>
+          `<details class="mo-advanced mo-stockbox" data-stock ${(d.stockOpen ?? [...cover, ...inner].some(key => d.values[key])) ? "open" : ""}>
+            <summary>표지·내지 용지와 인쇄 <small>선택 · 비워 두면 상담 때 정해요</small></summary>
+            <fieldset class="mo-book-stock"><legend>표지</legend>${group(cover)}</fieldset>
+            <fieldset class="mo-book-stock"><legend>내지</legend>${group(inner)}</fieldset>
+          </details>
           <details class="mo-advanced" data-advanced ${d.advancedOpen ? "open" : ""}>
             <summary>면지·박·후가공·인쇄 방식과 편집</summary>
             <p class="mo-help">${haruBook.bindings.includes(b) ? "박은 표지 코팅을 벨벳으로 고르면 나타나요." : "박과 에폭시는 표지 코팅을 무광으로 고르면 나타나요."}</p>${group(extra)}
@@ -414,14 +417,16 @@
     const locked = Boolean(d.body);
     const input = d.values;
     const isPublicBook = publicQuote && d.product === "books";
-    const bookFlow = isPublicBook ? `<ol class="mo-book-flow" aria-label="문집 제작 순서">
-      <li aria-current="step">사양 선택</li><li>표지·내지 PDF 준비</li><li>시안 확인</li><li>배송·결제</li></ol>
-      <p class="mo-help">사양서를 보내주시면 금액과 제작 가능 여부를 확인합니다. 인쇄용 파일이 있다면 표지 PDF와 내지 PDF를 각각 준비해 주세요.</p>` : "";
+    const bookFlow = isPublicBook ? `<p class="mo-help mo-quick">필수 5가지(책 이름·수량·쪽수·책 크기·제본)만 채우면 됩니다. 용지·후가공은 비워 두셔도 상담 때 함께 정해 드려요.</p>` : "";
+    const after = isPublicBook ? `<aside class="mo-after" aria-label="보낸 뒤 진행 순서"><strong>보낸 뒤에는</strong>
+      <ol class="mo-book-flow"><li>사양 확인·견적 회신</li><li>표지·내지 PDF 준비</li><li>시안 확인</li><li>배송·결제</li></ol>
+      <p class="mo-help">인쇄용 파일이 있다면 표지 PDF와 내지 PDF를 각각 준비해 주세요. 금액과 제작 가능 여부는 사양을 확인한 뒤 안내합니다.</p></aside>` : "";
     const specs = `<section class="mo-section"><h2>${isPublicBook ? "문집·교재 사양 선택" : "제작 사양"}</h2>${bookFlow}${samplePreview(d)}<div data-specification>${specification(d)}</div></section>`;
     const notes = `<label class="mo-field"><span>요청 사항 <small>선택</small></span><textarea data-value="note" rows="3" maxlength="2000" placeholder="작업할 때 참고할 내용이나 원고 준비 상태를 적어주세요.">${escape(input.note)}</textarea></label>`;
-    if (publicQuote) return `<form class="mo-panel" data-create>${specs}<div class="mo-section">${notes}</div>
+    if (publicQuote) return `<form class="mo-panel" data-create><div data-recommend>${recommendHTML(d)}</div>${specs}<div class="mo-section">${notes}</div>
       <div class="mo-submit"><p class="mo-status" role="status" data-message></p>
-      <button class="mo-primary" type="submit" data-review-sheet aria-haspopup="dialog">견적 요청서 미리보기</button></div></form>`;
+      <button class="mo-primary" type="submit" data-review-sheet aria-haspopup="dialog">보낼 내용 확인</button>
+      <p class="mo-help mo-nextnote">다음 화면에서 <b>메일 앱 열기</b>를 누르면 이 내용이 메일 본문에 담겨요. PDF를 만들거나 첨부하지 않아도 됩니다.</p>${after}</div></form>`;
     return `<form class="mo-panel" data-create>
       <fieldset class="mo-locked" ${locked || d.busy ? "disabled" : ""}>
       ${specs}
@@ -434,6 +439,34 @@
       </section></fieldset>
       <div class="mo-submit"><p class="mo-status" role="status" data-message>${escape(d.message)}</p><p class="mo-status" role="status" data-connection></p>
         <button class="mo-primary" type="submit" ${d.busy ? "disabled" : ""}>${d.busy ? "접수 확인 중…" : locked ? "같은 요청으로 접수 재확인" : "견적 요청 접수"}</button></div></form>`;
+  }
+  /* 용도별 추천 조합(절약·추천·업그레이드): 데이터는 assets/js/recommend.js */
+  function recommendModel(d) {
+    const R = window.MovimentoRecommend;
+    if (!publicQuote || !R) return null;
+    const model = R.modelFor(d.product, d.product === "print" ? d.values.kind : "");
+    if (!model) return null;
+    const use = model.uses.find(entry => entry.id === d.recUse) || model.uses[0];
+    return { R, model, use };
+  }
+  function recommendHTML(d) {
+    if (publicQuote && d.product === "print" && !d.values.kind) return '<p class="rc-wait">품목을 고르면 용도에 맞는 추천 조합이 여기에 나타나요.</p>';
+    const found = recommendModel(d);
+    if (!found) return "";
+    return found.R.panel(d.product, d.product === "print" ? d.values.kind : "", { use: d.recUse, applied: d.recApplied });
+  }
+  function applyRecommendation(d, use, tier) {
+    const v = tier.values;
+    if (d.product === "events") {
+      d.items = v.items.map(entry => ({ ...entry }));
+      if (d.recNote) d.values.note = (d.values.note || "").replace(d.recNote, "").replace(/\n{2,}/g, "\n").trim();
+      d.recNote = v.note || "";
+      if (d.recNote) d.values.note = [(d.values.note || "").trim(), d.recNote].filter(Boolean).join("\n");
+    } else Object.assign(d.values, v);
+    d.rec = use.label + " · " + tier.name; d.recApplied = use.id + ":" + tier.key; d.recEdited = false;
+    d.stockOpen = undefined;
+    if (v.endpapers || v.foil) d.advancedOpen = true;
+    updateSelections(d);
   }
   function samplePreview(d) {
     if (d.guideTitle) return `<aside class="mo-sample mo-guide-note"><div><strong>추천 사양 · ${escape(d.guideTitle)}</strong><p>선택한 구성으로 시작합니다. 원고에 맞춰 아래 사양을 바꿀 수 있습니다.</p></div></aside>`;
@@ -470,6 +503,7 @@
     }
     if (d.items) specs.items = d.items.map(entry => ({ kind: entry.kind.trim(), size: entry.size.trim(), quantity: entry.quantity.trim() }));
     if (d.sample) specs.sample = d.sample;
+    if (d.rec) specs.recommend = d.rec + (d.recEdited ? " (이후 일부 수정)" : "");
     const request = { product: d.product, specs, note: (d.values.note || "").trim() };
     return publicQuote ? request : { ...request, name: d.values.name.trim(), email: d.values.email.trim(), requestKey: d.key };
   }
@@ -555,20 +589,41 @@
   function summary(record) {
     return definitionList([...specRows(record), ["주문자", record.name], ["이메일", record.email], ["요청 사항", record.note], ["참고 파일", record.file ? "PDF 첨부 완료" : "첨부 없음"]], "mo-summary");
   }
-  function quoteMailHref(record) {
+  /* 사양을 메일 본문에 그대로 담습니다. 한글은 주소로 바뀌면 길어져서, 길면 뒤쪽을 줄이고 전체는 '내용 복사'로 안내합니다. */
+  function quoteMailDraft(record) {
     const specs = record.specs || {};
     const work = String(specs.title || specs.name || "").trim().slice(0, 40);
     const name = products[record.product]?.name || "제작";
     const subject = "[제작 견적 문의] " + name + (work ? " · " + work : "");
-    const body = "안녕하세요. 첨부한 PDF(제작 사양서)로 견적을 요청드립니다.\n\n회신 연락처:\n기관·회사명:\n";
-    return "mailto:movi261216@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    const head = "견적을 요청드립니다.\n\n";
+    const tail = "\n\n연락처:\n기관·회사명:\n";
+    /* 한글은 주소로 바뀌면 길어지므로 '표지'·'내지' 항목은 한 줄로 묶어 짧게 만듭니다. */
+    const lines = [], groups = new Map();
+    for (const [label, value] of [...specRows(record, true), ["요청 사항", record.note]].filter(row => row[1])) {
+      const part = /^(표지|내지)\s*(.*)$/.exec(label);
+      if (part && part[2]) {
+        if (!groups.has(part[1])) { groups.set(part[1], []); lines.push(groups.get(part[1])); groups.get(part[1]).label = part[1]; }
+        groups.get(part[1]).push(value);
+      } else lines.push(label + ": " + value);
+    }
+    const rows = lines.map(line => Array.isArray(line) ? line.label + ": " + line.join(" / ") : line);
+    const full = head + rows.join("\n") + tail;
+    const more = "\n…(길어서 일부만 담았습니다. 전체 내용은 '내용 복사'로 붙여넣어 주세요.)";
+    let core = rows.join("\n"), cut = false;
+    const make = () => "mailto:movi261216@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(head + core + (cut ? more : "") + tail);
+    while (make().length > 2000 && core.length > 40) {
+      const at = core.lastIndexOf("\n", Math.floor(core.length * .85));
+      core = core.slice(0, at > 0 ? at : Math.floor(core.length * .85));
+      cut = true;
+    }
+    return { href: make(), cut, full };
   }
   function reviewButton(busy) {
     return `<button type="button" class="mo-outline" data-review-sheet aria-haspopup="dialog" ${busy ? "disabled" : ""}>제작 사양서 인쇄·PDF</button>`;
   }
   function reviewSheet(record, includeScope) {
     if (publicQuote) return `<article class="mo-review-sheet"><header><span>모비멘토 주식회사</span><h1>견적 요청용 제작 사양서</h1>
-      <p>고객 작성용 · PDF로 저장한 뒤 movi261216@gmail.com으로 보내주세요.</p></header>
+      <p>고객 작성용 · movi261216@gmail.com으로 보내주세요.</p></header>
       <div class="mo-review-total"><div><strong>금액 안내</strong><h2>제작 사양 검토 후 확정</h2></div></div>
       <section><h2>요청한 제작 사양</h2>${definitionList([...specRows(record, true), ["요청 사항", record.note]], "mo-review-specs")}</section></article>`;
     const issued = record.status !== "received" && Number.isSafeInteger(record.quote?.amount) && record.quote.amount > 0;
@@ -593,9 +648,14 @@
       const dialog = document.createElement("dialog");
       dialog.className = "mo-review-dialog";
       dialog.setAttribute("aria-label", "제작 사양서 미리보기");
-      dialog.innerHTML = `<div class="mo-review-toolbar"><strong>인쇄 미리보기</strong>
+      const draft = publicQuote ? quoteMailDraft(record) : null;
+      dialog.innerHTML = publicQuote ? `<div class="mo-review-toolbar"><strong>보낼 내용 확인</strong>
+        <div><button type="button" data-close-sheet>닫기</button><button type="button" data-send-mail>메일 앱 열기</button></div></div>
+        <div class="mo-mailnote"><p><b>메일 앱 열기</b>를 누르고, 메일 앱에서 <b>보내기</b>를 누르면 끝이에요. 아래 내용이 메일 본문에 담깁니다. 메일 앱에서 보내기를 눌러야 접수됩니다.</p>
+          <p class="mo-mailalt"><button type="button" data-copy-mail>내용 복사</button><button type="button" data-print-sheet>PDF로 저장 (선택)</button></p>
+          <p class="mo-status" role="status" data-mail-status>${draft.cut ? "내용이 길어 메일에는 일부만 담깁니다. '내용 복사'로 전체를 붙여넣어 주세요." : ""}</p></div>
+        <div class="mo-review-preview"></div>` : `<div class="mo-review-toolbar"><strong>인쇄 미리보기</strong>
         <div><button type="button" data-close-sheet>닫기</button><button type="button" data-print-sheet>인쇄·PDF 저장</button></div></div>
-        ${publicQuote ? `<p class="mo-review-option"><span>① 인쇄·PDF 저장 → ② 메일에 PDF를 첨부해 보내 주세요.</span> <a class="mo-textlink" href="${escape(quoteMailHref(record))}">견적 문의 메일 열기</a></p>` : ""}
         ${record.status !== "received" && record.quote?.description ? '<label class="mo-review-option"><input type="checkbox" data-review-scope> 견적 설명 포함</label>' : ""}
         <div class="mo-review-preview"></div>`;
       shell.append(dialog);
@@ -608,6 +668,17 @@
       };
       dialog.querySelector("[data-close-sheet]").onclick = () => dialog.close();
       dialog.querySelector("[data-print-sheet]").onclick = () => window.print();
+      if (draft) {
+        const note = dialog.querySelector("[data-mail-status]");
+        dialog.querySelector("[data-send-mail]").onclick = () => {
+          note.textContent = draft.cut ? "메일 앱을 엽니다. 내용이 길어 일부만 담겼어요. '내용 복사'로 전체를 붙여넣어 주세요." : "메일 앱을 엽니다. 메일 앱에서 '보내기'를 눌러야 접수됩니다. 열리지 않으면 '내용 복사' 후 메일에 붙여넣어 보내 주세요.";
+          location.href = draft.href;
+        };
+        dialog.querySelector("[data-copy-mail]").onclick = async () => {
+          try { await navigator.clipboard.writeText(draft.full); note.textContent = "내용을 복사했습니다. 아직 접수된 것은 아닙니다. 평소 쓰시는 메일에 붙여넣어 movi261216@gmail.com으로 보내 주세요."; }
+          catch { note.textContent = "자동 복사가 되지 않았습니다. 아래 내용을 선택해 복사해 주세요."; }
+        };
+      }
       dialog.addEventListener("close", () => {
         if (publicQuote) output.remove();
         else output.innerHTML = reviewSheet(record, false);
@@ -634,9 +705,23 @@
       if (product === "books") {
         const guide = section === "guide" ? window.MovimentoBookGuide : null;
         const suggested = guide?.defaults(item, catalog);
+        /* 소개 페이지에서 오는 '용도-등급' 주소(예: memorial-up)는 추천 데이터에서 바로 채웁니다. */
+        const R = section === "guide" ? window.MovimentoRecommend : null;
+        const picked = /^(.+?)(?:-(save|rec|up))?$/.exec(item || "");
+        const useRec = R && picked ? R.find("books", "", picked[1]) : null;
+        const tierRec = useRec ? R.tiers(useRec).find(t => t.key === (picked[2] || "rec")) : null;
         if (suggested) {
           Object.assign(d.values, suggested);
           d.guideTitle = guide.title(item);
+          d.rec = d.guideTitle;
+          d.recUse = picked ? picked[1] : item;
+          d.recApplied = d.recUse + ":" + (picked?.[2] || "rec");
+        } else if (tierRec) {
+          Object.assign(d.values, tierRec.values);
+          d.rec = useRec.label + " · " + tierRec.name;
+          d.recUse = useRec.id;
+          d.recApplied = useRec.id + ":" + tierRec.key;
+          if (tierRec.values.endpapers || tierRec.values.foil) d.advancedOpen = true;
         } else if (section === "guide") d.guideUnavailable = true;
         const bindings = listed("books")?.items || [];
         const selected = bindings.find(entry => entry.id === (section || "perfect"));
@@ -654,7 +739,7 @@
     const pending = needsCatalog && !catalog && !d.record;
     const loading = d.catalogError ? '<section class="mo-panel"><p role="status">제작 사양을 불러오지 못했습니다.</p><button type="button" class="mo-outline" data-reload-spec>다시 불러오기</button></section>' : '<section class="mo-panel" role="status">제작 사양을 불러오는 중입니다.</section>';
     const shell = frame(main, d.route, d.record ? "견적 요청이 접수됐습니다" : products[product].name + (publicQuote ? " 견적 사양 작성" : " 견적 요청"),
-      publicQuote ? "사양을 골라 PDF로 저장한 뒤 모비멘토에 보내주세요. 내용을 확인하고 견적을 회신합니다."
+      publicQuote ? "사양을 고르고 메일로 보내 주세요. PDF는 필요 없습니다. 내용을 확인하고 견적을 회신합니다."
         : d.record ? "주문 조회에서 제작 범위와 최종 견적을 확인하세요." : "원하는 사양을 알려주세요. 모비멘토가 제작 범위와 총액을 제시하면 확인 후 구매를 확정할 수 있습니다.",
       d.record ? receipt(d) : pending ? loading : editor(d), d);
     if (!shell) return;
@@ -715,6 +800,7 @@
     form.oninput = () => { if (!d.busy && !d.body) sync(form, d); };
     form.addEventListener("toggle", event => {
       if (event.target.matches("[data-advanced]") && event.target.isConnected) d.advancedOpen = event.target.open;
+      if (event.target.matches("[data-stock]") && event.target.isConnected) d.stockOpen = event.target.open;
     }, true);
     form.onchange = event => {
       const key = event.target.dataset.value;
@@ -734,13 +820,57 @@
       form.querySelector("[data-specification]").innerHTML = specification(d);
       if (active) form.querySelector('[data-value="' + key + '"]')?.focus({ preventScroll: true });
     };
+    if (publicQuote) {
+      const panel = () => form.querySelector("[data-recommend]");
+      const repaintPanel = () => { const target = panel(); if (target) target.innerHTML = recommendHTML(d); };
+      form.addEventListener("click", event => {
+        const useButton = event.target.closest("[data-rc-use]");
+        const applyButton = event.target.closest("[data-rc-apply]");
+        if (!useButton && !applyButton) return;
+        const found = recommendModel(d);
+        if (!found) return;
+        if (useButton) {
+          d.recUse = useButton.dataset.rcUse; d.recApplied = "";
+          repaintPanel();
+          panel()?.querySelector(`[data-rc-use="${CSS.escape(d.recUse)}"]`)?.focus({ preventScroll: true });
+          return;
+        }
+        const tier = found.R.tiers(found.use).find(entry => entry.key === applyButton.dataset.rcApply);
+        if (!tier) return;
+        sync(form, d);
+        applyRecommendation(d, found.use, tier);
+        form.querySelector("[data-specification]").innerHTML = specification(d);
+        const noteBox = form.querySelector('[data-value="note"]');
+        if (noteBox) noteBox.value = d.values.note || "";
+        repaintPanel();
+        const missing = [...form.querySelectorAll("[data-value][required]:enabled,[data-item-value][required]:enabled")].filter(input => !input.value.trim())
+          .map(input => input.closest("label")?.querySelector("span")?.firstChild?.textContent?.trim()).filter(Boolean);
+        const done = panel()?.querySelector("[data-rc-done]");
+        if (done) done.textContent = "‘" + tier.name + "’ 조합을 아래 사양에 채웠어요." + (missing.length ? " 이제 " + [...new Set(missing)].join("·") + "만 입력하면 됩니다." : " 바로 ‘보낼 내용 확인’으로 가셔도 돼요.");
+        const target = form.querySelector("[data-specification]");
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      });
+      form.addEventListener("change", event => {
+        if (event.target.closest("[data-recommend]")) return;
+        const key = event.target.dataset.value || event.target.dataset.itemValue;
+        const notSpec = ["quantity", "pages", "title", "deadline", "note", "kind", "name", "email"].includes(key) && !(product === "events" && key === "kind");
+        if (product === "print" && key === "kind") { d.recUse = ""; d.rec = ""; d.recEdited = false; d.recApplied = ""; repaintPanel(); return; }
+        if (notSpec) return;
+        if (d.rec && !d.recEdited) d.recEdited = true;
+        if (d.recApplied) { d.recApplied = ""; repaintPanel(); }
+      });
+    }
     const message = shell.querySelector("[data-message]");
     if (publicQuote) {
       form.onsubmit = event => {
         event.preventDefault();
         sync(form, d);
         const empty = [...form.querySelectorAll("[data-value][required]:enabled,[data-item-value][required]:enabled")].find(input => !input.value.trim());
-        if (empty) { empty.focus(); message.textContent = "필수 항목을 입력해 주세요."; return; }
+        if (empty) {
+          const name = empty.closest("label")?.querySelector("span")?.firstChild?.textContent?.trim();
+          empty.focus(); message.textContent = (name ? "‘" + name + "’ " : "") + "항목을 입력해 주세요. 필수 항목만 채우면 됩니다."; return;
+        }
         const issue = product === "books" ? bookIssue(d.values) : product === "print" ? printIssue(d.values) : "";
         if (issue) { message.textContent = issue; form.querySelector('[data-value="quantity"]')?.focus(); return; }
         message.textContent = "";

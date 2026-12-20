@@ -13,15 +13,11 @@
     const cards = [
       ["#order/events", "행사 인쇄물", "현수막, 배너, 식순지, 포스터", "event-poster-film", "#9a7536"],
       ["#order/print", "홍보물·서식지", "전단, 리플렛, 설문지, 업무 서식", "print-leaflet", "#a85f4d"],
-      ["web#request", "홈페이지 제작", "신규 제작, 개편, 유지관리", "web-school", "#2f5248"],
+      ["web#request", "홈페이지 제작", "신규 제작, 개편, 유지관리 · 상담 요청서로 시작", "web-school", "#2f5248"],
     ];
     return `<article class="qs">
       <header class="qs-head"><small>Quote</small><h1>무엇을<br>제작하시나요?</h1>
-        <p>만들 것에 따라 시작하는 방법이 다릅니다. 해당하는 쪽을 골라 주세요.</p></header>
-      <div class="qs-paths" role="group" aria-label="시작 방법 고르기">
-        <a class="qs-path" href="web#request"><b>홈페이지 제작</b><span>상담 요청서로 시작합니다. PDF는 필요 없습니다.</span></a>
-        <button class="qs-path" type="button" data-go="qs-print"><b>문집·인쇄물·행사 인쇄물</b><span>사양을 골라 요청서를 PDF로 저장한 뒤 메일로 보냅니다.</span></button>
-      </div>
+        <p>만들 것을 골라 주세요. 용도에 맞는 추천 조합부터 보여 드립니다. 메일로 바로 보내면 되고, PDF는 필요 없습니다.</p></header>
       <div class="qs-grid" id="qs-print">
         <section class="qs-card is-book" style="--vc:#6b2a35"><img src="assets/img/demo/book-anthology.webp" alt="문집 견본 이미지" width="1400" height="1400">
           <div><strong>문집·교재</strong><small>원고 편집부터 제본까지. 용도에 맞는 판형·용지·제본을 골라 견적 사양을 작성합니다.</small>
@@ -29,7 +25,7 @@
         ${cards.map(([href, name, uses, img, vc]) => `<a class="qs-card" href="${href}" style="--vc:${vc}"><img src="assets/img/demo/s/${img}.webp" alt="" width="112" height="112"><span><strong>${name}</strong><small>${uses}</small></span><i aria-hidden="true">↗</i></a>`).join("")}
         <a class="qs-card" href="#print" style="--vc:#4a3552"><img src="assets/img/demo/s/print-set.webp" alt="" width="112" height="112"><span><strong>전체 인쇄 품목</strong><small>용지·규격·제본 사양 목록</small></span><i aria-hidden="true">↗</i></a>
       </div>
-      <p class="qs-note">인쇄물·문집은 요청서의 내용을 확인한 뒤 견적을 안내합니다. 홈페이지는 상담으로 범위를 정한 뒤 견적을 안내합니다.</p>
+      <p class="qs-note">인쇄물·문집은 보내 주신 사양을 확인한 뒤 견적을 안내합니다. 홈페이지는 상담으로 범위를 정한 뒤 견적을 안내합니다.</p>
     </article>`;
   }
 

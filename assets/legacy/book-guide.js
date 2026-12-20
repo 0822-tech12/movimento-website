@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   "use strict";
 
   const profiles = {
@@ -23,12 +23,24 @@
   };
 
   /* 잉크플로우 책 주문 사양 값 그대로 */
+  /* 주소의 끝에 -save / -rec / -up 이 붙으면 절약·추천·업그레이드 조합(assets/js/recommend.js)을 씁니다 */
+  const tierNames = { save: "절약형", rec: "추천", up: "업그레이드" };
+  function parse(slug) {
+    const m = /^(.+)-(save|rec|up)$/.exec(slug || "");
+    return m ? { base: m[1], tier: m[2] } : { base: slug, tier: "" };
+  }
   function defaults(slug) {
-    if (!Object.hasOwn(profiles, slug)) return null;
-    const p = profiles[slug];
+    const { base, tier } = parse(slug);
+    if (!Object.hasOwn(profiles, base)) return null;
+    const p = profiles[base];
+    const set = tier && window.MovimentoRecommend?.find("books", "", base)?.tiers[tier];
+    if (set) return { ...set.values, editing:"상담 후 결정", pages:"미정" };
     return { kind:p.kind, size:p.size, binding:p.binding, color:p.color, innerPaper:p.paper, editing:"상담 후 결정", pages:"미정" };
   }
-  function title(slug) { return Object.hasOwn(profiles, slug) ? profiles[slug].title : ""; }
+  function title(slug) {
+    const { base, tier } = parse(slug);
+    return Object.hasOwn(profiles, base) ? profiles[base].title + (tier ? " · " + tierNames[tier] : "") : "";
+  }
 
   let lastChoice = "essay";
   function render() {
@@ -44,7 +56,13 @@
   function escape(value) {
     return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
   }
-  function show(guide, catalog) {
+  function tierLinks(slug) {
+    const use = window.MovimentoRecommend?.find("books", "", slug);
+    if (!use) return `<a class="bgk-start" href="#order/books/guide/${slug}">이 구성으로 견적 사양 작성 <span aria-hidden="true">↗</span></a>`;
+    const cards = window.MovimentoRecommend.tiers(use).map(t =>
+      `<a class="bgk-tier is-${t.key}" href="#order/books/guide/${slug}-${t.key}"><span class="bgk-tag">${tierNames[t.key]}</span><b>${escape(t.lead)}</b><small>${t.spec.map(escape).join(" · ")}</small><i>${t.key === "save" ? "비용은 줄어드는 쪽" : t.key === "up" ? "비용은 올라가는 쪽" : "이 정도는 권해요"}</i></a>`).join("");
+    return `<div class="bgk-tiers" role="group" aria-label="비용과 용도에 맞춰 고르기"><p>어느 쪽으로 시작할까요? 고르면 견적 사양에 채워지고, 하나씩 바꿀 수 있어요.</p>${cards}</div>`;
+  }  function show(guide, catalog) {
     const slug = guide.querySelector("input:checked").value;
     const p = profiles[slug];
     const specs = defaults(slug, catalog);
@@ -61,7 +79,7 @@
     result.innerHTML = `<figure class="bgk-studio" data-book-look="${slug}">${p.page}<figcaption>내지 배치 예시</figcaption></figure>
       <div class="bgk-spec"><h3>${p.title}</h3><p class="bgk-reason">${p.reason}</p>
         <dl>${entries.map(([key, value]) => `<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>
-        <a class="bgk-start" href="#order/books/guide/${slug}">이 구성으로 견적 사양 작성 <span aria-hidden="true">↗</span></a>
+        ${tierLinks(slug)}
       </div>`;
   }
 
