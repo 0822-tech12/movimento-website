@@ -103,7 +103,16 @@
   lb.addEventListener("click", (e) => {
     const nav = e.target.closest(".lb-nav");
     if (nav) { e.stopPropagation(); go(nav.classList.contains("lb-next") ? 1 : -1); return; }
-    if (e.target.closest(".lb-go")) { document.documentElement.classList.remove("lb-open"); return; }
+    const goA = e.target.closest(".lb-go");
+    if (goA) {
+      /* 홈페이지 상담으로 갈 때는 본 견본 이름을 탭 임시 저장으로 넘깁니다(주소에 싣지 않음, 받으면 바로 지움). */
+      if (/web#request$/.test(goA.getAttribute("href") || "")) {
+        const name = (list[cur]?.closest("figure")?.textContent || "").trim();
+        try { sessionStorage.setItem("mv:from", JSON.stringify({ sample: name })); } catch (_) {}
+        if (document.getElementById("cform")) setTimeout(() => dispatchEvent(new Event("mv:from")), 0);
+      }
+      document.documentElement.classList.remove("lb-open"); return;
+    }
     close();
   });
   addEventListener("keydown", (e) => {

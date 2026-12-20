@@ -44,8 +44,39 @@
   /* 상담 폼 */
   const f = root.querySelector("#cform"), out = f.querySelector("output");
   const draft = f.querySelector(".cdraft"), area = draft.querySelector("textarea"), mail = draft.querySelector("[data-mail]");
-  const noteBox = f.querySelector("[data-note]");
+  const noteBox = f.querySelector("[data-note]"), more = f.querySelector("details.cmore");
+  const submitBtn = f.querySelector('button[type="submit"]'), retry = f.querySelector("[data-retry]"), receipt = f.querySelector("[data-receipt]");
   const sync = () => { noteBox.hidden = f.goal.value !== "write"; };
+
+  /* 접수 방식. 기본은 '메일 초안'(저장 장소 없음 → 접수 버튼·접수 번호 없음).
+     저장 장소가 승인·연결되면 <meta name="mv-intake" content="server">를 넣었을 때만 '상담 접수하기'로 바뀝니다. */
+  const MODE = document.querySelector('meta[name="mv-intake"]')?.content === "server" ? "server" : "mail";
+  if (MODE === "server") {
+    submitBtn.textContent = "상담 접수하기";
+    const p = f.querySelector("[data-privacy]");
+    if (p) p.textContent = "‘상담 접수하기’를 누르면 회신을 위해 입력한 내용이 저장되고, 저장된 뒤에만 접수 번호가 나옵니다. 개인정보처리방침에 따라 보관·파기합니다. 비밀번호나 학생 정보는 적지 마세요.";
+  }
+
+  /* 다른 화면에 다녀와도 적던 내용이 남도록, 이 탭을 닫을 때까지만 이 기기에 임시 보관합니다(서버 전송 없음). */
+  const KEEP = "mv:webform", FIELDS = ["category", "goal", "note", "contact", "type", "org", "site", "date", "budget", "notes"];
+  const save = () => {
+    try {
+      const d = { feat: [...f.querySelectorAll('[name="feat"]:checked')].map((c) => c.value), more: more.open };
+      FIELDS.forEach((n) => { d[n] = f[n].value; });
+      sessionStorage.setItem(KEEP, JSON.stringify(d));
+    } catch (_) {}
+  };
+  const restore = () => {
+    let d = null;
+    try { d = JSON.parse(sessionStorage.getItem(KEEP) || "null"); } catch (_) {}
+    if (!d) return false;
+    FIELDS.forEach((n) => { if (typeof d[n] === "string") f[n].value = d[n]; });
+    f.querySelectorAll('[name="feat"]').forEach((c) => { c.checked = (d.feat || []).includes(c.value); });
+    if (d.more) more.open = true;
+    sync();
+    return FIELDS.some((n) => d[n]) || (d.feat || []).length > 0;
+  };
+
   /* 용도별 추천 조합(절약·추천·업그레이드): 데이터는 assets/js/recommend.js */
   const R = window.MovimentoRecommend, slot = f.querySelector("[data-rc-web]");
   const rc = { use: "", applied: "", label: "", edited: false, note: "" };
@@ -62,15 +93,15 @@
       const v = tier.values;
       if (v.type) f.type.value = v.type;
       f.querySelectorAll('[name="feat"]').forEach((c) => { c.checked = v.features.includes(c.value); });
-      const more = f.querySelector("details.cmore"); if (more) more.open = true;
+      more.open = true;
       if (rc.note) f.notes.value = f.notes.value.replace(rc.note, "").replace(/\n{2,}/g, "\n").trim();
       rc.note = v.note || "";
       if (rc.note) f.notes.value = [f.notes.value.trim(), rc.note].filter(Boolean).join("\n");
       rc.applied = use.id + ":" + tier.key; rc.label = use.label + " · " + tier.name; rc.edited = false;
-      draft.hidden = true;
+      invalidate();
       paint();
       slot.querySelector("[data-rc-done]").textContent = "‘" + tier.name + "’ 조합을 아래 ‘상세 요청서’에 채웠어요. 연락처만 적어 보내셔도 됩니다.";
-      out.value = "";
+      save();
     });
     f.addEventListener("change", (e) => {
       if (!rc.label || !["feat", "type"].includes(e.target.name)) return;
@@ -81,7 +112,7 @@
   /* 답을 찾지 못한 질문은 요청서의 '직접 적기' 칸에 옮겨 둡니다(이미 적은 내용이 있으면 덮어쓰지 않습니다). */
   function carryAsk(q) {
     if (!q || f.note.value.trim()) return;
-    f.goal.value = "write"; sync(); f.note.value = q.slice(0, 600);
+    f.goal.value = "write"; sync(); f.note.value = q.slice(0, 600); invalidate(); save();
   }
   /* 채팅창의 '요청서에 이어 쓰기': 주소가 아니라 탭 임시 저장으로 받고, 받으면 바로 지웁니다. */
   const applyCarry = () => {
@@ -89,17 +120,91 @@
     try { d = JSON.parse(sessionStorage.getItem("mchat:carry") || "null"); sessionStorage.removeItem("mchat:carry"); } catch (_) {}
     if (!d || !d.q) return;
     f.goal.value = "write"; sync(); f.note.value = String(d.q).slice(0, 600);
+    invalidate(); save();
     out.value = "채팅에서 남기신 질문을 옮겼어요. 고치거나 지워도 됩니다.";
     root.scrollIntoView({ block: "start" });
     (f.category.value ? f.contact : f.category).focus({ preventScroll: true });
   };
+  /* 견본 확대 창의 '이런 홈페이지 상담하기': 본 견본 이름을 '추가 요청'에 옮깁니다(고치거나 지울 수 있음). */
+  const applyFrom = () => {
+    let d = null;
+    try { d = JSON.parse(sessionStorage.getItem("mv:from") || "null"); sessionStorage.removeItem("mv:from"); } catch (_) {}
+    if (!d || !d.sample) return;
+    const line = "참고한 견본: " + String(d.sample).replace(/\s+/g, " ").slice(0, 80);
+    if (!f.notes.value.includes(line)) f.notes.value = [f.notes.value.trim(), line].filter(Boolean).join("\n");
+    more.open = true; invalidate(); save();
+    out.value = "보신 견본 이름을 ‘추가 요청’에 옮겼어요. 고치거나 지워도 됩니다.";
+  };
+
+  /* 입력이 바뀌면 만들어 둔 초안·다시 보내기는 버리고, 다음 접수는 새 번호표로 보냅니다. */
+  let key = "", last = null, busy = false, sent = "";
+  function invalidate() { draft.hidden = true; retry.hidden = true; key = ""; last = null; }
+  const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+  if (restore()) out.value = "이 탭에서 적던 내용을 다시 불러왔어요.";
   mail.addEventListener("click", () => { out.value = "메일 앱을 열었습니다. 메일 앱에서 '보내기'를 눌러야 접수됩니다."; });
   addEventListener("mchat:carry", applyCarry); applyCarry();
+  addEventListener("mv:from", applyFrom); applyFrom();
   f.goal.addEventListener("change", sync);
-  f.addEventListener("input", () => { draft.hidden = true; out.value = ""; });
+  more.addEventListener("toggle", save);
+  f.addEventListener("input", () => {
+    invalidate(); receipt.hidden = true; out.value = sent ? "이미 접수된 요청(" + sent + ")이 있어요. 바꾼 내용을 보내면 새 요청으로 접수돼요." : "";
+    save();
+  });
+  f.querySelector("[data-reset]").addEventListener("click", () => {
+    if (!confirm("적은 내용을 모두 지울까요?")) return;
+    f.reset(); sync(); invalidate();
+    try { sessionStorage.removeItem(KEEP); } catch (_) {}
+    if (rc.label) { rc.applied = ""; rc.label = ""; rc.note = ""; paint(); }
+    out.value = "적은 내용을 지웠어요.";
+    f.category.focus();
+  });
+
+  const fill = (subject, body) => {
+    area.value = subject + "\n\n" + body;
+    const tail = "\n…(길어서 일부만 담았습니다. 전체 내용은 '제목과 내용 복사'로 붙여넣어 주세요.)";
+    let mbody = body, cut = false;
+    const mk = () => "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(mbody + (cut ? tail : ""));
+    while (mk().length > 1800 && mbody.length > 40) { mbody = mbody.slice(0, Math.floor(mbody.length * 0.85)); cut = true; }
+    mail.href = mk();
+    draft.hidden = false;
+    return cut;
+  };
+
+  /* 서버 접수(저장 장소가 연결된 경우에만). 저장에 성공했다는 응답(접수 번호)을 받았을 때만 번호를 보여 줍니다.
+     실패하면 입력은 그대로 두고, 같은 번호표로 다시 보내기(중복 접수 없음)와 메일 초안을 함께 보여 줍니다.
+     담당자 알림 실패는 접수 실패가 아니므로 고객에게는 접수 번호를 그대로 보여 줍니다(대장에 알림 실패로 남음). */
+  async function send() {
+    if (busy || !last) return;
+    busy = true; submitBtn.disabled = true; retry.disabled = true; out.value = "접수하는 중이에요…";
+    if (!key) key = newKey();
+    let res = null, data = null;
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+      res = await fetch("/api/intake", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(Object.assign({ key }, last.payload)), signal: ctl.signal });
+      clearTimeout(t);
+      data = await res.json().catch(() => null);
+    } catch (_) { res = null; }
+    busy = false; submitBtn.disabled = false; retry.disabled = false;
+    if (res && res.ok && data && typeof data.id === "string" && data.id) {
+      sent = data.id; retry.hidden = true; draft.hidden = true;
+      receipt.hidden = false; receipt.querySelector("b").textContent = data.id;
+      out.value = "접수됐어요. 접수 번호는 " + data.id + "입니다.";
+      try { sessionStorage.removeItem(KEEP); } catch (_) {}
+      receipt.focus({ preventScroll: false });
+      return;
+    }
+    retry.hidden = false;
+    fill(last.subject, last.body);
+    out.value = res
+      ? "접수되지 않았어요. 적은 내용은 그대로 있어요. ‘다시 보내기’를 누르거나 아래 메일 초안으로 보내 주세요."
+      : "접수됐는지 확인하지 못했어요. 적은 내용은 그대로 있어요. ‘다시 보내기’를 눌러도 두 번 접수되지 않아요. 아래 메일 초안으로 보내셔도 됩니다.";
+  }
+  retry.addEventListener("click", send);
 
   f.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (busy) return;
     const contact = f.contact.value.trim(), note = f.note.value.trim();
     const okMail = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>.]+$/.test(contact);
     const digits = contact.replace(/\D/g, "").length;
@@ -123,13 +228,13 @@
       v(f.notes.value) && "추가 요청: " + v(f.notes.value),
     ].filter(Boolean);
     const subject = "[홈페이지 제작 상담] " + f.category.value, body = lines.join("\n");
-    area.value = subject + "\n\n" + body;
-    const tail = "\n…(길어서 일부만 담았습니다. 전체 내용은 '제목과 내용 복사'로 붙여넣어 주세요.)";
-    let mbody = body, cut = false;
-    const mk = () => "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(mbody + (cut ? tail : ""));
-    while (mk().length > 1800 && mbody.length > 40) { mbody = mbody.slice(0, Math.floor(mbody.length * 0.85)); cut = true; }
-    mail.href = mk();
-    draft.hidden = false; out.value = cut ? "내용이 길어 메일에는 일부만 담았어요. 전체는 '제목과 내용 복사'를 이용해 주세요." : "메일 초안만 만들었습니다. 메일 앱에서 '보내기'를 눌러야 접수됩니다.";
+    if (MODE === "server") {
+      last = { subject, body, payload: { kind: "web", category: f.category.value, name: v(f.org.value), contact, subject, text: body } };
+      send();
+      return;
+    }
+    const cut = fill(subject, body);
+    out.value = cut ? "내용이 길어 메일에는 일부만 담았어요. 전체는 '제목과 내용 복사'를 이용해 주세요." : "메일 초안만 만들었습니다. 메일 앱에서 '보내기'를 눌러야 접수됩니다.";
     mail.focus({ preventScroll: true });
   });
   draft.querySelector("[data-copy]").addEventListener("click", async () => {
@@ -137,7 +242,7 @@
     catch { area.focus(); area.select(); out.value = "선택된 내용을 직접 복사해 주세요."; }
   });
   draft.querySelector("[data-save]").addEventListener("click", () => {
-    const u = URL.createObjectURL(new Blob(["﻿" + area.value], { type: "text/plain;charset=utf-8" }));
+    const u = URL.createObjectURL(new Blob(["\uFEFF" + area.value], { type: "text/plain;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: u, download: "모비멘토_홈페이지_상담요청.txt" });
     a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); out.value = "파일로 저장했습니다.";
   });

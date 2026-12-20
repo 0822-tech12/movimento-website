@@ -267,3 +267,12 @@ body[data-page="about"] { --vc: #6b2a35; --vd: #2c0e15; --cvimg: url(../img/lux/
   .pl-4 > :nth-child(4)::before { content: "맡기기 · "; color: var(--muted); font-weight: 700; }
   .pl-years, .pl-steps { grid-template-columns: 1fr; }
 }
+
+/* 상담 양식: 입력 지우기, 다시 보내기, 접수 번호(서버 접수가 연결된 경우에만 보임) */
+.vp .cform [hidden] { display: none; }
+.vp .clink { min-height: 44px; padding: 8px 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vp .clink:hover { color: var(--vc); }
+.vp .cdraft .csmall + .csmall { margin-top: 6px; }
+.vp .creceipt { display: grid; gap: 6px; padding: 16px 18px; border: 1px solid #b9cdbf; border-radius: 12px; background: #eef4ef; }
+.vp .creceipt p { margin: 0; }
+.vp .creceipt b { font-family: var(--mono); font-size: 1.15em; letter-spacing: .04em; color: #2f5248; }
