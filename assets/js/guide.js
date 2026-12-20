@@ -242,13 +242,13 @@
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-guide], .fab, .masthead .nav-print");
     if (!t || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    if (t.matches(".fab") && !t.hasAttribute("data-guide") && document.body.dataset.page === "web") return; // 홈페이지 페이지의 하단 버튼은 상담 폼으로
+    if (t.matches(".fab") && !t.hasAttribute("data-guide") && ["web", "demo"].includes(document.body.dataset.page)) return; // 홈페이지 페이지의 하단 버튼은 상담 폼으로
     e.preventDefault();
     if (document.body.classList.contains("nav-open")) document.querySelector(".nav-toggle")?.click();
     open(t.dataset.guide || "go", t.dataset.guideSit);
   });
   const fab = document.querySelector(".fab");
-  if (fab && document.body.dataset.page !== "web") { fab.textContent = "견적·주문 안내"; fab.setAttribute("aria-haspopup", "dialog"); }
+  if (fab && !["web", "demo"].includes(document.body.dataset.page)) { fab.textContent = "견적·주문 안내"; fab.setAttribute("aria-haspopup", "dialog"); }
 
   /* 상황 단추 묶음을 페이지 안에 놓을 자리: <div data-situations></div> */
   document.querySelectorAll("[data-situations]").forEach((box) => {

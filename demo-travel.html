@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>가상 제작 견본: 여행사 홈페이지 | 모비멘토</title>
+<meta name="description" content="가상의 여행사 홈페이지로, 담당자가 출발일과 요금을 고치고 미리 본 뒤 공개하고 되돌리는 과정을 직접 해 볼 수 있는 제작 견본입니다.">
+<link rel="canonical" href="https://www.movimento.co.kr/demo-travel">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 236 251'%3E%3Cpath fill='%236b2a35' d='M0 0h72v251H0zM87 0h149v166H87z'/%3E%3Cpath fill='%23a46b76' d='M87 181h149v70H87z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/demo.css?v=2">
+<link rel="stylesheet" href="assets/css/refine.css?v=3">
+</head>
+<body data-page="demo">
+<main>
+<section class="sub-hero dm-hero"><div class="en rv">Sample · Travel</div>
+<div class="row rv"><div><p class="dm-badge">가상 제작 견본</p><h1>여행 요금이 바뀐 날,<br>담당자가 직접 고칠 수 있도록.</h1></div>
+<p>가상의 여행사 홈페이지입니다. 관리 화면에서 출발일과 요금을 고치고, 미리 본 뒤, 고객 화면에 공개하고, 다시 되돌려 보세요. 실제 여행사·상품·요금이 아니며, 이 화면에서 바꾼 내용은 어디에도 저장되지 않습니다.</p></div></section>
+
+<section class="sec dm" aria-labelledby="dm-title">
+<h2 id="dm-title" class="sr-only">직접 해 보기</h2>
+<ol class="dm-steps" aria-label="진행 순서">
+<li data-step="edit" class="is-on"><b>1</b> 고치기</li><li data-step="preview"><b>2</b> 미리 보기</li><li data-step="publish"><b>3</b> 공개</li><li data-step="undo"><b>4</b> 되돌리기</li>
+</ol>
+<p class="dm-status" role="status" aria-live="polite" data-dm-status>관리 화면에서 상품 하나를 고르고 출발일이나 요금을 바꿔 보세요.</p>
+
+<div class="dm-grid">
+<form class="dm-admin" data-dm-admin novalidate aria-labelledby="dm-admin-h">
+<p class="dm-bar" id="dm-admin-h"><b>관리 화면</b><span>담당자만 봅니다 · 예시</span></p>
+<fieldset class="dm-pick"><legend>고칠 상품</legend><div data-dm-pick></div></fieldset>
+<label>출발일<input type="date" name="dep" min="2027-01-01" max="2027-12-31" required></label>
+<label>1인 요금 (원)<input type="number" name="price" inputmode="numeric" min="10000" max="9990000" step="1000" required></label>
+<label>상태<select name="status"><option>모집 중</option><option>마감 임박</option><option>마감</option></select></label>
+<p class="dm-err" data-dm-err hidden></p>
+<div class="dm-acts">
+<button class="btn" type="button" data-dm="preview">미리 보기</button>
+<button class="btn line" type="button" data-dm="publish">공개하기</button>
+</div>
+<div class="dm-acts dm-acts-2">
+<button class="clink" type="button" data-dm="undo" disabled>마지막 공개 되돌리기</button>
+<button class="clink" type="button" data-dm="reset">처음부터 다시</button>
+</div>
+<details class="dm-log"><summary>바꾼 기록 <span data-dm-count>0</span>건</summary><ol data-dm-log></ol></details>
+</form>
+
+<div class="dm-view">
+<div class="dm-toggles">
+<div class="dm-seg" role="group" aria-label="보는 화면"><button type="button" data-view="live" aria-pressed="true">고객 화면</button><button type="button" data-view="draft" aria-pressed="false">미리 보기</button></div>
+<div class="dm-seg" role="group" aria-label="시안"><button type="button" data-design="a" aria-pressed="true">시안 A · 상품 둘러보기</button><button type="button" data-design="b" aria-pressed="false">시안 B · 출발일 일정</button></div>
+</div>
+<div class="dm-frame" data-dm-frame aria-live="polite">
+<p class="dm-ribbon" data-dm-ribbon hidden>미리 보기 · 고객에게는 아직 보이지 않아요</p>
+<div class="dm-site"><p class="dm-site-bar"><b>예시여행</b><span>가상 여행사</span></p><div data-dm-render></div></div>
+</div>
+</div>
+
+<aside class="dm-notes" aria-label="곁들임 설명">
+<h3>무엇을 보면 되나요</h3>
+<ol>
+<li data-note="edit"><b>정해진 칸만 고칩니다.</b> 담당자는 출발일·요금·상태처럼 자주 바뀌는 칸만 고치고, 화면 배치는 건드리지 않아요.</li>
+<li data-note="preview"><b>미리 보기는 고객에게 안 보입니다.</b> 바뀐 곳에 표시가 붙어, 공개 전에 틀린 곳을 찾기 쉬워요.</li>
+<li data-note="publish"><b>한 번 고치면 여러 곳이 바뀝니다.</b> 시안 A의 상품 카드와 시안 B의 일정표가 같은 값을 씁니다. 출발일을 바꾸면 일정표 순서도 따라 바뀌어요.</li>
+<li data-note="undo"><b>잘못 올려도 되돌릴 수 있습니다.</b> 공개할 때마다 바꾸기 전 값이 기록에 남아요.</li>
+</ol>
+<p class="dm-small">실제 제작에서는 누가 고칠 수 있는지, 공개 전에 다른 사람의 확인을 받을지, 기록을 얼마나 남길지를 함께 정합니다. <em class="tbd">계약 전 확인</em></p>
+</aside>
+</div>
+
+<div class="dm-cta">
+<p>이런 관리 화면이 필요하다면, 보신 견본 이름을 상담 양식에 담아 드릴게요.</p>
+<a class="btn" href="web#request" data-dm-consult>이 견본으로 상담하기</a>
+<a class="btn line" href="web#plans">범위와 비용 보기</a>
+</div>
+</section>
+</main>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/demo-travel.js?v=3"></script>
+</body>
+</html>

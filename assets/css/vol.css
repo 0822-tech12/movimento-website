@@ -276,3 +276,7 @@ body[data-page="about"] { --vc: #6b2a35; --vd: #2c0e15; --cvimg: url(../img/lux/
 .vp .creceipt { display: grid; gap: 6px; padding: 16px 18px; border: 1px solid #b9cdbf; border-radius: 12px; background: #eef4ef; }
 .vp .creceipt p { margin: 0; }
 .vp .creceipt b { font-family: var(--mono); font-size: 1.15em; letter-spacing: .04em; color: #2f5248; }
+
+.pl-try { margin: 14px 0 0; padding: 14px 18px; border: 1px dashed var(--vc); border-radius: 12px; background: #fff; font-size: 14.5px; line-height: 1.7; }
+.pl-try b { margin-right: 4px; }
+.pl-try a { color: var(--vc); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
