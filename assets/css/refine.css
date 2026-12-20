@@ -1,0 +1,232 @@
+/* ═══════════════════════════════════════════════════════════════
+   마감 다듬기 — 색의 일관성 + 눈에 잘 띄지 않는 작은 움직임
+   (다른 CSS 뒤에 불러옵니다. 움직임은 모두 "동작 줄이기" 설정을 따릅니다.)
+   기본 원칙
+   · 새 색을 만들지 않고, 이미 쓰는 와인·샴페인·로즈를 한결같이 쓴다.
+   · 그림자는 검정이 아니라 와인빛으로 깔아 따뜻하게 보이게 한다.
+   · 움직임이 실패해도 내용이 사라지지 않게, 키프레임은 "from"만 적는다.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --champagne: #ecd7a8;
+  --gold: #d6b07a;
+  --rose: #e2aab3;
+  --wine-rgb: 107 42 53;
+  --shade: 60 25 28;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-soft: cubic-bezier(.2, .7, .2, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  color-scheme: light;
+  accent-color: var(--wine);
+  interpolate-size: allow-keywords;
+}
+html { scrollbar-color: #a98089 var(--paper); scroll-padding-top: 84px; }
+
+/* ───── 색: 마음이 닿는 자리마다 같은 색 ───── */
+::selection { background: var(--wine); color: #f8efe2; }
+:is(.stage, .vhero, .colophon, .samples, .way.after, .finale-pin, .gate-pin, .dive-pin, .surge, .band, .lb) ::selection { background: var(--champagne); color: #2b1418; }
+input, textarea { caret-color: var(--wine); }
+::placeholder { color: #a39598; opacity: 1; }
+/* 어두운 바탕에서는 포커스 테두리가 와인이면 보이지 않으므로 샴페인색으로 */
+:is(.stage, .vhero, .colophon, .samples, .way.after, .finale-pin, .gate-pin, .dive-pin, .surge, .band, .lb) :focus-visible { outline-color: var(--champagne); }
+h1, h2, h3 { text-wrap: balance; }
+.lead, .box p, .sec-h p, .after-lead, .vp .consult-lead, .faq details p, .faq .faq-a { text-wrap: pretty; }
+
+/* 머리: 스크롤을 시작하면 와인빛 그림자가 살며시 */
+.masthead { transition: box-shadow .5s var(--ease-soft), border-color .5s; }
+.masthead.is-scrolled {
+  box-shadow: 0 14px 30px -24px rgb(var(--shade) / .6);
+  border-bottom-color: color-mix(in srgb, var(--rule) 55%, var(--champagne));
+}
+
+/* 하단: 샴페인색 가는 선 */
+.colophon { position: relative; }
+.colophon::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(236 215 168 / .5) 30%, rgb(236 215 168 / .5) 70%, transparent);
+}
+
+/* 버튼: 위쪽 빛 한 줄 + 와인빛 그림자 */
+.btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 10px 18px -14px rgb(var(--shade) / .75);
+  transition: background .3s, color .3s, border-color .3s, transform .4s var(--ease-out), box-shadow .4s var(--ease-out), translate .35s var(--ease-out);
+  translate: var(--bmx, 0px) var(--bmy, 0px);
+}
+.btn.line { box-shadow: none; }
+.btn::after {
+  content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .24) 50%, transparent 62%);
+  transform: translateX(-125%);
+}
+.btn:active { transform: translateY(0) scale(.985); transition-duration: .08s; }
+
+/* 입력: 초점이 오면 와인색 테두리 + 연한 후광, 라벨도 같은 색으로 */
+.form input[type=text], .form input[type=date], .form select, .form textarea,
+.vp .cform :is(input, select, textarea), .vp .ask-q input, .vp .cdraft textarea {
+  transition: border-color .25s, box-shadow .3s var(--ease-out), background .25s;
+}
+.form :is(input, select, textarea):focus, .vp .cform :is(input:not([type=checkbox]), select, textarea):focus,
+.vp .ask-q input:focus, .vp .cdraft textarea:focus {
+  border-color: var(--wine); box-shadow: 0 0 0 4px rgb(var(--wine-rgb) / .12); outline: none;
+}
+:is(.form, .cform, .cdraft) label { transition: color .25s; }
+:is(.form, .cform, .cdraft) label:focus-within { color: var(--wine); }
+:is(input, select, textarea):user-invalid { border-color: #a8404f; box-shadow: 0 0 0 4px rgb(168 64 79 / .1); }
+.chips span { transition: background .25s, border-color .25s, color .25s, transform .3s var(--ease-out); }
+.chips label:hover span { border-color: var(--wine); }
+
+/* ───── 움직임 ───── */
+@keyframes rf-rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes rf-pop { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@keyframes rf-drop { from { opacity: 0; clip-path: inset(0 0 100% 0); } }
+@keyframes rf-status { from { opacity: 0; transform: translateY(6px); } }
+@keyframes rf-nudge { 25% { transform: translateX(-3px); } 55% { transform: translateX(3px); } 85% { transform: translateX(-1px); } }
+@keyframes rf-glow { from { box-shadow: 0 0 0 0 rgb(var(--wine-rgb) / .35); } 60% { box-shadow: 0 0 0 10px rgb(var(--wine-rgb) / 0); } to { box-shadow: 0 0 0 0 rgb(var(--wine-rgb) / 0); } }
+@keyframes rf-foil { from { background-position: 100% 0, 0 0; } to { background-position: 0% 0, 0 0; } }
+@keyframes rf-img { from { opacity: 0; filter: blur(6px); } }
+@keyframes rf-lb { from { opacity: 0; transform: translateY(14px) scale(.965); } }
+@keyframes rf-lb-out { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 등장: 살짝 떠오르며 또렷해짐 (홈과 하위 페이지가 같은 결) */
+  .rv {
+    opacity: 0; transform: translateY(26px); filter: blur(5px);
+    transition: opacity .8s var(--ease-out), transform .9s var(--ease-out), filter .8s var(--ease-out),
+      background .4s, color .4s, translate .5s, box-shadow .5s, border-color .4s;
+  }
+  .rv.in { opacity: 1; transform: none; filter: none; }
+  .ven.rv.in { filter: drop-shadow(0 4px 22px rgba(0, 0, 0, .45)); }
+
+  /* 하위 페이지 머리의 큰 금빛 글씨: 한 번, 빛이 스치고 지나감 */
+  .ven {
+    background-image: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .8) 50%, transparent 58%),
+      linear-gradient(105deg, #f7e9c8 8%, #d9b673 36%, #fff3d4 54%, #c79f58 80%);
+    background-size: 260% 100%, 100% 100%; background-repeat: no-repeat;
+    animation: rf-foil 3.4s .7s var(--ease-soft) both;
+  }
+
+  /* 홈 첫 화면: 막이 걷히는 순서에 맞춰 나머지 글도 차례로 */
+  .stage .kicker { animation: rf-rise .9s 2.15s var(--ease-out) backwards; }
+  .stage .lead { animation: rf-rise .9s 2.4s var(--ease-out) backwards; }
+  .stage .acts { animation: rf-rise .9s 2.55s var(--ease-out) backwards; }
+  .stage .quick { animation: rf-rise .9s 2.7s var(--ease-out) backwards; }
+
+  /* 메뉴: 아래로 펼쳐지고 항목이 차례로 */
+  @media (max-width: 1180px) {
+    body.nav-open .masthead nav { animation: rf-drop .45s var(--ease-out) both; }
+    body.nav-open .masthead nav > * { animation: rf-rise .55s var(--ease-out) backwards; }
+    body.nav-open .masthead nav > :nth-child(1) { animation-delay: .04s; }
+    body.nav-open .masthead nav > :nth-child(2) { animation-delay: .08s; }
+    body.nav-open .masthead nav > :nth-child(3) { animation-delay: .12s; }
+    body.nav-open .masthead nav > :nth-child(4) { animation-delay: .16s; }
+    body.nav-open .masthead nav > :nth-child(5) { animation-delay: .2s; }
+    body.nav-open .masthead nav > :nth-child(6) { animation-delay: .24s; }
+    body.nav-open .masthead nav > :nth-child(7) { animation-delay: .28s; }
+    body.nav-open .masthead nav > :nth-child(8) { animation-delay: .32s; }
+  }
+
+  /* 자주 묻는 질문: 열릴 때 높이가 부드럽게 늘어나고 답이 떠오름 (지원하는 브라우저에서) */
+  .faq details::details-content { block-size: 0; overflow: clip; transition: block-size .5s var(--ease-out), content-visibility .5s allow-discrete; }
+  .faq details[open]::details-content { block-size: auto; }
+  .faq details[open] > p, .faq details[open] > .faq-a { animation: rf-rise .55s .1s var(--ease-out) backwards; }
+
+  /* 일하는 순서의 번호 동그라미: 통통 튀며 자리잡음 */
+  .how-line li i { transition: scale .8s .12s var(--spring); }
+  .how-line li.rv:not(.in) i { scale: .55; }
+  .rf .how-line::before { transform-origin: left; transform: scaleX(0); transition: transform 1.5s .15s var(--ease-out); }
+  .rf .how-line.lit::before { transform: scaleX(1); }
+  @media (max-width: 900px) {
+    .rf .how-line::before { transform-origin: top; transform: scaleY(0); }
+    .rf .how-line.lit::before { transform: scaleY(1); }
+  }
+
+  /* 이미지는 다 받아진 뒤에 부드럽게 나타남 (아래쪽에서 늦게 불러오는 그림만) */
+  img.is-loading { opacity: 0; }
+  img.img-in { animation: rf-img .9s var(--ease-out) backwards; }
+
+  /* 상담 입력란으로 이동했을 때 "여기예요" 하고 한 번 빛남 */
+  .pulse { animation: rf-glow 1.6s var(--ease-out); }
+  :is(output, .ask-a).flash { animation: rf-status .45s var(--ease-out); }
+  :is(input, select, textarea):user-invalid { animation: rf-nudge .35s; }
+  .chips input:checked + span { animation: rf-pop .4s var(--spring); }
+
+  /* 견본 분류를 바꿀 때 차례로 나타남 */
+  .gal figure.pop { animation: rf-pop .6s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+
+  /* 견본 확대 */
+  .lb:not([hidden]) { animation: lb-in .28s ease both; }
+  .lb:not([hidden]) img { animation: rf-lb .5s var(--ease-out) both; }
+  .lb.out { animation: rf-lb-out .2s ease both; }
+  .lb img { transition: opacity .18s ease, transform .25s var(--ease-out); }
+  .lb.swap img { opacity: 0; transform: scale(.985); }
+}
+
+/* 포인터가 있는 화면에서만: 올려 보았을 때의 반응 */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 16px 24px -14px rgb(var(--shade) / .85); }
+  .btn.line:hover { box-shadow: none; }
+  .btn:hover::after { transform: translateX(125%); transition: transform .9s var(--ease-out); }
+
+  /* 메뉴: 밑줄이 왼쪽에서 그어짐 */
+  .masthead nav a:not(.btn) {
+    border-bottom-color: transparent !important;
+    background: linear-gradient(var(--wine), var(--wine)) left bottom / 0 2px no-repeat;
+    transition: background-size .45s var(--ease-out), color .25s;
+  }
+  .masthead nav a:not(.btn):hover, .masthead nav a:not(.btn):focus-visible, .masthead nav a[aria-current] { background-size: 100% 2px; }
+  .colophon-nav a {
+    padding-bottom: 2px; text-decoration: none !important;
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+    transition: background-size .45s var(--ease-out), color .25s;
+  }
+  .colophon-nav a:hover, .colophon-nav a:focus-visible { background-size: 100% 1px; }
+
+  .masthead .logo img { transition: transform .6s var(--ease-out); }
+  .masthead .logo:hover img { transform: translateY(-1px) scale(1.025); }
+
+  /* 카드: 와인빛 그림자와, 커서를 따라다니는 은은한 빛 */
+  .box { position: relative; --gx: 50%; --gy: 50%; }
+  .box::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(300px circle at var(--gx) var(--gy), rgb(255 255 255 / .16), transparent 70%);
+  }
+  .box:hover::after { opacity: 1; }
+  .vp .box {
+    box-shadow: inset 0 1px 0 #fff, 0 14px 28px -24px rgb(var(--shade) / .55);
+    transition: opacity .8s var(--ease-out), transform .9s var(--ease-out), filter .8s var(--ease-out),
+      background .4s, color .4s, translate .5s var(--ease-out), box-shadow .5s var(--ease-out);
+  }
+  .vp .box:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 28px 44px -26px color-mix(in srgb, var(--vc) 85%, transparent); }
+
+  .toc-list i, .how-line h3 { transition: translate .4s var(--ease-out), color .3s; }
+  .toc-list a:hover i { translate: 5px 0; }
+
+  .faq summary { transition: color .25s, padding .3s var(--ease-out); }
+  .faq summary:hover { color: var(--wine); padding-left: 10px; }
+  .faq summary:hover::after { border-color: var(--wine); }
+
+  .vp .samples .gal figcaption { transition: color .3s, translate .4s var(--ease-out); }
+  .vp .samples .gal figure:hover figcaption { color: var(--champagne); translate: 4px 0; }
+  .vnext a small { transition: letter-spacing .5s var(--ease-out); }
+  .vnext a:hover small { letter-spacing: .3em; }
+  .colophon dl > div { transition: background .3s, padding .3s var(--ease-out); }
+  .colophon dl > div:hover { background: rgb(255 255 255 / .04); padding-inline: 8px; }
+}
+
+/* 견본 확대 보기: 이전·다음 */
+.lb button { transition: background .25s, border-color .25s, transform .3s var(--ease-out); }
+.lb button:hover { background: rgb(255 255 255 / .1); border-color: var(--champagne); }
+.lb .lb-nav { top: 50%; right: auto; left: 22px; translate: 0 -50%; font-size: 26px; line-height: 1; padding-bottom: 3px; }
+.lb .lb-next { left: auto; right: 22px; }
+.lb p { font-family: var(--mono); letter-spacing: .06em; }
+html.lb-open { overflow: hidden; scrollbar-gutter: stable; }
+.lb { overscroll-behavior: contain; }
+@media (max-width: 700px) { .lb .lb-nav { top: auto; bottom: 14px; translate: none; } .lb .lb-prev { left: 14px; } .lb .lb-next { right: 14px; } .lb p { bottom: 24px; padding-inline: 70px; } }
+
+/* 화면 효과가 꺼진 환경에서도 내용은 보이게 */
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; transform: none; filter: none; transition: none; }
+  .gal figure.pop, .pulse { animation: none; }
+}
+@media (scripting: none) { .rf .how-line::before { transform: none; } }

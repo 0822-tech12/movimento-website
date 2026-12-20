@@ -36,23 +36,81 @@
     document.querySelectorAll(".vnext .rv").forEach((el) => el.classList.add("in"));
   }
 
-  // 견본 확대
+  // 견본 확대: 좌우 화살표·밀기로 다음 견본, 닫으면 눌렀던 그림으로 초점이 돌아감
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lb = document.createElement("div");
   lb.className = "lb"; lb.hidden = true;
-  lb.innerHTML = `<button type="button" aria-label="닫기">×</button><img alt=""><p></p>`;
+  lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "견본 크게 보기");
+  lb.innerHTML = `<button type="button" class="lb-x" aria-label="닫기">×</button><button type="button" class="lb-nav lb-prev" aria-label="이전 견본">‹</button><button type="button" class="lb-nav lb-next" aria-label="다음 견본">›</button><img alt=""><p></p>`;
   document.body.append(lb);
-  const close = () => { lb.hidden = true; };
-  lb.addEventListener("click", close);
-  addEventListener("keydown", (e) => e.key === "Escape" && close());
+  const big = lb.querySelector("img"), cap = lb.querySelector("p"), closeBtn = lb.querySelector(".lb-x");
+  const visible = () => [...document.querySelectorAll(".samples .gal figure:not([hidden]) img")];
+  let list = [], cur = 0, opener = null, timer = 0;
+
+  const paint = (i) => {
+    const img = list[i];
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    const name = (img.closest("figure")?.textContent || "").trim();
+    cap.textContent = (list.length > 1 ? `${i + 1} / ${list.length}` : "") + (name ? `${list.length > 1 ? "  ·  " : ""}${name}` : "");
+    lb.querySelector(".lb-prev").hidden = lb.querySelector(".lb-next").hidden = list.length < 2;
+  };
+  const go = (step) => {
+    if (lb.hidden || list.length < 2) return;
+    cur = (cur + step + list.length) % list.length;
+    if (calm) { paint(cur); return; }
+    lb.classList.add("swap");
+    clearTimeout(timer);
+    timer = setTimeout(() => { paint(cur); big.onload = big.onerror = () => { lb.classList.remove("swap"); big.onload = big.onerror = null; }; if (big.complete) lb.classList.remove("swap"); }, 170);
+  };
+  const open = (img) => {
+    list = visible(); cur = Math.max(0, list.indexOf(img)); opener = img;
+    clearTimeout(timer);
+    lb.classList.remove("out", "swap");
+    paint(cur);
+    lb.hidden = false;
+    document.documentElement.classList.add("lb-open");
+    closeBtn.focus({ preventScroll: true });
+  };
+  const close = () => {
+    if (lb.hidden) return;
+    const done = () => {
+      lb.hidden = true; lb.classList.remove("out", "swap");
+      document.documentElement.classList.remove("lb-open");
+      if (opener) opener.focus({ preventScroll: true });
+    };
+    if (calm) { done(); return; }
+    lb.classList.add("out");
+    setTimeout(done, 200);
+  };
+  lb.addEventListener("click", (e) => {
+    const nav = e.target.closest(".lb-nav");
+    if (nav) { e.stopPropagation(); go(nav.classList.contains("lb-next") ? 1 : -1); return; }
+    close();
+  });
+  addEventListener("keydown", (e) => {
+    if (lb.hidden) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === "Tab") { // 확대 창 안에서만 초점이 돌게
+      const items = [...lb.querySelectorAll("button:not([hidden])")];
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  let sx = null;
+  lb.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+  lb.addEventListener("pointerup", (e) => {
+    if (sx !== null && Math.abs(e.clientX - sx) > 60) { go(e.clientX < sx ? 1 : -1); e.stopPropagation(); lb.dataset.swiped = "1"; setTimeout(() => delete lb.dataset.swiped, 50); }
+    sx = null;
+  });
+  lb.addEventListener("click", (e) => { if (lb.dataset.swiped) e.stopImmediatePropagation(); }, true);
+
   document.querySelectorAll(".samples .gal img").forEach((img) => {
     img.tabIndex = 0;
-    const open = () => {
-      lb.querySelector("img").src = img.currentSrc || img.src;
-      lb.querySelector("img").alt = img.alt;
-      lb.querySelector("p").textContent = (img.closest("figure")?.textContent || "");
-      lb.hidden = false;
-    };
-    img.addEventListener("click", open);
-    img.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open()));
+    img.addEventListener("click", () => open(img));
+    img.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open(img)));
   });
 })();

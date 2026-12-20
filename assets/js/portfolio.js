@@ -10,6 +10,16 @@
   bar.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const key = apply(b.dataset.f);
+    /* 분류를 바꾸면 보이는 견본이 차례로 나타남 */
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      [...document.querySelectorAll(".gal figure:not([hidden])")].forEach((f, i) => {
+        f.classList.add("in");
+        f.classList.remove("pop"); void f.offsetWidth;
+        f.style.setProperty("--i", Math.min(i, 10));
+        f.classList.add("pop");
+        setTimeout(() => f.classList.remove("pop"), 1200);
+      });
+    }
     history.replaceState(null, "", location.pathname + location.search + (key === "all" ? "" : "#" + key));
   });
   const start = location.hash.slice(1);

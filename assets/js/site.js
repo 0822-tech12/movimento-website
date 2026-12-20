@@ -72,15 +72,28 @@ const COMPANY = {
   toggle.addEventListener("click", () => set(!document.body.classList.contains("nav-open")));
   addEventListener("keydown", (e) => e.key === "Escape" && set(false));
 
-  const seen = new IntersectionObserver((list) => list.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
-  }));
-  document.querySelectorAll(".rv").forEach((el) => seen.observe(el));
-  /* 안전장치: 화면 효과가 동작하지 않아도 내용이 투명하게 남지 않도록 잠시 뒤 모두 보이게 합니다. */
-  setTimeout(() => document.querySelectorAll(".rv:not(.in)").forEach((el) => el.classList.add("in")), 4000);
+  /* 한꺼번에 나타나는 것들은 위에서 아래로, 왼쪽에서 오른쪽으로 차례로 (움직임 줄이기 설정에서는 바로) */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seen = !("IntersectionObserver" in window) ? null : new IntersectionObserver((list) => list.filter((e) => e.isIntersecting)
+    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
+    .forEach((e, i) => {
+      seen.unobserve(e.target);
+      if (i && !calm) {
+        const d = Math.min(i, 6) * 70;
+        e.target.style.transitionDelay = d + "ms";
+        setTimeout(() => e.target.style.removeProperty("transition-delay"), d + 1600);
+      }
+      e.target.classList.add("in");
+    }), { rootMargin: "0px 0px -6% 0px" });
+  document.querySelectorAll(".rv").forEach((el) => (seen ? seen.observe(el) : el.classList.add("in")));
+  /* 안전장치: 화면 효과가 동작하지 않아도 내용이 투명하게 남지 않도록, 이미 화면에 닿았어야 할 것은 잠시 뒤 보이게 합니다.
+     (화면 아래쪽의 것까지 한꺼번에 보이게 하면 스크롤할 때의 나타나는 효과가 사라지므로 아래쪽은 그대로 둡니다.) */
+  setTimeout(() => document.querySelectorAll(".rv:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); }), 4000);
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
   const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=4" });
-  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=4" }));
+  /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=1" }));
+  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=5" }));
   document.body.append(faq);
 })();

@@ -90,7 +90,21 @@
 .mc-panel{right:0;left:0;bottom:0;width:100%;max-width:none;height:min(100dvh,680px);border-radius:18px 18px 0 0;border-bottom:0}}
 @media (max-width:560px){html.mchat-lock,html.mchat-lock body{overflow:hidden;overscroll-behavior:none}}
 @media print{#mchat{display:none!important}}
-@media (prefers-reduced-motion:no-preference){.mc-msg,.mc-acts{animation:mc-in .22s ease-out}@keyframes mc-in{from{opacity:0;transform:translateY(6px)}}}`;
+.mc-log [hidden]{display:none!important}
+.mc-dots{display:inline-flex;gap:4px;padding:6px 2px;vertical-align:middle}.mc-dots i{width:6px;height:6px;border-radius:50%;background:var(--mm);opacity:.4}
+@media (prefers-reduced-motion:no-preference){.mc-msg,.mc-acts{animation:mc-in .26s cubic-bezier(.16,1,.3,1)}@keyframes mc-in{from{opacity:0;transform:translateY(8px) scale(.985)}}
+#mchat.open .mc-panel{animation:mc-pop .36s cubic-bezier(.16,1,.3,1) both;transform-origin:100% 100%}@keyframes mc-pop{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.mc-launch{transition:background .25s,transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s,bottom .3s}
+.mc-launch:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(42,18,24,.34)}.mc-launch:active{transform:scale(.97);transition-duration:.08s}
+.mc-launch svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}.mc-launch:hover svg{transform:rotate(-8deg) scale(1.1)}
+.mc-launch::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:mc-ring 2.8s ease-out 4s 3 both}
+@keyframes mc-ring{from{box-shadow:0 0 0 0 rgba(107,42,53,.4)}70%,to{box-shadow:0 0 0 14px rgba(107,42,53,0)}}
+.mc-acts a,.mc-acts button,.mc-head button,.mc-form button{transition:background .2s,color .2s,transform .25s cubic-bezier(.16,1,.3,1)}
+.mc-acts a:active,.mc-acts button:active,.mc-form button:active,.mc-head button:active{transform:scale(.96);transition-duration:.06s}
+.mc-form input{transition:box-shadow .25s,border-color .25s}.mc-form input:focus{box-shadow:0 0 0 4px rgba(107,42,53,.12)}
+.mc-dots i{animation:mc-dot 1.05s ease-in-out infinite}.mc-dots i:nth-child(2){animation-delay:.15s}.mc-dots i:nth-child(3){animation-delay:.3s}
+@keyframes mc-dot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@media (max-width:560px){#mchat.open .mc-panel{animation-name:mc-sheet;transform-origin:50% 100%}@keyframes mc-sheet{from{opacity:.3;transform:translateY(70px)}}}}`;
   document.head.insertAdjacentHTML("beforeend", `<style id="mchat-css">${css}</style>`);
 
   const root = document.createElement("div");
@@ -123,7 +137,26 @@
   const safeHref = (h) => /^(order|contact|web|books|print|events|about|privacy|portfolio|notices)(#[\w/-]*)?$/.test(h) || /^mailto:/.test(h) ? h : "#";
 
   /* 로그 항목: {t:"bot"|"user"|"note", s:문장} 또는 {t:"acts", a:[[글자, 주소 또는 cmd:명령, 흐리게]]} */
-  function draw(item) {
+  /* 새 안내는 사람이 답하듯 "…" 을 잠깐 보인 뒤 나타납니다(움직임 줄이기 설정에서는 바로). 기록은 이미 저장되어 있어 새로고침해도 그대로입니다. */
+  const MOTION = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let clock = 0;
+  function pace(el, item) {
+    if (!MOTION || item.t === "user") return;
+    const now = performance.now();
+    clock = Math.max(clock, now);
+    const appear = clock - now, typing = item.t === "bot";
+    const dur = typing ? Math.min(820, 340 + (item.s || "").length * 3) : 110;
+    clock += dur;
+    el.hidden = true;
+    if (typing) {
+      el.textContent = "";
+      el.insertAdjacentHTML("beforeend", '<span class="mc-dots" aria-hidden="true"><i></i><i></i><i></i></span>');
+    }
+    const settle = () => { log.scrollTop = log.scrollHeight; };
+    setTimeout(() => { el.hidden = false; settle(); }, appear);
+    if (typing) setTimeout(() => { el.textContent = item.s; settle(); }, appear + dur);
+  }
+  function draw(item, live) {
     if (item.t === "acts") {
       const box = document.createElement("div");
       box.className = "mc-acts";
@@ -136,14 +169,16 @@
         box.append(el);
       }
       log.append(box);
+      if (live) pace(box, item);
     } else {
       const p = document.createElement("p");
       p.className = item.t === "user" ? "mc-msg mc-user" : item.t === "note" ? "mc-note" : "mc-msg mc-bot";
       p.textContent = item.s;
       log.append(p);
+      if (live) pace(p, item);
     }
   }
-  function push(item) { state.log.push(item); draw(item); save(); log.scrollTop = log.scrollHeight; }
+  function push(item) { state.log.push(item); draw(item, true); save(); log.scrollTop = log.scrollHeight; }
   const bot = (s) => push({ t: "bot", s });
   const acts = (a) => a.length && push({ t: "acts", a });
   const qBtn = (id, ghost) => byId[id] ? [byId[id].q, "cmd:faq:" + id, ghost] : null;
@@ -252,7 +287,7 @@
     launch.setAttribute("aria-expanded", on);
     save(); fit();
     if (on) {
-      if (!log.childElementCount) { if (state.log.length) state.log.forEach(draw); else welcome(); }
+      if (!log.childElementCount) { if (state.log.length) state.log.forEach((m) => draw(m, false)); else welcome(); }
       log.scrollTop = log.scrollHeight;
       if (!quiet) setTimeout(() => (matchMedia("(max-width:560px)").matches ? root.querySelector('[data-mc="close"]') : input).focus(), 30);
     } else if (!quiet) launch.focus();
