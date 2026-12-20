@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────
    연락처·회사 정보: 여기만 채우면 모든 페이지 하단에 반영됩니다.
-   빈 값("")은 화면에 "준비 중"으로 표시됩니다.
+   빈 값("")인 항목은 하단 표에서 숨깁니다. 실제로 쓸 수 있게 되면 값만 채우세요.
    ───────────────────────────────────────────── */
 const COMPANY = {
   대표자: "강호진",
@@ -30,27 +30,36 @@ const COMPANY = {
     <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><filter id="wordmark-paper" color-interpolation-filters="sRGB"><feComponentTransfer>${fn("R")}${fn("G")}${fn("B")}</feComponentTransfer></filter></defs></svg>
     <header class="masthead">
       <a class="logo" href="./" aria-label="모비멘토 홈"><img src="assets/img/logo.png" alt="Movimento 모비멘토"></a>
-      <nav id="site-nav" aria-label="주 메뉴">${links}<a class="btn" href="order#order/start">제작 견적</a></nav>
+      <nav id="site-nav" aria-label="주 메뉴">${links}<a class="nav-print" href="order#order/start"${here === "order" ? ' aria-current="page"' : ""}>인쇄·문집 견적</a><a class="btn" href="${here === "web" ? "#request" : "web#request"}">홈페이지 상담</a></nav>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">메뉴</button>
     </header>`);
 
-  const val = (k) => COMPANY[k] ? COMPANY[k].replace(/</g, "&lt;") : `<span class="blank">준비 중</span>`;
+  /* 폰·태블릿 하단 버튼: 인쇄 분야 페이지에서는 견적, 그 밖에는 홈페이지 상담 */
+  const fabLink = ["books", "print", "events"].includes(here)
+    ? `<a class="fab" href="order#order/start">인쇄·문집 견적</a>`
+    : `<a class="fab" href="${here === "web" ? "#request" : "web#request"}">홈페이지 상담</a>`;
+  const val = (k) => COMPANY[k] ? COMPANY[k].replace(/</g, "&lt;") : "";
   const rows = [["펴낸 곳", "모비멘토 주식회사"], ["대표자", val("대표자")], ["사업자등록번호", val("사업자등록번호")],
     ["주소", val("주소")], ["전화", val("전화")], ["이메일", val("이메일")], ["카카오톡", val("카카오톡")]];
   document.body.insertAdjacentHTML("beforeend", `
     <footer class="colophon">
       <div class="colophon-in">
         <img src="assets/img/logo-white.png" alt="Movimento 모비멘토">
-        <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        <dl>${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       </div>
-      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="order#order/start">제작 견적</a><a href="faq">자주 묻는 질문</a><a href="contact">문의</a><a href="notices">전자공고</a><a href="privacy">개인정보처리방침</a></nav>
+      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="web#request">홈페이지 상담</a><a href="order#order/start">인쇄·문집 견적</a><a href="faq">자주 묻는 질문</a><a href="contact">문의</a><a href="notices">전자공고</a><a href="privacy">개인정보처리방침</a></nav>
       <p>© MOVIMENTO. All rights reserved.</p>
-    </footer>${["contact", "order"].includes(here) ? "" : `<a class="fab" href="order#order/start">제작 견적</a>`}`);
+    </footer>${["contact", "order"].includes(here) ? "" : fabLink}`);
 
   const fab = document.querySelector(".fab");
   if (fab) {
     const foot = document.querySelector(".colophon");
-    const tick = () => fab.classList.toggle("on", scrollY > 500 && foot.getBoundingClientRect().top > innerHeight - 40);
+    const form = document.getElementById("request");
+    const tick = () => {
+      /* 상담 입력란이 화면에 보이거나 메뉴·채팅이 열려 있으면 숨깁니다. */
+      const formShown = form && form.getBoundingClientRect().top < innerHeight && form.getBoundingClientRect().bottom > 0;
+      fab.classList.toggle("on", scrollY > 500 && foot.getBoundingClientRect().top > innerHeight - 40 && !formShown);
+    };
     addEventListener("scroll", tick, { passive: true }); tick();
   }
 
@@ -67,9 +76,11 @@ const COMPANY = {
     if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
   }));
   document.querySelectorAll(".rv").forEach((el) => seen.observe(el));
+  /* 안전장치: 화면 효과가 동작하지 않아도 내용이 투명하게 남지 않도록 잠시 뒤 모두 보이게 합니다. */
+  setTimeout(() => document.querySelectorAll(".rv:not(.in)").forEach((el) => el.classList.add("in")), 4000);
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
-  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=3" });
-  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=3" }));
+  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=4" });
+  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=4" }));
   document.body.append(faq);
 })();

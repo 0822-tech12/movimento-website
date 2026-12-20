@@ -27,7 +27,8 @@
   const chips = root.querySelector("[data-chips]"), input = root.querySelector("#aq");
   const ans = root.querySelector(".ask-a"), src = root.querySelector(".ask-src");
   const show = (e) => {
-    ans.textContent = e ? e.a : "현재 안내에서 확인하기 어려운 질문이에요. 아래 상담 요청서에 남겨 주시면 담당자가 확인합니다.";
+    ans.textContent = e ? e.a : "현재 안내에서 확인하기 어려운 질문이에요. 아래 상담 요청서에 질문을 옮겨 두었어요. 고치거나 지워도 됩니다.";
+    if (!e) carryAsk(input.value.trim());
     src.hidden = !(e && e.href);
     if (e && e.href) { src.href = e.href; src.textContent = e.label + " →"; }
   };
@@ -45,6 +46,23 @@
   const draft = f.querySelector(".cdraft"), area = draft.querySelector("textarea"), mail = draft.querySelector("[data-mail]");
   const noteBox = f.querySelector("[data-note]");
   const sync = () => { noteBox.hidden = f.goal.value !== "write"; };
+  /* 답을 찾지 못한 질문은 요청서의 '직접 적기' 칸에 옮겨 둡니다(이미 적은 내용이 있으면 덮어쓰지 않습니다). */
+  function carryAsk(q) {
+    if (!q || f.note.value.trim()) return;
+    f.goal.value = "write"; sync(); f.note.value = q.slice(0, 600);
+  }
+  /* 채팅창의 '요청서에 이어 쓰기': 주소가 아니라 탭 임시 저장으로 받고, 받으면 바로 지웁니다. */
+  const applyCarry = () => {
+    let d = null;
+    try { d = JSON.parse(sessionStorage.getItem("mchat:carry") || "null"); sessionStorage.removeItem("mchat:carry"); } catch (_) {}
+    if (!d || !d.q) return;
+    f.goal.value = "write"; sync(); f.note.value = String(d.q).slice(0, 600);
+    out.value = "채팅에서 남기신 질문을 옮겼어요. 고치거나 지워도 됩니다.";
+    root.scrollIntoView({ block: "start" });
+    (f.category.value ? f.contact : f.category).focus({ preventScroll: true });
+  };
+  mail.addEventListener("click", () => { out.value = "메일 앱을 열었습니다. 메일 앱에서 '보내기'를 눌러야 접수됩니다."; });
+  addEventListener("mchat:carry", applyCarry); applyCarry();
   f.goal.addEventListener("change", sync);
   f.addEventListener("input", () => { draft.hidden = true; out.value = ""; });
 
@@ -77,11 +95,11 @@
     const mk = () => "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(mbody + (cut ? tail : ""));
     while (mk().length > 1800 && mbody.length > 40) { mbody = mbody.slice(0, Math.floor(mbody.length * 0.85)); cut = true; }
     mail.href = mk();
-    draft.hidden = false; out.value = cut ? "내용이 길어 메일에는 일부만 담았어요. 전체는 '제목과 내용 복사'를 이용해 주세요." : "메일 초안을 만들었습니다.";
+    draft.hidden = false; out.value = cut ? "내용이 길어 메일에는 일부만 담았어요. 전체는 '제목과 내용 복사'를 이용해 주세요." : "메일 초안만 만들었습니다. 메일 앱에서 '보내기'를 눌러야 접수됩니다.";
     mail.focus({ preventScroll: true });
   });
   draft.querySelector("[data-copy]").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(area.value); out.value = "제목과 내용을 복사했습니다."; }
+    try { await navigator.clipboard.writeText(area.value); out.value = "제목과 내용을 복사했습니다. 아직 접수된 것은 아닙니다. 메일에 붙여넣어 보내 주세요."; }
     catch { area.focus(); area.select(); out.value = "선택된 내용을 직접 복사해 주세요."; }
   });
   draft.querySelector("[data-save]").addEventListener("click", () => {

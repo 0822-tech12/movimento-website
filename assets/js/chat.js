@@ -11,6 +11,11 @@
   const byId = Object.fromEntries(FAQ.map((e) => [e.id, e]));
   /* 담당자가 판단해야 하는 내용은 자동으로 답하지 않습니다. */
   const SENSITIVE = /환불|불량|파손|클레임|보상|계약서|세금계산서|입금|계좌|카드번호|비밀번호|주민|여권|학생명단|소송|법적|취소하|주문취소|반품/;
+  /* 가격 질문은 분야에 따라 답이 달라서, 분야를 알 때만 바로 답하고 모르면 한 번만 묻습니다. */
+  const PRICE_IDS = new Set(["price", "web-price"]);
+  const FIELD_PRICE = { web: "web-price", books: "price-books", print: "price-print" };
+  const FIELD_NAME = { web: "홈페이지 제작", books: "문집·교재", print: "인쇄·행사물" };
+  const CARRY = "mchat:carry"; /* 질문을 상담 입력란으로 넘길 때만 쓰는 탭 임시 저장. 넘기면 바로 지웁니다. */
 
   /* ── 질문 찾기 ── */
   const norm = (s) => String(s).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -47,9 +52,9 @@
   }
 
   /* ── 상태 (같은 탭 안에서 페이지를 옮겨도 대화가 이어지도록) ── */
-  let state = { open: false, log: [] };
+  let state = { open: false, log: [], field: "" };
   try { state = { ...state, ...JSON.parse(sessionStorage.getItem(KEY) || "{}") }; } catch (_) {}
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ open: state.open, log: state.log.slice(-40) })); } catch (_) {} };
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ open: state.open, log: state.log.slice(-40), field: state.field })); } catch (_) {} };
   /* ── 화면 ── */
   const css = `
 #mchat{--mc:#6b2a35;--mcd:#2a1218;--mp:#fbf8f1;--ml:#ddd1c2;--mi:#2a2021;--mm:#74676a;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;color:var(--mi)}
@@ -73,15 +78,17 @@
 .mc-acts a,.mc-acts button{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid var(--mc);border-radius:18px;background:#fff;color:var(--mc);font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer}
 .mc-acts a:hover,.mc-acts button:hover{background:var(--mc);color:#fff}
 .mc-acts .mc-ghost{border-color:var(--ml);color:var(--mi);font-weight:500}
-.mc-foot{border-top:1px solid var(--ml);background:#fff;padding:10px}
+.mc-foot{border-top:1px solid var(--ml);background:#fff;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
 .mc-form{display:flex;gap:8px}
 .mc-form input{flex:1;min-width:0;height:44px;border:1px solid var(--ml);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;color:var(--mi);background:var(--mp)}
 .mc-form input:focus{outline:2px solid var(--mc);outline-offset:0;border-color:transparent}
 .mc-form button{height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--mc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .mc-human{display:block;width:100%;margin-top:8px;border:0;background:none;color:var(--mc);font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
-@media (max-width:1180px){body:has(.fab) .mc-launch{bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media (max-width:1180px){body:has(.fab.on) .mc-launch{bottom:calc(76px + env(safe-area-inset-bottom))}.mc-launch{transition:bottom .3s}}
+@media (prefers-reduced-motion:reduce){.mc-launch{transition:none}}
 @media (max-width:560px){.mc-launch{height:48px;padding:0 16px 0 13px;font-size:14px}
 .mc-panel{right:0;left:0;bottom:0;width:100%;max-width:none;height:min(100dvh,680px);border-radius:18px 18px 0 0;border-bottom:0}}
+@media (max-width:560px){html.mchat-lock,html.mchat-lock body{overflow:hidden;overscroll-behavior:none}}
 @media print{#mchat{display:none!important}}
 @media (prefers-reduced-motion:no-preference){.mc-msg,.mc-acts{animation:mc-in .22s ease-out}@keyframes mc-in{from{opacity:0;transform:translateY(6px)}}}`;
   document.head.insertAdjacentHTML("beforeend", `<style id="mchat-css">${css}</style>`);
@@ -93,7 +100,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
       <span>궁금한 점 묻기</span>
     </button>
-    <section class="mc-panel" id="mc-panel" role="dialog" aria-modal="false" aria-labelledby="mc-title">
+    <section class="mc-panel" id="mc-panel" role="dialog" aria-modal="false" aria-labelledby="mc-title" data-lenis-prevent>
       <div class="mc-head">
         <b id="mc-title">모비멘토 안내<small>자동 안내 · 사이트에 있는 내용으로 답해요</small></b>
         <button type="button" data-mc="reset">처음으로</button>
@@ -158,16 +165,50 @@
     const rel = (e.rel || []).map((id) => qBtn(id, true)).filter(Boolean);
     acts([...rel, ["다른 질문 보기", "cmd:menu", true]]);
   }
+  /* 지금 대화의 분야: 질문 속 분야 말 > 지금 보는 페이지 > 채팅에서 고른 분야 */
+  const pageField = () => (PAGE_TOPIC === "events" ? "print" : FIELD_PRICE[PAGE_TOPIC] ? PAGE_TOPIC : "");
+  function fieldOf(text) {
+    const n = norm(text || "");
+    const hint = Object.keys(HINTS).find((t) => HINTS[t].test(n));
+    return (hint === "events" ? "print" : hint) || pageField() || state.field || "";
+  }
+  const draftOf = () => {
+    const q = lastQuestion(), f = pageField() || state.field;
+    return {
+      subject: "[채팅 문의] " + (q ? q.slice(0, 40) : "모비멘토 문의"),
+      body: (FIELD_NAME[f] ? "선택 분야: " + FIELD_NAME[f] + "\n" : "") + (q ? "문의 내용: " + q + "\n\n" : "문의 내용:\n\n") + "회신받을 연락처:\n(필요한 만큼만 적어 주세요)\n\n— 모비멘토 홈페이지 채팅에서 작성",
+    };
+  };
   function human(reason) {
-    const q = lastQuestion();
-    const subject = "[채팅 문의] " + (q ? q.slice(0, 40) : "모비멘토 문의");
-    const body = (q ? "문의 내용: " + q + "\n\n" : "문의 내용:\n\n") + "회신받을 연락처:\n(필요한 만큼만 적어 주세요)\n\n— 모비멘토 홈페이지 채팅에서 작성";
-    bot((reason ? reason + "\n" : "") + "담당자에게는 이메일(" + MAIL + ")로 전달돼요. 아래 버튼으로 메일 초안을 열거나, 문의 요청서를 작성해 주세요. 전화와 카카오톡 상담은 준비 중입니다.");
+    const d = draftOf();
+    bot((reason ? reason + "\n" : "") + "사람이 확인하려면 문의를 남겨 주셔야 해요. 방법은 두 가지예요.\n① 요청서에 이어 쓰기: 방금 질문이 입력란에 옮겨지고, 고치거나 지울 수 있어요.\n② 메일로 보내기: 메일 앱에서 '보내기'까지 눌러야 접수돼요. 메일 앱이 열린 것만으로, 또는 복사한 것만으로는 접수되지 않아요.\n받는 메일 주소: " + MAIL);
     acts([
-      ["메일 앱 열기", "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)],
-      ["문의 요청서 작성", "contact"],
-      ["메일 주소 복사", "cmd:copy"],
+      ["요청서에 이어 쓰기", "cmd:carry"],
+      ["메일로 문의 작성", "mailto:" + MAIL + "?subject=" + encodeURIComponent(d.subject) + "&body=" + encodeURIComponent(d.body)],
+      ["문의 내용 복사", "cmd:copyq", true],
+      ["메일 주소 복사", "cmd:copy", true],
     ]);
+  }
+  /* 가격: 분야를 알면 그 분야 기준으로, 모르면 한 번만 묻습니다. */
+  function priceFlow(text) {
+    const f = fieldOf(text);
+    if (FIELD_PRICE[f] && byId[FIELD_PRICE[f]]) { state.field = f; save(); answer(byId[FIELD_PRICE[f]]); return; }
+    if (f === "unknown") { priceUnknown(); return; }
+    bot("가격은 만드는 것에 따라 기준이 달라요. 어떤 분야가 궁금하세요? 한 번만 골라 주세요.");
+    acts([["홈페이지", "cmd:field:web"], ["문집·교재", "cmd:field:books"], ["인쇄·행사물", "cmd:field:print"], ["아직 모름", "cmd:field:unknown", true]]);
+  }
+  function priceUnknown() {
+    state.field = "unknown"; save();
+    bot("분야가 정해지지 않았어도 괜찮아요. 가격은 무엇을 만드는지에 따라 크게 달라서, 만들고 싶은 것을 한 줄로 남겨 주시면 달라지는 기준과 함께 안내해 드려요.");
+    acts([["문의 남기기", "cmd:human"], ["다른 질문 보기", "cmd:menu", true]]);
+  }
+  /* 모르는 질문을 상담 입력란으로 옮깁니다(주소에 싣지 않고, 옮기면 바로 지웁니다). */
+  function carry() {
+    const f = pageField() || state.field, q = lastQuestion().slice(0, 200);
+    try { sessionStorage.setItem(CARRY, JSON.stringify({ q, field: FIELD_PRICE[f] ? f : "" })); } catch (_) {}
+    const toWeb = f === "web", target = toWeb ? "web" : "contact";
+    if (PAGE === target) { setOpen(false, true); dispatchEvent(new Event("mchat:carry")); }
+    else location.href = toWeb ? "web#request" : "contact";
   }
   function ask(text) {
     const t = text.trim().slice(0, 200);
@@ -177,6 +218,7 @@
     const small = D.small.find((s) => s.re.test(t.toLowerCase()));
     const { hits, near } = match(t);
     if (small && (!hits.length || small === D.small[2])) { bot(small.a); if (/^안녕|하이|헬로|hello|hi|ㅎㅇ|반가/i.test(t)) acts(topicButtons()); return; }
+    if (hits.length && PRICE_IDS.has(hits[0].e.id)) { priceFlow(t); return; }
     if (!hits.length) {
       if (near.length) {
         bot("혹시 이런 내용을 찾으세요?");
@@ -194,11 +236,21 @@
     acts([...close.map((h) => qBtn(h.e.id)), ["찾는 내용이 없어요", "cmd:human", true]]);
   }
 
+  /* 폰에서 키보드가 올라오면 입력칸이 가려지지 않도록 창 높이와 위치를 보이는 영역에 맞춥니다. */
+  const panel = root.querySelector(".mc-panel"), vv = window.visualViewport, small560 = matchMedia("(max-width:560px)");
+  function fit() {
+    if (!vv || !state.open || !small560.matches) { panel.style.height = panel.style.bottom = ""; return; }
+    panel.style.bottom = Math.max(0, innerHeight - vv.height - vv.offsetTop) + "px";
+    panel.style.height = Math.min(680, vv.height) + "px";
+  }
+  if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
   function setOpen(on, quiet) {
     state.open = on;
     root.classList.toggle("open", on);
+    document.body.classList.toggle("mchat-open", on);
+    document.documentElement.classList.toggle("mchat-lock", on);
     launch.setAttribute("aria-expanded", on);
-    save();
+    save(); fit();
     if (on) {
       if (!log.childElementCount) { if (state.log.length) state.log.forEach(draw); else welcome(); }
       log.scrollTop = log.scrollHeight;
@@ -208,12 +260,28 @@
 
   launch.addEventListener("click", () => setOpen(true));
   root.addEventListener("click", (ev) => {
+    if (ev.target.closest('a[href^="mailto:"]')) {
+      setTimeout(() => bot("메일 앱을 열었어요. 메일 앱에서 '보내기'를 눌러야 접수돼요. 열리지 않으면 '문의 내용 복사'를 이용해 주세요."), 600);
+      return;
+    }
     const b = ev.target.closest("[data-mc],[data-cmd]");
     if (!b) return;
     const cmd = b.dataset.mc || b.dataset.cmd;
     if (cmd === "close") setOpen(false);
     else if (cmd === "reset") { state.log = []; log.textContent = ""; welcome(); input.focus(); }
     else if (cmd === "human") { push({ t: "user", s: "담당자에게 문의할게요", auto: true }); human(); }
+    else if (cmd === "carry") carry();
+    else if (cmd === "copyq") {
+      const d = draftOf(), text = d.subject + "\n\n" + d.body;
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(
+        () => bot("문의 내용을 복사했어요. 아직 접수된 것은 아니에요. 메일 앱에 붙여넣어 보내 주셔야 접수돼요.\n받는 메일 주소: " + MAIL),
+        () => bot("복사하지 못했어요. '메일로 문의 작성'을 누르거나 주소(" + MAIL + ")로 직접 보내 주세요."));
+      else bot("이 브라우저에서는 복사할 수 없어요. '메일로 문의 작성'을 누르거나 주소(" + MAIL + ")로 직접 보내 주세요.");
+    } else if (cmd.startsWith("field:")) {
+      const f = cmd.slice(6);
+      push({ t: "user", s: f === "unknown" ? "아직 모름" : FIELD_NAME[f], auto: true });
+      if (f === "unknown") priceUnknown(); else { state.field = f; save(); answer(byId[FIELD_PRICE[f]]); }
+    }
     else if (cmd === "menu") { bot("어떤 분야가 궁금하세요?"); acts(topicButtons()); }
     else if (cmd === "copy") {
       const done = () => bot("메일 주소를 복사했어요: " + MAIL);
@@ -227,7 +295,7 @@
       acts([...list.map((e) => [e.q, "cmd:faq:" + e.id]), ["다른 분야 보기", "cmd:menu", true]]);
     } else if (cmd.startsWith("faq:")) {
       const e = byId[cmd.slice(4)];
-      if (e) { push({ t: "user", s: e.q, auto: true }); answer(e); }
+      if (e) { push({ t: "user", s: e.q, auto: true }); if (PRICE_IDS.has(e.id)) priceFlow(e.q); else answer(e); }
     }
   });
   form.addEventListener("submit", (ev) => { ev.preventDefault(); ask(input.value); input.value = ""; });

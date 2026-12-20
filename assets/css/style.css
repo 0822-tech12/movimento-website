@@ -358,3 +358,14 @@ body[data-page="web"] .sub-hero::after, body[data-page="print"] .sub-hero::after
     mask: radial-gradient(ellipse 66% 60% at 72% 24%, #000 30%, transparent 76%);
   }
 }
+
+/* 상담·견적 경로 정리 (홈페이지 상담 / 인쇄·문집 견적) */
+section.consult, [id="request"] { scroll-margin-top: 92px; }
+.masthead nav .nav-print { color: var(--ink); }
+.quick a.quick-print { color: #fff; font-weight: 600; border-bottom-color: #e2aab3; }
+.colophon { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+body.nav-open .fab, body.nav-open .mc-launch, body.mchat-open .fab { display: none !important; }
+@media (scripting: none) { .rv { opacity: 1 !important; filter: none !important; transform: none !important; } }@media (max-width: 560px) { .quick a.quick-print { flex: 0 0 auto; white-space: nowrap; margin-right: 100%; } }
+/* 폰·태블릿에서는 실제 상담 입력란이 먼저 보이도록, 질문 찾기 상자는 그 아래로 */
+@media (max-width: 960px) { .vp .consult-grid .cform { order: -1; } }
+section.samples { scroll-margin-top: 84px; }

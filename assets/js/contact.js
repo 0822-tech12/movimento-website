@@ -2,6 +2,18 @@
   const f = document.getElementById("f"), out = f.querySelector("output"), pre = f.querySelector("pre");
   const t = new URLSearchParams(location.search).get("t");
   [...f.type].forEach((r) => { if (r.value === t) r.checked = true; });
+  /* 채팅창의 '요청서에 이어 쓰기': 주소가 아니라 탭 임시 저장으로 받고, 받으면 바로 지웁니다. */
+  const applyCarry = () => {
+    let d = null;
+    try { d = JSON.parse(sessionStorage.getItem("mchat:carry") || "null"); sessionStorage.removeItem("mchat:carry"); } catch (_) {}
+    if (!d || !d.q) return;
+    const kind = { web: "홈페이지 제작", books: "문집·교재", print: "홍보물·서식지" }[d.field];
+    if (kind) [...f.type].forEach((r) => { r.checked = r.value === kind; });
+    if (!f.memo.value.trim()) f.memo.value = String(d.q).slice(0, 600);
+    out.value = "채팅에서 남기신 질문을 옮겼어요. 고치거나 지워도 됩니다.";
+    f.memo.scrollIntoView({ block: "center" }); f.memo.focus({ preventScroll: true });
+  };
+  addEventListener("mchat:carry", applyCarry); applyCarry();
   const text = () => ["[모비멘토 제작 견적 요청서]", "제작 분야: " + f.type.value,
     "기관·회사명: " + (f.org.value || "-"), "담당자: " + (f.who.value || "-"),
     "수량·규모: " + (f.qty.value || "-"), "받고 싶은 날짜: " + (f.date.value || "-"),
@@ -17,10 +29,10 @@
       const mk = () => "mailto:movi261216@gmail.com?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(body + (cut ? tail : ""));
       while (mk().length > 1800 && body.length > 40) { body = body.slice(0, Math.floor(body.length * 0.85)); cut = true; }
       if (cut) { out.value = "내용이 길어 일부만 담았어요. '요청서 복사'로 전체를 붙여넣어 주세요."; }
-      else out.value = "메일 앱을 엽니다. 열리지 않으면 요청서를 복사해 보내 주세요.";
+      else out.value = "메일 앱을 엽니다. 메일 앱에서 '보내기'를 눌러야 접수됩니다. 열리지 않으면 요청서를 복사해 보내 주세요.";
       location.href = mk();
     } else if (a.dataset.a === "copy") {
-      try { await navigator.clipboard.writeText(s); out.value = "요청서를 복사했습니다."; }
+      try { await navigator.clipboard.writeText(s); out.value = "요청서를 복사했습니다. 아직 접수된 것은 아닙니다. 메일로 보내 주세요."; }
       catch { out.value = "자동 복사가 되지 않았습니다. 아래 내용을 선택해 복사해 주세요."; }
     } else {
       const u = URL.createObjectURL(new Blob(["\ufeff" + s], { type: "text/plain" }));

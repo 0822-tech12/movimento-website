@@ -4,10 +4,10 @@
 
   /* 작업물 벽: 네 줄, 줄마다 다른 그림과 속도 */
   const columns = [
-    [52, ["demo/s/book-anthology.webp", "demo/s/scene-event.webp", "demo/s/web-learning.webp", "demo/s/book-anniversary.webp", "demo/s/print-flyer.webp"]],
-    [66, ["demo/s/event-poster-film.webp", "demo/s/scene-books.webp", "demo/s/web-corp.webp", "demo/s/print-leaflet.webp", "demo/s/book-record.webp"]],
+    [52, ["demo/s/web-learning.webp", "demo/s/book-anthology.webp", "demo/s/scene-event.webp", "demo/s/book-anniversary.webp", "demo/s/print-flyer.webp"]],
+    [66, ["demo/s/web-bakery.webp", "demo/s/event-poster-film.webp", "demo/s/web-corp.webp", "demo/s/print-leaflet.webp", "demo/s/book-record.webp"]],
     [58, ["demo/s/web-center.webp", "demo/s/book-spread.webp", "demo/s/print-set.webp", "demo/s/event-banner.webp", "demo/s/book-workbook.webp"]],
-    [74, ["demo/s/book-poetry.webp", "demo/s/event-poster-concert.webp", "demo/s/scene-print.webp", "demo/s/web-school.webp", "demo/s/scene-books.webp"]],
+    [74, ["demo/s/web-school.webp", "demo/s/book-poetry.webp", "demo/s/event-poster-concert.webp", "demo/s/scene-print.webp", "demo/s/scene-books.webp"]],
   ];
   const wall = $(".wall");
   wall.innerHTML = columns.map(([sec, files]) => {
