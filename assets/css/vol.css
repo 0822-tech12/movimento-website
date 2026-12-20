@@ -280,3 +280,43 @@ body[data-page="about"] { --vc: #6b2a35; --vd: #2c0e15; --cvimg: url(../img/lux/
 .pl-try { margin: 14px 0 0; padding: 14px 18px; border: 1px dashed var(--vc); border-radius: 12px; background: #fff; font-size: 14.5px; line-height: 1.7; }
 .pl-try b { margin-right: 4px; }
 .pl-try a { color: var(--vc); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+/* 문제부터 골라 보기 (web.html #problems) */
+.vp .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pb { display: grid; gap: 16px; }
+.pb-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pb-pick button { display: grid; gap: 4px; min-height: 76px; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 14px; background: var(--leaf); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
+.pb-pick button b { font-size: 17px; }
+.pb-pick button small { color: var(--muted); font-size: 13.5px; }
+.pb-pick button:hover { border-color: var(--vc); }
+.pb-pick button[aria-pressed="true"] { border-color: var(--vc); background: #fff; box-shadow: inset 0 0 0 1px var(--vc); }
+.pb-step fieldset { display: grid; gap: 8px; margin: 0; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; }
+.pb-step legend { padding: 0 6px; font-weight: 700; }
+.pb-step label { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; line-height: 1.55; }
+.pb-step input { margin-top: 3px; accent-color: var(--vc); }
+.pb-step label:has(input:checked) { border-color: var(--vc); background: color-mix(in srgb, var(--vc) 6%, #fff); }
+.pb-card { display: grid; gap: 8px; padding: 18px 20px; border: 1px solid var(--rule); border-left: 4px solid var(--vc); border-radius: 0 14px 14px 0; background: #fff; }
+.pb-card p { margin: 0; line-height: 1.75; }
+.pb-card a, .pb-table a, .pb-msg a { color: var(--vc); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pb-tag { justify-self: start; padding: 2px 10px; border-radius: 99px; background: #e3ebe5; color: #2f5248; font-size: 12.5px; font-style: normal; font-weight: 700; }
+.pb-tag.is-add { background: #f5ead6; color: #8a6422; }
+.pb-go { margin-top: 2px !important; }
+.pb-offer { display: grid; gap: 12px; margin-top: 12px; padding: 16px 18px; border: 1px dashed #c2913b; border-radius: 14px; background: #fffaf0; }
+.pb-offer p { margin: 0; line-height: 1.7; }
+.pb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pb-two .btn { justify-content: center; text-align: center; }
+.pb-msg { min-height: 1.6em; margin: 10px 0 0; font-size: 14px; }
+.pb-note { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+.pb-all > summary { min-height: 44px; padding: 10px 0; color: var(--vc); font-weight: 700; cursor: pointer; }
+.pb-table { display: grid; border: 1px solid var(--rule); border-radius: 14px; background: var(--leaf); overflow: clip; }
+.pb-tr { display: grid; grid-template-columns: minmax(8em, .8fr) minmax(0, 1fr) minmax(0, 1.6fr) minmax(7em, .6fr); gap: 0 16px; padding: 12px 16px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.65; }
+.pb-tr:first-child { border-top: 0; }
+.pb-th { background: color-mix(in srgb, var(--vc) 9%, #fff); font-weight: 700; }
+.pb-tr [role="rowheader"] small { display: block; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 760px) {
+  .pb-pick { grid-template-columns: 1fr; }
+  .pb-pick button { min-height: 60px; }
+  .pb-two { grid-template-columns: 1fr; }
+  .pb-tr { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .pb-th { display: none; }
+}
