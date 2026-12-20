@@ -41,9 +41,23 @@
   const lb = document.createElement("div");
   lb.className = "lb"; lb.hidden = true;
   lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "견본 크게 보기");
-  lb.innerHTML = `<button type="button" class="lb-x" aria-label="닫기">×</button><button type="button" class="lb-nav lb-prev" aria-label="이전 견본">‹</button><button type="button" class="lb-nav lb-next" aria-label="다음 견본">›</button><img alt=""><p></p>`;
+  lb.innerHTML = `<button type="button" class="lb-x" aria-label="닫기">×</button><button type="button" class="lb-nav lb-prev" aria-label="이전 견본">‹</button><button type="button" class="lb-nav lb-next" aria-label="다음 견본">›</button><img alt=""><p></p><a class="lb-go" hidden></a>`;
   document.body.append(lb);
-  const big = lb.querySelector("img"), cap = lb.querySelector("p"), closeBtn = lb.querySelector(".lb-x");
+  const big = lb.querySelector("img"), cap = lb.querySelector("p"), closeBtn = lb.querySelector(".lb-x"), goLink = lb.querySelector(".lb-go");
+  /* 견본 이름 → 비슷하게 만들 때의 견적 화면(추천 조합부터 보임) */
+  const ORDER = [
+    [/학급 문집|동아리 문집|^문집/, "order#order/books/guide/essay-rec", "이런 문집 견적 보기"],
+    [/활동 기록집|본문 편집/, "order#order/books/guide/photo-rec", "이런 책 견적 보기"],
+    [/기념집/, "order#order/books/guide/memorial-rec", "이런 기념집 견적 보기"],
+    [/교재/, "order#order/books/guide/workbook-rec", "이런 교재 견적 보기"],
+    [/제본/, "order#order/books", "책 견적 보기"],
+    [/전단/, "order#order/print/promo/flyer", "이런 전단지 견적 보기"],
+    [/리플렛/, "order#order/print/promo/folded-leaflet", "이런 리플렛 견적 보기"],
+    [/설문/, "order#order/print/survey/corner-staple", "이런 설문지 견적 보기"],
+    [/홍보물 세트/, "order#order/print", "홍보물 견적 보기"],
+    [/포스터|배너|플래카드|식순지|행사 현장/, "order#order/events", "행사 인쇄물 견적 보기"],
+    [/홈페이지|배움터|학교|기업|문화센터|매장|관리자/, "web#request", "이런 홈페이지 상담하기"],
+  ];
   const visible = () => [...document.querySelectorAll(".samples .gal figure:not([hidden]) img")];
   let list = [], cur = 0, opener = null, timer = 0;
 
@@ -54,6 +68,9 @@
     const name = (img.closest("figure")?.textContent || "").trim();
     cap.textContent = (list.length > 1 ? `${i + 1} / ${list.length}` : "") + (name ? `${list.length > 1 ? "  ·  " : ""}${name}` : "");
     lb.querySelector(".lb-prev").hidden = lb.querySelector(".lb-next").hidden = list.length < 2;
+    const hit = ORDER.find(([m]) => m.test(name));
+    goLink.hidden = !hit;
+    if (hit) { goLink.href = hit[1]; goLink.textContent = hit[2] + " →"; }
   };
   const go = (step) => {
     if (lb.hidden || list.length < 2) return;
@@ -86,6 +103,7 @@
   lb.addEventListener("click", (e) => {
     const nav = e.target.closest(".lb-nav");
     if (nav) { e.stopPropagation(); go(nav.classList.contains("lb-next") ? 1 : -1); return; }
+    if (e.target.closest(".lb-go")) { document.documentElement.classList.remove("lb-open"); return; }
     close();
   });
   addEventListener("keydown", (e) => {
@@ -94,7 +112,7 @@
     else if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);
     else if (e.key === "Tab") { // 확대 창 안에서만 초점이 돌게
-      const items = [...lb.querySelectorAll("button:not([hidden])")];
+      const items = [...lb.querySelectorAll("button:not([hidden]), a:not([hidden])")];
       const first = items[0], last = items[items.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }

@@ -285,6 +285,37 @@
 
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+  /* 세 조합을 나란히: 달라지는 줄에 표시하고, 나온 용어를 풀어 줍니다(풀이는 guide.js). */
+  function facetOf(line) {
+    if (/^표지/.test(line)) return "표지";
+    if (/^내지/.test(line)) return "내지";
+    if (/제본|중철|링|미싱|양장|^(A\d|B\d)( |$)|^\d+ ?× ?\d+|명함/.test(line) && !/\d{2,3}g/.test(line)) return "크기·제본";
+    if (/\d{2,3}\s?g/.test(line)) return "종이";
+    if (/컬러|흑백|단면|양면|코팅|접지/.test(line)) return "인쇄·마감";
+    return "더한 것";
+  }
+  function compareHTML(product, list) {
+    let rows;
+    if (product === "books" || product === "print") {
+      const order = ["크기·제본", "표지", "내지", "종이", "인쇄·마감", "더한 것"];
+      const per = list.map((tier) => { const m = {}; tier.spec.forEach((line) => { const f = facetOf(line); m[f] = m[f] ? m[f] + " · " + line : line; }); return m; });
+      rows = order.filter((f) => per.some((m) => m[f])).map((f) => [product === "print" && f === "크기·제본" ? "크기" : f, per.map((m) => (m[f] || "—").replace(/^(표지|내지) /, ""))]);
+    } else {
+      const all = [...new Set(list.flatMap((tier) => tier.spec))];
+      rows = all.map((line) => ["", list.map((tier) => tier.spec.includes(line) ? "✓" : "—"), line]);
+    }
+    const G = window.MovimentoGuide;
+    const words = G ? G.explain(list.flatMap((tier) => tier.spec)) : [];
+    return `<details class="rc-compare"><summary>세 가지 나란히 비교하기 <small>달라지는 곳과 용어 풀이</small></summary>
+      <div class="rc-table" role="table" aria-label="조합 비교">
+        <div class="rc-tr rc-th" role="row"><span role="columnheader"></span>${list.map((tier) => `<span role="columnheader" class="is-${tier.key}">${esc(tier.name)}</span>`).join("")}</div>
+        ${rows.map(([facet, cells, label]) => { const diff = new Set(cells).size > 1; return `<div class="rc-tr${diff ? " is-diff" : ""}" role="row"><span role="rowheader">${esc(label || facet)}${diff ? '<i class="rc-dot" title="조합마다 달라요"></i>' : ""}</span>${cells.map((c) => `<span role="cell">${esc(c)}</span>`).join("")}</div>`; }).join("")}
+      </div>
+      ${words.length ? `<dl class="rc-words">${words.map(([k, say]) => `<div><dt>${esc(k)}</dt><dd>${esc(say)}</dd></div>`).join("")}</dl>` : ""}
+      ${G && (product === "books" || product === "print") ? '<p class="rc-more"><button type="button" class="gd-link" data-guide="diff">크기·두께·코팅·제본을 그림으로 보기 →</button></p>' : ""}
+    </details>`;
+  }
+
   /* 견적 화면과 홈페이지 상담 화면이 같은 모양의 패널을 씁니다. state = { use, applied } */
   function panel(product, itemId, state = {}) {
     const model = modelFor(product, itemId);
@@ -297,6 +328,7 @@
       const applied = state.applied === use.id + ":" + tier.key;
       return `<article class="rc-card is-${tier.key}${applied ? " is-applied" : ""}">
         <header><span class="rc-tag">${esc(tier.name)}</span><strong>${esc(tier.lead)}</strong></header>
+        ${(product === "books" || product === "print") && window.MovimentoGuide ? window.MovimentoGuide.mini(tier.spec) : ""}
         <ul class="rc-spec">${tier.spec.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
         <p class="rc-diff">${esc(tier.diff)}</p>
         <button type="button" class="${tier.key === "rec" ? "mo-primary" : "mo-outline"}" data-rc-apply="${tier.key}" ${applied ? 'aria-pressed="true"' : ""}>${applied ? "✓ 채워 두었어요" : "이 조합으로 채우기"}</button></article>`;
@@ -304,6 +336,7 @@
     return `<section class="rc" aria-label="용도별 추천 조합">
       <div class="rc-head"><h2>용도에 맞는 조합부터 골라 보세요</h2><p>고르면 아래 사양이 채워지고, 하나씩 바꿀 수 있어요.</p>${state.skip ? `<button type="button" class="rc-skip" data-rc-skip>${esc(state.skip)} <span aria-hidden="true">↓</span></button>` : ""}</div>
       ${chips}<div class="rc-tiers">${cards}</div>
+      ${compareHTML(product, tiers(use))}
       <p class="rc-foot">금액은 사양을 확인한 뒤 개별 견적으로 안내해요. ‘비용이 줄어드는 쪽·올라가는 쪽’은 추천안과 비교한 방향입니다.</p>
       <p class="rc-done" role="status" data-rc-done></p></section>`;
   }
@@ -331,6 +364,7 @@
       const old = root.querySelector(".grid, [data-rc-landing-body]");
       const grid = Object.assign(document.createElement("div"), { className: "grid rcl-grid", innerHTML: html });
       if (old) old.replaceWith(grid); else root.append(grid);
+      grid.insertAdjacentHTML("afterend", `<p class="rcl-more"><button type="button" class="gd-link" data-guide="find">상황으로 필요한 것 찾기 →</button>${kind === "books" || kind === "print" ? `<button type="button" class="gd-link" data-guide="diff">종이·코팅·제본 차이를 그림으로 →</button>` : ""}</p>`);
       root.dataset.rcReady = "";
     });
   }

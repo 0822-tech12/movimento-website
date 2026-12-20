@@ -49,7 +49,7 @@
   /* 용도별 추천 조합(절약·추천·업그레이드): 데이터는 assets/js/recommend.js */
   const R = window.MovimentoRecommend, slot = f.querySelector("[data-rc-web]");
   const rc = { use: "", applied: "", label: "", edited: false, note: "" };
-  const paint = () => { if (slot && R) slot.innerHTML = R.panel("web", "", rc); };
+  const paint = () => { if (!slot || !R) return; const wasOpen = slot.querySelector(".rc-compare")?.open; slot.innerHTML = R.panel("web", "", rc); if (wasOpen) slot.querySelector(".rc-compare").open = true; };
   if (slot && R) {
     paint();
     slot.addEventListener("click", (e) => {

@@ -58,7 +58,7 @@ const COMPANY = {
     const tick = () => {
       /* 상담 입력란이 화면에 보이거나 메뉴·채팅이 열려 있으면 숨깁니다. */
       const formShown = form && form.getBoundingClientRect().top < innerHeight && form.getBoundingClientRect().bottom > 0;
-      fab.classList.toggle("on", scrollY > 500 && foot.getBoundingClientRect().top > innerHeight - 40 && !formShown);
+      fab.classList.toggle("on", scrollY > 160 && foot.getBoundingClientRect().top > innerHeight - 40 && !formShown);
     };
     addEventListener("scroll", tick, { passive: true }); tick();
   }
@@ -92,6 +92,8 @@ const COMPANY = {
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
   const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=5" });
+  /* 주문 안내 창(바로 견적·상황으로 찾기·차이 한눈에): 추천 조합이 있는 페이지는 HTML에서 먼저 불러옵니다 */
+  if (!document.querySelector('script[src*="guide.js"]')) document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/guide.js?v=1" }));
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
   document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
   faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=5" }));

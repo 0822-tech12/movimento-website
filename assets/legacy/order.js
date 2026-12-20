@@ -845,7 +845,7 @@
     };
     if (publicQuote) {
       const panel = () => form.querySelector("[data-recommend]");
-      const repaintPanel = () => { const target = panel(); if (target) target.innerHTML = recommendHTML(d); };
+      const repaintPanel = () => { const target = panel(); if (!target) return; const wasOpen = target.querySelector(".rc-compare")?.open; target.innerHTML = recommendHTML(d); if (wasOpen) target.querySelector(".rc-compare").open = true; };
       form.addEventListener("click", event => {
         if (event.target.closest("[data-rc-skip]")) {
           const target = form.querySelector("[data-specification]");

@@ -25,6 +25,7 @@
         ${cards.map(([href, name, uses, img, vc]) => `<a class="qs-card" href="${href}" style="--vc:${vc}"><img src="assets/img/demo/s/${img}.webp" alt="" width="112" height="112"><span><strong>${name}</strong><small>${uses}</small></span><i aria-hidden="true">↗</i></a>`).join("")}
         <a class="qs-card" href="#print" style="--vc:#4a3552"><img src="assets/img/demo/s/print-set.webp" alt="" width="112" height="112"><span><strong>전체 인쇄 품목</strong><small>용지·규격·제본 사양 목록</small></span><i aria-hidden="true">↗</i></a>
       </div>
+      <div class="qs-find"><div><strong>무엇이 필요한지 잘 모르겠어요</strong><small>준비하는 일을 고르면 보통 함께 준비하는 것과 추천 조합을 알려 드려요. 종이·코팅·제본 차이도 그림으로 볼 수 있어요.</small></div><button type="button" class="button-solid" data-guide="find">상황으로 찾기</button><button type="button" class="underlink" data-guide="diff">차이 한눈에 보기</button></div>
       <p class="qs-note">인쇄물·문집은 보내 주신 사양을 확인한 뒤 견적을 안내합니다. 홈페이지는 상담으로 범위를 정한 뒤 견적을 안내합니다.</p>
     </article>`;
   }
