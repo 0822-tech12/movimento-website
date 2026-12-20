@@ -63,6 +63,11 @@ const COMPANY = {
     addEventListener("scroll", tick, { passive: true }); tick();
   }
 
+  /* 입력 중에는(폰·태블릿) 고정 버튼이 입력칸과 초안 버튼을 가리지 않게 잠시 숨깁니다. */
+  const typing = (e) => { const t = e.target; return t && t.matches && t.matches("main input:not([type=checkbox]):not([type=radio]), main textarea, main select"); };
+  document.addEventListener("focusin", (e) => { if (typing(e)) document.body.classList.add("is-typing"); });
+  document.addEventListener("focusout", (e) => { if (typing(e)) document.body.classList.remove("is-typing"); });
+
   const toggle = document.querySelector(".nav-toggle");
   const set = (on) => {
     document.body.classList.toggle("nav-open", on);
