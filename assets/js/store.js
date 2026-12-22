@@ -49,15 +49,17 @@ const P = [
 const $ = (s, r = document) => r.querySelector(s), by = (id) => P.find((p) => p.id === id);
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const TABS = [['all', '전체'], ['web', '홈페이지'], ['book', '문집·책'], ['event', '행사'], ['promo', '홍보·모집'], ['office', '회사·매장']];
-const HEAD = { book: ['문집·책', '글이 많은지, 사진이 많은지, 손으로 쓸 책인지부터 고르세요.'], event: ['행사', '한 벌로 담으면 디자인을 맞춰 드려요. 하나씩 골라도 됩니다.'], promo: ['홍보·모집', '많이 나눌지, 자세히 설명할지에 따라 달라져요.'], office: ['회사·매장', '매일 쓰는 것과 건네는 것.'], web: ['홈페이지', '누가 보고, 누가 고칠지에 따라 고르세요. 화면과 범위는 상담하며 정합니다.'] };
+const HEAD = { book: ['문집·책', '글이 많은지, 사진이 많은지, 손으로 쓸 책인지부터 고르세요.'], event: ['행사', '한 벌로 담으면 디자인을 맞춰 드려요. 하나씩 골라도 됩니다.'], promo: ['홍보·모집', '많이 나눌지, 자세히 설명할지에 따라 달라져요.'], office: ['회사·매장', '매일 쓰는 것과 건네는 것.'], web: ['홈페이지', '가까운 것을 고르고 면담을 신청하세요. 화면과 범위를 정한 뒤 견적을 드려요.'] };
 const WORDS = { essay: '시집 글 작문 학급문집 동아리', photo: '앨범 활동 사진집 작품집', memorial: '졸업 창립 퇴임 앨범 양장', workbook: '문제집 워크북 학원 스프링', report: '결과보고서 논문 제출', booklet: '팸플릿 프로그램 공연', 'set-school': '졸업식 입학식 운동회 축제 체육대회 세트', 'set-seminar': '강연 공연 연주회 세트', 'set-official': '창립 개소식 세트', placard: '플래카드 플랜카드 졸업식 입학식 운동회', banner: '엑스배너 입간판 졸업식 입학식 개업', poster: '상영회 공연 공고', program: '순서지 졸업식 음악회', flyer: '찌라시 개업 전단 학원', leaflet: '리플릿 팜플렛 팸플릿 브로슈어 안내', survey: '설문조사 만족도', card: '직원 비즈니스', diary: '수첩 기념품 선물 플래너 굿즈', pad: '떡제본 신청서 접수증 영수 양식', bind: '제본 링 스프링', 'web-school': '사이트 웹 학교', 'web-company': '사이트 웹 가게 쇼핑', 'web-renew': '사이트 웹 개편 리뉴얼 모바일 홈페이지수정', 'web-care': '사이트 웹 유지보수 유지관리 운영 업데이트 홈페이지수정' };
 const FRONT = ['졸업·새 학기 준비', '지금 준비하면 좋은 것부터 앞에 놓았어요.', ['set-school', 'memorial', 'workbook', 'diary']]; // 철마다 바꾸는 줄: 홈페이지 바로 다음
 const DAY = '일월화수목금토';
+const REPLY = '다음 영업일까지'; // 인쇄물 견적을 드리는 때. 바꾸면 매장 안의 안내가 함께 바뀝니다
+const isWeb = (p) => p.g === 'web'; // 홈페이지는 면담으로 범위를 정한 뒤에 견적을 드립니다
 const MAIL = 'movi261216@gmail.com', KEEP = 'mv:cart', FROM = 'mv:look';
 /* 분류마다 이어지는 둘러보기 화면. 스위치를 누르면 보던 분야 그대로 옮겨 갑니다. */
 const LOOK = { all: './', book: 'books', event: 'events', promo: 'print#promo', office: 'print#cards', web: 'web' };
 const fromHash = () => { const h = location.hash.slice(1); return TABS.some(([k]) => k === h) ? h : 'all'; };
-let tab = fromHash(), find = '', cmp = [], cart = [], form = { date: '', who: '', tel: '' }, toastT = 0;
+let tab = fromHash(), find = '', cmp = [], cart = [], form = { date: '', who: '', tel: '', budget: '', meet: '', site: '' }, toastT = 0;
 const first = tab;
 
 /* 담은 것은 이 탭을 닫을 때까지만 이 기기에 둡니다(서버 전송 없음). 연락처와 이름은 남기지 않습니다. */
@@ -76,7 +78,7 @@ const img = (n, alt = '') => `<img src="${SRC(n)}" alt="${esc(alt)}" loading="la
 const pic = (p) => `<button type="button" class="s-pic${p.set ? ' s-trio' + (/grad|scene/.test(p.img[0]) ? ' s-wide' : '') : ''}" data-see="${p.id}" aria-label="${esc(p.name)} 자세히 보기">${(p.set ? p.img : p.img.slice(0, 1)).map((n) => img(n)).join('')}</button>`;
 const card = (p) => `<li class="s-g">${pic(p)}<h3><button type="button" data-see="${p.id}">${esc(p.name)}</button></h3><p class="s-say">${esc(p.say)}</p>
   <ul class="s-facts">${p.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-  <div class="s-act"><button type="button" class="s-btn s-p" data-add="${p.id}" aria-label="${esc(p.name)} 담기">담기</button><button type="button" class="s-btn s-c" data-cmp="${p.id}" aria-pressed="${cmp.includes(p.id)}" aria-label="${esc(p.name)} 비교">비교</button></div></li>`;
+  <div class="s-act">${isWeb(p) ? `<button type="button" class="s-btn s-p" data-meet="${p.id}" aria-label="${esc(p.name)} 면담 신청">면담 신청</button>` : `<button type="button" class="s-btn s-p" data-add="${p.id}" aria-label="${esc(p.name)} 담기">담기</button>`}<button type="button" class="s-btn s-c" data-cmp="${p.id}" aria-pressed="${cmp.includes(p.id)}" aria-label="${esc(p.name)} 비교">비교</button></div></li>`;
 const shelf = (h, t, say, list, look) => `<section class="s-shelf"><header><${h}>${esc(t)}</${h}>${say ? `<p>${esc(say)}</p>` : ''}${look ? `<a class="s-look" href="${look}" aria-label="${esc(t)} 둘러보기">둘러보기 →</a>` : ''}</header><ul class="s-goods">${list.map(card).join('')}</ul></section>`;
 const flat = (s) => s.toLowerCase().replace(/[\s·]/g, '');
 
@@ -108,10 +110,11 @@ function see(id) {
   const p = by(id); cur = { p, k: 'rec', q: p.q || '' };
   $('#detail').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-det"><div class="s-gal"><img class="s-big" src="${SRC(p.img[0])}" alt="${esc(p.name)} 견본">${p.img.length > 1 ? `<div class="s-th">${p.img.map((n, i) => `<button type="button" data-pic="${n}" aria-pressed="${!i}" aria-label="견본 ${i + 1}">${img(n)}</button>`).join('')}</div>` : ''}</div>
   <div class="s-info"><h2>${esc(p.name)}</h2><p class="s-say">${esc(p.say)}</p>
-  <h3>${p.t.length > 1 ? '구성 고르기' : '크기'}</h3><div class="s-tiers">${p.t.map((t) => `<label><input type="radio" name="tier" value="${t.k}" ${t.k === 'rec' ? 'checked' : ''}><b>${t.name}<small>${esc(t.lead)}</small></b><span>${t.spec.map(esc).join(' · ')}</span></label>`).join('')}</div>
+  <h3>${isWeb(p) ? '어느 쪽에 가까우세요?' : p.t.length > 1 ? '구성 고르기' : '크기'}</h3><div class="s-tiers">${p.t.map((t) => `<label><input type="radio" name="tier" value="${t.k}" ${t.k === 'rec' ? 'checked' : ''}><b>${t.name}<small>${esc(t.lead)}</small></b><span>${t.spec.map(esc).join(' · ')}</span></label>`).join('')}</div>
   <p class="s-diff" id="diff" aria-live="polite"></p>${p.demo ? '<a class="s-try" href="demo-travel">관리 화면 직접 써 보기 → <small>가상 여행사 견본</small></a>' : ''}${p.unit ? `<h3>수량</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
-  <div class="s-buy"><button type="button" class="s-btn s-p" data-put>주문함에 담기</button><button type="button" class="s-btn" data-now>바로 요청</button></div>
-  <dl class="s-more"><div><dt>어울리는 곳</dt><dd>${esc(p.fit)}</dd></div><div><dt>준비할 것</dt><dd>${esc(p.prep)}</dd></div>${p.id === 'bind' ? '' : `<div><dt>그다음엔</dt><dd>${p.id === 'web-care' ? '상담 → 맡길 범위와 견적 확인 → 시작. 무엇을 누가 고칠지 먼저 정해요.' : p.g === 'web' ? '상담 → 범위와 견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.' : '견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.'}</dd></div>`}</dl></div></div>`;
+  <p class="s-vow">${isWeb(p) ? '고른 것은 면담을 시작하는 밑그림이에요. 화면과 범위를 함께 정한 뒤 견적을 드려요.' : `구성과 수량이 정해지면 ${REPLY} 견적을 드려요.`}</p>
+  <div class="s-buy">${isWeb(p) ? '<button type="button" class="s-btn s-p" data-now>면담 신청</button><button type="button" class="s-btn" data-put>주문함에 담기</button>' : '<button type="button" class="s-btn s-p" data-put>주문함에 담기</button><button type="button" class="s-btn" data-now>바로 견적 요청</button>'}</div>
+  <dl class="s-more"><div><dt>어울리는 곳</dt><dd>${esc(p.fit)}</dd></div><div><dt>준비할 것</dt><dd>${esc(p.prep)}</dd></div>${p.id === 'bind' ? '' : `<div><dt>그다음엔</dt><dd>${p.id === 'web-care' ? '면담 → 맡길 범위 정하기 → 견적 → 시작. 무엇을 누가 고칠지 먼저 정해요.' : p.g === 'web' ? '면담 → 범위 정하기 → 견적 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.' : '견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.'}</dd></div>`}</dl></div></div>`;
   diff(); show('detail');
 }
 const diff = () => { $('#diff').textContent = cur.p.t.find((t) => t.k === cur.k).diff; };
@@ -132,31 +135,58 @@ function hideToast() { const t = $('#toast'); if (t.matches(':hover,:focus-withi
 /* 비교 */
 function compare() {
   const L = cmp.map(by), rec = (p) => p.t.find((t) => t.k === 'rec');
-  const rows = [['이럴 때', (p) => p.tip, 'tip'], ['어울리는 곳', (p) => p.fit], ['추천 구성', (p) => rec(p).spec.join('\n')], ['더 좋게', (p) => p.t.find((t) => t.k === 'up')?.lead || '크기를 자유롭게'], ...(L.some((p) => p.unit) ? [['수량', (p) => p.min ? p.min + p.unit + '부터' : p.unit ? '원하는 만큼 적어 주세요' : '상담으로 정해요']] : []), ['준비할 것', (p) => p.prep]];
+  const rows = [['이럴 때', (p) => p.tip, 'tip'], ['어울리는 곳', (p) => p.fit], ['추천 구성', (p) => rec(p).spec.join('\n')], ['더 좋게', (p) => p.t.find((t) => t.k === 'up')?.lead || '크기를 자유롭게'], ...(L.some((p) => p.unit) ? [['수량', (p) => p.min ? p.min + p.unit + '부터' : p.unit ? '원하는 만큼 적어 주세요' : '면담으로 정해요']] : []), ['견적', (p) => (isWeb(p) ? '면담으로 범위를 정한 뒤' : `수량이 정해지면 ${REPLY}`)], ['준비할 것', (p) => p.prep]];
   $('#compare').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-cmp"><h2>나란히 비교</h2><div class="s-roll" tabindex="0" role="region" aria-label="비교표"><table style="--n:${L.length}"><thead><tr><th><span class="s-hid">항목</span></th>${L.map((p) => `<th scope="col">${img(p.img[0])}<b>${esc(p.name)}</b></th>`).join('')}</tr></thead><tbody>${rows.map(([n, f, c]) => `<tr class="${c ? 's-' + c : ''}"><th scope="row">${n}</th>${L.map((p) => `<td>${esc(f(p)).replace(/\n/g, '<br>')}</td>`).join('')}</tr>`).join('')}<tr><th scope="row"><span class="s-hid">고르기</span></th>${L.map((p) => `<td><button type="button" class="s-btn s-p" data-pick="${p.id}">이걸로 고르기</button></td>`).join('')}</tr></tbody></table></div></div>`;
   show('compare');
 }
 
 /* 주문함 */
 const line = (c) => { const p = by(c.id), t = p.t.find((x) => x.k === c.k); return { p, t, spec: (p.t.length > 1 ? t.name + ' · ' : '') + t.spec.join(' · ') }; };
+const item = (x, i) => { const { p, spec } = line(x); return `<li>${img(p.img[0])}<div><b>${esc(p.name)}</b><p>${esc(spec)}</p></div><div class="s-row">${qtyBox(x.q, p, i) || '<span></span>'}<button type="button" class="s-del" data-del="${i}" aria-label="${esc(p.name)} 빼기">빼기</button></div></li>`; };
+/* 담은 것을 두 갈래로: 바로 견적을 받는 것 / 면담이 먼저인 것 */
+const split = () => { const a = cart.map((c, i) => [c, i]); return { quote: a.filter(([c]) => !isWeb(by(c.id))), meet: a.filter(([c]) => isWeb(by(c.id))) }; };
+const field = (k, label, note, more) => `<label class="s-f">${label} <small>${note}</small><input data-f="${k}" value="${esc(form[k])}" ${more}></label>`;
 function bag() {
-  const c = $('#cart');
-  c.innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-bag"><h2>주문함${cart.length ? ' ' + cart.length + '가지' : ''}</h2>` + (cart.length ? `<ul>${cart.map((x, i) => { const { p, spec } = line(x); return `<li>${img(p.img[0])}<div><b>${esc(p.name)}</b><p>${esc(spec)}</p></div><div class="s-row">${qtyBox(x.q, p, i) || '<span></span>'}<button type="button" class="s-del" data-del="${i}" aria-label="${esc(p.name)} 빼기">빼기</button></div></li>`; }).join('')}</ul>
-  <label class="s-f">언제까지 필요하세요? <small>모르면 비워 두세요</small><input type="date" data-f="date" value="${form.date}"></label>
-  <label class="s-f">전화로 답을 받고 싶으면 <small>선택</small><input type="tel" data-f="tel" value="${esc(form.tel)}" placeholder="휴대폰 번호" autocomplete="tel"></label>
-  <label class="s-f">이름이나 기관 <small>선택</small><input data-f="who" value="${esc(form.who)}" autocomplete="off"></label>
-  <div class="s-send"><button type="button" class="s-btn s-p" data-send>${cart.length > 1 ? cart.length + '가지 한 번에 ' : ''}견적 요청 메일 쓰기</button><div class="s-ways"><button type="button" class="s-btn" data-copy>내용 복사</button><button type="button" class="s-btn" data-file>파일로 저장</button></div><output></output><p>메일 앱에서 ‘보내기’를 누르면 접수돼요. 바로 결제되지 않으니 견적을 보고 정하세요.</p></div>` : `<div class="s-empty"><p>아직 담은 것이 없어요.</p><p style="margin-top:14px"><button type="button" class="s-btn" data-x>매대로 가기</button></p></div>`) + '</div>';
+  const { quote, meet } = split(), old = cart.some((c) => c.id === 'web-renew' || c.id === 'web-care');
+  const group = (title, say, list) => list.length ? `<section class="s-kind"><h3>${title}</h3><p>${say}</p><ul>${list.map(([c, i]) => item(c, i)).join('')}</ul></section>` : '';
+  const label = !meet.length ? (cart.length > 1 ? cart.length + '가지 한 번에 ' : '') + '견적 요청 메일 쓰기' : quote.length ? '견적·면담 한 번에 요청하기' : '면담 신청 메일 쓰기';
+  $('#cart').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-bag"><h2>주문함${cart.length ? ' ' + cart.length + '가지' : ''}</h2>` + (cart.length ? `${group('바로 견적', `수량을 적어 주시면 ${REPLY} 견적을 드려요.`, quote)}${group('면담 먼저', '면담으로 화면과 범위를 정한 뒤 견적을 드려요.', meet)}
+  ${meet.length ? field('meet', '면담하기 좋은 날과 시간', '선택', 'placeholder="예: 다음 주 화·목 오후" autocomplete="off"') : ''}
+  ${old ? field('site', '지금 쓰는 홈페이지 주소', '선택', 'inputmode="url" autocomplete="url"') : ''}
+  ${field('date', '언제까지 필요하세요?', '모르면 비워 두세요', 'type="date"')}
+  ${field('budget', '생각하신 예산', '선택', 'placeholder="적어 주시면 그 안에서 맞춰 볼게요" autocomplete="off"')}
+  ${field('tel', meet.length ? '날짜를 맞출 전화번호' : '전화로 답을 받고 싶으면', '선택', 'type="tel" placeholder="휴대폰 번호" autocomplete="tel"')}
+  ${field('who', '이름이나 기관', '선택', 'autocomplete="off"')}
+  <div class="s-send"><button type="button" class="s-btn s-p" data-send>${label}</button><div class="s-ways"><button type="button" class="s-btn" data-copy>내용 복사</button><button type="button" class="s-btn" data-file>파일 저장</button><button type="button" class="s-btn" data-paper>결재용 인쇄</button></div><output></output><p>메일 앱에서 ‘보내기’를 누르면 접수돼요. 바로 결제되지 않으니 견적을 보고 정하세요.</p></div>` : `<div class="s-empty"><p>아직 담은 것이 없어요.</p><p style="margin-top:14px"><button type="button" class="s-btn" data-x>매대로 가기</button></p></div>`) + '</div>';
   show('cart');
 }
-const letter = () => {
-  const d = form.date && new Date(form.date + 'T00:00');
-  return '[모비멘토 견적 요청]\n\n' + cart.map((c, i) => { const { p, spec } = line(c); return `${i + 1}. ${p.name}${p.unit ? ' / ' + (c.q ? c.q + p.unit : '수량은 상담하며 정함') : ''}\n   ${spec}`; }).join('\n') + `\n\n받을 날짜: ${d ? `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAY[d.getDay()]})` : '상담하며 정함'}${form.tel.trim() ? '\n전화: ' + form.tel.trim() : ''}${form.who.trim() ? '\n이름·기관: ' + form.who.trim() : ''}`;
+const dayText = () => { const d = form.date && new Date(form.date + 'T00:00'); return d ? `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAY[d.getDay()]})` : ''; };
+const count = (c, p) => (p.unit ? (c.q ? c.q + p.unit : '수량 미정') : '');
+/* 윗사람에게 보여 줄 한 장: 담은 것, 받을 날짜, 예산, 준비할 것, 진행 순서. 견적서는 아닙니다. */
+function paper() {
+  const { quote, meet } = split(), now = new Date(), row = (k, v) => (v.trim() ? `<div><dt>${k}</dt><dd>${esc(v.trim())}</dd></div>` : '');
+  $('#paper').innerHTML = `<header><h1>제작 검토서</h1><table class="s-sign"><tbody><tr><th>담당</th><th>검토</th><th>승인</th></tr><tr><td></td><td></td><td></td></tr></tbody></table></header>
+  <dl>${row('작성일', `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`)}${row('이름·기관', form.who)}${row('받을 날짜', dayText() || '상의해서 정함')}${row('예산', form.budget)}${meet.length ? row('면담 희망', form.meet) : ''}</dl>
+  <table><thead><tr><th>품목</th><th>구성</th><th>수량</th><th>견적</th></tr></thead><tbody>${[...quote, ...meet].map(([c]) => { const { p, spec } = line(c); return `<tr><td><b>${esc(p.name)}</b>${p.fit ? `<br>${esc(p.fit)}` : ''}</td><td>${esc(spec)}</td><td>${count(c, p) || '-'}</td><td>${isWeb(p) ? '면담 뒤' : REPLY}</td></tr>`; }).join('')}</tbody></table>
+  <h2>우리가 준비할 것</h2><ul>${[...quote, ...meet].map(([c]) => by(c.id)).filter((p) => p.prep).map((p) => `<li><b>${esc(p.name)}</b>: ${esc(p.prep)}</li>`).join('') || '<li>모비멘토와 상의해서 정함</li>'}</ul>
+  <h2>진행 순서</h2><p>${quote.length ? '인쇄물: 견적 확인 → 시안 확인 → 제작' : ''}${quote.length && meet.length ? '<br>' : ''}${meet.length ? '홈페이지: 면담 → 범위 정하기 → 견적 → 시안 확인 → 제작 또는 관리 시작' : ''}</p>
+  <p class="s-not">이 문서는 내부 검토용이며 견적서가 아닙니다. 금액은 모비멘토가 보내 드리는 견적서로 확인해 주세요.</p>`;
+  document.body.classList.add('s-paper'); addEventListener('afterprint', () => document.body.classList.remove('s-paper'), { once: true });
+  print();
+}
+/* brief: 메일 주소줄은 길이 제한이 있어, 길면 정해진 구성의 세부 사양을 빼고 구성 이름만 적습니다(사양은 매장 구성표와 같음). */
+const letter = (brief) => {
+  const { quote, meet } = split(), both = quote.length && meet.length, f = (k, v) => (v.trim() ? `\n${k}: ${v.trim()}` : '');
+  const rows = (L) => L.map(([c], n) => { const { p, t, spec } = line(c), many = p.unit ? ' / ' + (c.q ? c.q + p.unit : brief ? '수량 미정' : '수량은 상의해서 정함') : ''; return brief ? `${n + 1}. ${p.name}${many}${p.t.length > 1 ? ' / ' + t.name : ''}` : `${n + 1}. ${p.name}${many}\n   ${spec}`; }).join('\n');
+  return `[모비멘토 ${both ? '견적·면담 요청' : meet.length ? '면담 신청' : '견적 요청'}]\n\n` + (both ? `■ 바로 견적\n${rows(quote)}\n\n■ 면담 먼저\n${rows(meet)}` : rows(quote.length ? quote : meet))
+    + '\n' + (meet.length ? f('면담하기 좋은 때', form.meet) + f('지금 쓰는 홈페이지', form.site) : '') + f('받을 날짜', dayText() || '상의해서 정함') + f('예산', form.budget) + f('전화', form.tel) + f('이름·기관', form.who);
 };
 const tell = (t) => { $('#cart output').value = t; };
 function mail() {
-  const sub = '[견적 요청] ' + by(cart[0].id).name + (cart.length > 1 ? ` 외 ${cart.length - 1}가지` : ''), tail = '\n…(길어서 일부만 담았습니다. ‘내용 복사’로 전체를 붙여 넣어 주세요.)';
+  const { quote, meet } = split(), sub = (!meet.length ? '[견적 요청] ' : quote.length ? '[견적·면담 요청] ' : '[면담 신청] ') + by(cart[0].id).name + (cart.length > 1 ? ` 외 ${cart.length - 1}가지` : ''), tail = '\n…(길어서 일부만 담았습니다. ‘내용 복사’로 전체를 붙여 넣어 주세요.)';
   let body = letter(), cut = false;
   const mk = () => 'mailto:' + MAIL + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body + (cut ? tail : ''));
+  if (mk().length > 1800) body = letter(true);
   while (mk().length > 1800 && body.length > 40) { body = body.slice(0, Math.floor(body.length * .9)); cut = true; }
   tell(cut ? '담은 것이 많아 메일에는 일부만 들어갔어요. ‘내용 복사’로 전체를 붙여 넣어 주세요.' : '메일 앱을 엽니다. 열리지 않으면 내용을 복사해 ' + MAIL + ' 로 보내 주세요.');
   location.href = mk();
@@ -185,6 +215,7 @@ root.addEventListener('click', (e) => {
   if (d.tab) { go(d.tab); const t = $(`[data-tab=${tab}]`); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); }
   else if (d.see) see(d.see);
   else if (d.add) put(d.add);
+  else if (d.meet) { put(d.meet, 'rec', '', true); bag(); }
   else if (d.cmp) { cmp = cmp.includes(d.cmp) ? cmp.filter((x) => x !== d.cmp) : [...cmp, d.cmp].slice(-3); $('#toast').hidden = true; marks(); }
   else if ('cmpx' in d) { cmp = []; marks(); }
   else if (d.open) { shut(); $('#toast').hidden = true; bar(); d.open === 'cart' ? bag() : compare(); }
@@ -199,6 +230,7 @@ root.addEventListener('click', (e) => {
   else if ('send' in d) mail();
   else if ('copy' in d) copy();
   else if ('file' in d) file();
+  else if ('paper' in d) paper();
   else if ('ask' in d) { put(askFor(find.trim().slice(0, 40)), 'rec', '', true); find = $('#find').value = ''; draw(); bag(); }
 });
 root.addEventListener('input', (e) => {

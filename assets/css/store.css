@@ -13,12 +13,19 @@ body[data-page="store"] { background: #fbf8f2; }
 .s-try { display: inline-block; margin-top: 8px; padding: 10px 0; color: var(--wine); font-weight: 700; font-size: 15px; }
 .s-try small { margin-left: 4px; color: var(--mute); font-weight: 400; }
 .s-try:hover { text-decoration: underline; text-underline-offset: 4px; }
+.s-vow { margin-top: 18px; padding-left: 12px; border-left: 3px solid var(--wine); font-size: 14.5px; font-weight: 600; }
+.s-vow + .s-buy { margin-top: 8px; }
+.s-kind { margin-top: 16px; }
+.s-kind h3 { font-size: 16px; color: var(--wine); }
+.s-kind > p { font-size: 14px; color: var(--mute); }
+.s-kind ul { margin-top: 2px !important; }
+.s-sheet { display: none; }
 .s-foot { margin-top: 34px; padding-block: 22px 60px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14.5px; }
 .s-foot b { color: var(--ink); }
 .s-foot button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--wine); font-weight: 600; cursor: pointer; }
 .st button { cursor: pointer; }
 .s-ways { display: flex; gap: 8px; margin-top: 8px; }
-.s-send .s-ways .s-btn { flex: 1; min-height: 44px; font-size: 15px; }
+.s-send .s-ways .s-btn { flex: 1; min-height: 44px; padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
 .s-send output { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--wine); text-align: center; }
 .s-send output:empty { display: none; }
 /* 읽은 만큼 자라는 책갈피는 분류 줄과 겹치므로 매장에서는 쉽니다. */
@@ -164,3 +171,23 @@ body.s-busy .mc-launch { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .st * { transition: none !important; } }
 @media print { .s-top, .s-act, .s-look { display: none !important; } }
+/* 결재용 한 장 */
+@media print {
+  body[data-page="store"] { background: #fff !important; }
+  body.s-paper main > *:not(.s-sheet) { display: none !important; }
+  body.s-paper .s-sheet { display: block; }
+  body.s-paper .s-sheet header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6mm; }
+  .s-sheet h2 { margin: 6mm 0 1.5mm; }
+  .s-sheet table { width: 100%; border-collapse: collapse; }
+  .s-sheet :is(th, td) { padding: 2mm 2.5mm; border: .25mm solid #888; text-align: left; vertical-align: top; }
+  .s-sheet th { font-size: 9pt; background: #f3f3f3; }
+  .s-sheet tr { break-inside: avoid; }
+  .s-sheet .s-sign { width: 66mm; }
+  .s-sign th { width: 22mm; padding: 1mm; text-align: center; }
+  .s-sign td { height: 15mm; }
+  .s-sheet dl { margin-bottom: 5mm; }
+  .s-sheet dl div { display: grid; grid-template-columns: 26mm 1fr; padding: 1mm 0; }
+  .s-sheet dt { font-weight: 700; }
+  .s-sheet ul { padding-left: 5mm; }
+  .s-sheet .s-not { margin-top: 6mm; font-size: 9pt; }
+}

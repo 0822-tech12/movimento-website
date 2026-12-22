@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>매장 | 모비멘토</title>
-<meta name="description" content="홈페이지부터 문집·책, 행사 인쇄물, 홍보물, 명함·다이어리까지. 견본을 보며 고르고, 나란히 비교하고, 주문함에 담아 한 번에 견적을 요청하세요.">
+<meta name="description" content="홈페이지부터 문집·책, 행사 인쇄물, 홍보물, 명함·다이어리까지. 견본을 보며 고르고, 나란히 비교하고, 주문함에 담아 한 번에 견적을 요청하세요. 홈페이지는 면담으로 시작합니다.">
 <link rel="canonical" href="https://www.movimento.co.kr/store">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="모비멘토">
@@ -35,12 +35,13 @@
 <button type="button" class="s-cartb" data-open="cart">주문함 <b id="count">0</b></button>
 </div></div>
 <div class="s-in" id="shop"><noscript><p style="padding:40px 0">상품을 고르려면 자바스크립트가 필요합니다. <a href="contact">문의 요청서</a>로 바로 물어보셔도 됩니다.</p></noscript></div>
-<div class="s-in"><div class="s-foot"><p><b>고르기 어려우면 비워 두고 담으세요.</b> 수량, 쪽수, 종이는 상담하면서 정할 수 있어요.</p><p>그림은 제작 견본입니다. 금액은 사양을 확인한 뒤 견적으로 안내해 드려요.</p><button type="button" data-guide="diff">종이·코팅·제본 차이를 그림으로 →</button></div></div>
+<div class="s-in"><div class="s-foot"><p><b>고르기 어려우면 비워 두고 담으세요.</b> 수량, 쪽수, 종이는 상담하면서 정할 수 있어요.</p><p>그림은 제작 견본입니다. 인쇄물은 수량이 정해지면 다음 영업일까지 견적을 드리고, 홈페이지는 면담 뒤에 견적을 드려요.</p><button type="button" data-guide="diff">종이·코팅·제본 차이를 그림으로 →</button></div></div>
 <div class="s-cmpbar" id="cmpbar" hidden></div>
 <div class="s-toast" id="toast" role="status" hidden></div>
 <dialog id="detail" class="s-dlg" aria-label="상품"></dialog>
 <dialog id="compare" class="s-dlg" aria-label="상품 비교"></dialog>
 <dialog id="cart" class="s-dlg s-side" aria-label="주문함"></dialog>
+<section class="s-sheet" id="paper"></section>
 </main>
 <script src="assets/js/site.js"></script>
 <script src="assets/js/recommend.js"></script>
