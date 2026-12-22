@@ -53,20 +53,22 @@
   lb.innerHTML = `<button type="button" class="lb-x" aria-label="닫기">×</button><button type="button" class="lb-nav lb-prev" aria-label="이전 견본">‹</button><button type="button" class="lb-nav lb-next" aria-label="다음 견본">›</button><img alt=""><p></p><a class="lb-go" hidden></a>`;
   document.body.append(lb);
   const big = lb.querySelector("img"), cap = lb.querySelector("p"), closeBtn = lb.querySelector(".lb-x"), goLink = lb.querySelector(".lb-go");
-  /* 견본 이름 → 비슷하게 만들 때의 견적 화면(추천 조합부터 보임) */
+  /* 견본 이름 → 매장의 같은 상품. 홈페이지는 면담이 먼저라 상담 폼으로 */
   const ORDER = [
-    [/학급 문집|동아리 문집|^문집/, "order#order/books/guide/essay-rec", "이런 문집 견적 보기"],
-    [/활동 기록집|본문 편집/, "order#order/books/guide/photo-rec", "이런 책 견적 보기"],
-    [/기념집/, "order#order/books/guide/memorial-rec", "이런 기념집 견적 보기"],
-    [/교재/, "order#order/books/guide/workbook-rec", "이런 교재 견적 보기"],
-    [/제본/, "order#order/books", "책 견적 보기"],
-    [/전단/, "order#order/print/promo/flyer", "이런 전단지 견적 보기"],
-    [/리플렛/, "order#order/print/promo/folded-leaflet", "이런 리플렛 견적 보기"],
-    [/설문/, "order#order/print/survey/corner-staple", "이런 설문지 견적 보기"],
-    [/홍보물 세트/, "order#order/print", "홍보물 견적 보기"],
-    [/포스터|배너|플래카드|식순지|행사 현장/, "order#order/events", "행사 인쇄물 견적 보기"],
-    [/홈페이지|배움터|학교|기업|문화센터|매장|관리자/, "web#request", "이런 홈페이지 상담하기"],
+    [/학급 문집|동아리 문집|^문집/, "store#essay"], [/활동 기록집|본문 편집/, "store#photo"], [/기념집/, "store#memorial"],
+    [/교재/, "store#workbook"], [/양장/, "store#memorial/양장"], [/전단/, "store#flyer"], [/리플렛/, "store#leaflet"], [/설문/, "store#survey"],
+    [/홍보물 세트/, "store#promo"], [/포스터/, "store#poster"], [/배너/, "store#banner"], [/플래카드/, "store#placard"], [/식순지/, "store#program"],
+    [/행사 현장/, "store#set-official"], [/홈페이지|배움터|학교|기업|문화센터|매장|관리자/, "web#request"],
   ];
+  const nameOf = (img) => (img?.closest("figure")?.querySelector("figcaption")?.firstChild?.textContent || "").trim();
+  const toShop = (name) => ORDER.find(([m]) => m.test(name))?.[1];
+  const sayGo = (href) => (/^store/.test(href) ? "매장에서 고르기 →" : "상담하기 →");
+  /* 홈페이지 상담으로 갈 때는 본 견본 이름을 탭 임시 저장으로 넘깁니다(주소에 싣지 않음, 받으면 바로 지움). */
+  const hand = (href, name) => {
+    if (!/web#request$/.test(href)) return;
+    try { sessionStorage.setItem("mv:from", JSON.stringify({ sample: name })); } catch (_) {}
+    if (document.getElementById("cform")) setTimeout(() => dispatchEvent(new Event("mv:from")), 0);
+  };
   const visible = () => [...document.querySelectorAll(".samples .gal figure:not([hidden]) img")];
   let list = [], cur = 0, opener = null, timer = 0;
 
@@ -74,12 +76,12 @@
     const img = list[i];
     big.src = img.currentSrc || img.src;
     big.alt = img.alt;
-    const name = (img.closest("figure")?.textContent || "").trim();
+    const name = nameOf(img);
     cap.textContent = (list.length > 1 ? `${i + 1} / ${list.length}` : "") + (name ? `${list.length > 1 ? "  ·  " : ""}${name}` : "");
     lb.querySelector(".lb-prev").hidden = lb.querySelector(".lb-next").hidden = list.length < 2;
-    const hit = ORDER.find(([m]) => m.test(name));
+    const hit = toShop(name);
     goLink.hidden = !hit;
-    if (hit) { goLink.href = hit[1]; goLink.textContent = hit[2] + " →"; }
+    if (hit) { goLink.href = hit; goLink.textContent = sayGo(hit); }
   };
   const go = (step) => {
     if (lb.hidden || list.length < 2) return;
@@ -114,12 +116,7 @@
     if (nav) { e.stopPropagation(); go(nav.classList.contains("lb-next") ? 1 : -1); return; }
     const goA = e.target.closest(".lb-go");
     if (goA) {
-      /* 홈페이지 상담으로 갈 때는 본 견본 이름을 탭 임시 저장으로 넘깁니다(주소에 싣지 않음, 받으면 바로 지움). */
-      if (/web#request$/.test(goA.getAttribute("href") || "")) {
-        const name = (list[cur]?.closest("figure")?.textContent || "").trim();
-        try { sessionStorage.setItem("mv:from", JSON.stringify({ sample: name })); } catch (_) {}
-        if (document.getElementById("cform")) setTimeout(() => dispatchEvent(new Event("mv:from")), 0);
-      }
+      hand(goA.getAttribute("href"), nameOf(list[cur]));
       document.documentElement.classList.remove("lb-open"); return;
     }
     close();
@@ -145,6 +142,13 @@
   lb.addEventListener("click", (e) => { if (lb.dataset.swiped) e.stopImmediatePropagation(); }, true);
 
   document.querySelectorAll(".samples .gal img").forEach((img) => {
+    const name = nameOf(img), href = toShop(name);
+    if (href) {
+      const a = Object.assign(document.createElement("a"), { className: "gal-go", href, textContent: sayGo(href) });
+      a.setAttribute("aria-label", name + " " + sayGo(href).replace(" →", ""));
+      a.addEventListener("click", () => hand(href, name));
+      img.closest("figure").querySelector("figcaption").append(a);
+    }
     img.tabIndex = 0;
     img.addEventListener("click", () => open(img));
     img.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open(img)));

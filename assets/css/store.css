@@ -270,3 +270,7 @@ body.s-busy .mc-launch { display: none !important; }
   .s-sheet ul { padding-left: 5mm; }
   .s-sheet .s-not { margin-top: 6mm; font-size: 9pt; }
 }
+
+/* 상품 창 맨 아래: 고른 구성 보내기 */
+.s-shr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 18px; font-size: 14px; }
+.s-shb { min-height: 44px; padding: 0; border: 0; background: none; color: var(--wine); font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

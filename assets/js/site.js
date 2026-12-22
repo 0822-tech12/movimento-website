@@ -60,6 +60,9 @@ const COMPANY = {
     box.dataset.on = a === toStore ? "store" : "look"; // 다음 화면이 뜨는 동안 손잡이가 먼저 움직입니다
   });
   addEventListener("pageshow", (e) => { if (e.persisted && side) box.dataset.on = side; });
+  if (side === "look") document.addEventListener("click", (e) => {
+    if (e.target.closest?.('main a[href^="store#"], .lb a[href^="store#"]')) { try { sessionStorage.setItem("mv:look", location.pathname); } catch (_) {} }
+  });
 
   /* 키보드 사용자: 메뉴를 건너뛰고 본문으로 (주소는 바꾸지 않습니다) */
   document.querySelector(".skip").addEventListener("click", (e) => {

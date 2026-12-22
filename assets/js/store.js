@@ -84,7 +84,7 @@ const SHEETS = { 'woodfree-white': '모조지 백색', 'snow-white': '스노우 
 const sheetOf = (t) => ({ size: t.v.size, fold: t.v.fold, paper: SHEETS[t.v.paper] + ' ' + t.v.weight + 'g', color: t.v.color, sides: t.v.sides, coat: bare(t.v.coating) });
 const PROMO = ['모조지 백색 100g', '스노우 화이트 100g', '스노우 화이트 120g', '스노우 화이트 150g', '스노우 화이트 200g'], WRITE = ['뉴플러스 백색 80g', '뉴플러스 백색 100g', '뉴플러스 백색 120g', '몽블랑 130g'];
 const CARE = A('care', '연 뒤의 관리', ['직접 수정', '함께 관리', '모비멘토에 맡기기']);
-const D_BOOK = [[A('size', '크기', ['A5', 'B5', 'A4', 'A6', 'B6', '신국판', '46판', '정사각형']), A('binding', '제본', ['무선제본', '중철', '원링', '트윈링', '미싱', '날개무선', '양장(500부부터)']),
+const D_BOOK = [[A('size', '크기', ['A5', 'B5', 'A4', 'A6', 'B6', '신국판', '46판', '정사각형']), A('binding', '제본', ['무선제본', '날개무선', '중철', '원링', '트윈링', '스프링', '와이어링', '미싱', '양장(500부부터)']),
   A('cover', '표지', ['스노우 200g', '스노우 250g', '스노우 300g', '아트지 200g', '아트지 250g', '아트지 300g', '랑데뷰 240g', '아르떼 230g']), A('coat', '표지 코팅', COAT),
   A('inner', '내지', ['미색모조 80g', '미색모조 100g', '백색모조 80g', '백색모조 100g', '백색모조 120g', '백색모조 150g', '스노우 100g', '스노우 120g', '스노우 150g', '아트지 100g', '아트지 120g', '아트지 150g']), A('color', '내지 인쇄', COLOR),
   A('end', '면지', ['없음', '앞뒤 1장씩', '앞뒤 2장씩']), A('foil', '표지 박', ['없음', '금박', '은박', '홀로그램박']), A('edit', '원고 편집', ['인쇄용 파일이 있어요', '표지만 맡기기', '표지와 내지 맡기기']), MEMO],
@@ -110,7 +110,7 @@ const DIY = { essay: D_BOOK, photo: D_BOOK, memorial: D_BOOK, workbook: D_BOOK, 
   bind: [[A('binding', '제본', ['원링', '트윈링', '미싱']), A('cover', '표지', ['스노우지 250g', '스노우지 300g', '아트지 200g', '아트지 250g', '아트지 300g', '랑데뷰 240g']), A('coat', '표지 코팅', ['없음', '무광', '유광']), MEMO], (t) => ({ binding: t.v.binding.split(' ')[0], cover: t.v.coverPaper, coat: bare(t.v.coating) })],
 };
 /* 함께 고를 수 없는 것과 알아 둘 것 */
-const HIDE = { end: (v) => v.binding === '중철', foil: (v, id) => D_BOOK === DIY[id] && v.coat !== '무광' };
+const HIDE = { end: (v) => v.binding === '중철', foil: (v, id) => D_BOOK === DIY[id] && (v.coat !== '무광' || /^(스프링|와이어링)/.test(v.binding)) };
 const NOTE = (v, q) => (/^양장/.test(v.binding) && (!q || q < 500) ? '양장은 500부부터 만들 수 있어요.' : v.binding === '미싱' ? '미싱은 24~200쪽, 4의 배수로 만들어요.' : '');
 const full = (id) => id in DIY;
 /* 바탕 구성 + 상황에서 다른 점 + 손님이 바꾼 것 */
@@ -155,7 +155,15 @@ const isWeb = (p) => p.g === 'web'; // 홈페이지는 면담으로 범위를 �
 const MAIL = 'movi261216@gmail.com', KEEP = 'mv:cart', FROM = 'mv:look';
 /* 분류마다 이어지는 둘러보기 화면. 스위치를 누르면 보던 분야 그대로 옮겨 갑니다. */
 const LOOK = { all: './', book: 'books', event: 'events', promo: 'print#promo', office: 'print#cards', web: 'web' };
-const fromHash = () => { const h = location.hash.slice(1); return TABS.some(([k]) => k === h) ? h : 'all'; };
+/* 주소 뒤의 말: #book 은 매대, #essay 는 상품, #workbook/원링 은 하나를 골라 둔 상품, #essay.rec.30.2 는 손님이 보낸 구성 */
+const wanted = () => {
+  let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (_) {}
+  const m = /^([a-z-]+)(?:\/(.{1,20})|\.([\w.-]{1,300}))?$/.exec(h), p = m && P.find((x) => x.id === m[1] && x.g !== 'ask'); if (!p) return null;
+  if (m[3]) { const [k, q, s, o] = m[3].split('.'); if (p.t.some((t) => t.k === k)) return { p, k, q: p.unit && +q > 0 ? Math.min(+q, 999999) : '', s: SCENES[p.id][s - 1] ? s - 1 : -1, o: clean(p, unpack(p.id, o)) }; }
+  if (m[2]) for (const a of DIY[p.id][0]) { const x = a.type === 'one' && a.opts.find((y) => y.startsWith(m[2])); if (x) return { p, o: String(values(p, 'rec', -1)[a.key]) === x ? {} : { [a.key]: x }, own: 1 }; }
+  return { p };
+};
+const fromHash = () => { const h = location.hash.slice(1); return TABS.some(([k]) => k === h) ? h : wanted()?.p.g || 'all'; };
 let tab = fromHash(), find = '', cmp = [], cart = [], form = { date: '', who: '', tel: '', budget: '', meet: '', site: '' }, toastT = 0;
 const first = tab;
 
@@ -217,8 +225,8 @@ const qtyBox = (v, p, key) => p.unit ? `<div class="s-qty" data-q="${key}"><butt
 /* 상품 */
 let cur = null;
 /* at: 주문함에서 '구성 바꾸기'로 들어온 줄 번호 */
-function see(id, at = -1) {
-  const p = by(id), c = cart[at]; cur = c ? { p, k: c.k, q: c.q, s: c.s, o: { ...c.o }, at } : { p, k: 'rec', q: p.q || '', s: -1, o: {}, at };
+function see(id, at = -1, pre = {}) {
+  const p = by(id), c = cart[at]; cur = c ? { p, k: c.k, q: c.q, s: c.s, o: { ...c.o }, at } : { p, k: pre.k || 'rec', q: pre.q || p.q || '', s: pre.s ?? -1, o: pre.o || {}, at };
   const now = cur.s >= 0 ? cur.s : SCENES[id].findIndex((x) => x[2] === cur.k);
   cur.s = now;
   $('#detail').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-det"><div class="s-gal"><img class="s-big" src="${SRC(p.img[0])}" alt="${esc(p.name)} 견본">${p.img.length > 1 ? `<div class="s-th">${p.img.map((n, i) => `<button type="button" data-pic="${n}" aria-pressed="${!i}" aria-label="견본 ${i + 1}">${img(n)}</button>`).join('')}</div>` : ''}</div>
@@ -230,8 +238,9 @@ function see(id, at = -1) {
   <p class="s-vow">${isWeb(p) ? '고른 것은 면담을 시작하는 밑그림이에요. 화면과 범위를 함께 정한 뒤 견적을 드려요.' : '구성과 수량이 정해지면 견적을 드려요.'}</p>
   <div class="s-buy">${at >= 0 ? '<button type="button" class="s-btn s-p" data-put>바꾼 대로 저장</button>' : isWeb(p) ? '<button type="button" class="s-btn s-p" data-now>면담 신청</button><button type="button" class="s-btn" data-put>주문함에 담기</button>' : '<button type="button" class="s-btn s-p" data-put>주문함에 담기</button><button type="button" class="s-btn" data-now>견적 요청</button>'}</div>
   <div class="s-split"><div><b>이것만 준비하세요</b><p>${esc(p.prep)}</p></div><div><b>나머지는 모비멘토가</b><p>${esc(DO[p.id] || DO[p.g])}</p></div></div>
-  <dl class="s-more"><div><dt>어울리는 곳</dt><dd>${esc(p.fit)}</dd></div>${p.id === 'bind' ? '' : `<div><dt>그다음엔</dt><dd>${p.id === 'web-care' ? '면담 → 맡길 범위 정하기 → 견적 → 시작. 무엇을 누가 고칠지 먼저 정해요.' : p.g === 'web' ? '면담 → 범위 정하기 → 견적 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.' : '견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.'}</dd></div>`}</dl></div></div>`;
-  diff(); show('detail'); if (Object.keys(cur.o).length) how('own');
+  <dl class="s-more"><div><dt>어울리는 곳</dt><dd>${esc(p.fit)}</dd></div>${p.id === 'bind' ? '' : `<div><dt>그다음엔</dt><dd>${p.id === 'web-care' ? '면담 → 맡길 범위 정하기 → 견적 → 시작. 무엇을 누가 고칠지 먼저 정해요.' : p.g === 'web' ? '면담 → 범위 정하기 → 견적 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.' : '견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.'}</dd></div>`}</dl><p class="s-shr"><button type="button" class="s-shb" data-share>이 구성 링크 복사</button> <output id="shared"></output></p></div></div>`;
+  diff(); show('detail'); if (pre.own || Object.keys(cur.o).length) how('own');
+  if (at < 0) history.replaceState(null, '', location.pathname + location.search + '#' + id);
 }
 /* 고른 구성의 크기, 두께, 코팅을 작은 그림으로(guide.js). 한 벌짜리와 홈페이지는 해당 없음 */
 const diff = () => {
@@ -344,13 +353,20 @@ async function copy() {
 }
 /* 목록 링크: 상품, 구성, 수량, 상황, 고른 선택지의 번호만 주소 뒤에 붙입니다. 손님이 직접 적은 글과 연락처는 넣지 않습니다. */
 const pack = (c) => { const ax = DIY[c.id]?.[0] || [], m = ax.flatMap((a, i) => { const x = c.o?.[a.key]; if (x === undefined || a.type === 'text') return []; return [i + '-' + (a.type === 'many' ? a.opts.reduce((n, y, j) => n + (x.includes(y) ? 1 << j : 0), 0) : a.type === 'count' ? x : x === NOT ? 'x' : a.opts.indexOf(x))]; }); return [c.id, c.k, c.q || 0, c.s + 1, ...(m.length ? [m.join('_')] : [])].join('.'); };
-const unpack = (id, m = '') => { const o = {}; m.split('_').forEach((y) => { const [i, n] = y.split('-'), a = DIY[id]?.[0][i]; if (!a || n === undefined) return; o[a.key] = a.type === 'many' ? a.opts.filter((_, j) => +n >> j & 1) : a.type === 'count' ? +n : n === 'x' ? NOT : a.opts[n]; }); return o; };
+function unpack(id, m = '') { const o = {}; m.split('_').forEach((y) => { const [i, n] = y.split('-'), a = DIY[id]?.[0][i]; if (!a || n === undefined) return; o[a.key] = a.type === 'many' ? a.opts.filter((_, j) => +n >> j & 1) : a.type === 'count' ? +n : n === 'x' ? NOT : a.opts[n]; }); return o; }
 async function link() {
   const all = cart.filter((c) => by(c.id).g !== 'ask'), L = all.slice(0, 40), out = $('#linked');
   if (!L.length) { out.value = '직접 적으신 요청은 링크로 보낼 수 없어요. 아래 ‘내용 복사’를 써 주세요.'; return; }
   try { await navigator.clipboard.writeText(location.origin + location.pathname + '#list=' + L.map(pack).join(',')); out.value = '링크를 복사했어요. 메신저나 메일에 붙여 넣으세요.' + (all.length > L.length ? ' 링크에는 앞의 40가지까지만 담겨요.' : '') + (all.length < cart.length || L.some((c) => c.o?.memo) ? ' 직접 적으신 글은 빠졌어요.' : ''); }
   catch (_) { out.value = '자동 복사가 되지 않았어요. 아래 ‘내용 복사’나 ‘파일 저장’을 써 주세요.'; }
 }
+/* 상품 창에서 고른 그대로 한 사람에게 보내기 */
+async function share() {
+  const out = $('#shared');
+  try { await navigator.clipboard.writeText(location.origin + location.pathname + '#' + pack({ id: cur.p.id, k: cur.k, q: cur.q, s: cur.s, o: cur.o })); out.value = '복사했어요. 받은 분도 같은 구성으로 열려요.' + (cur.o.memo ? ' 직접 적으신 글은 빠졌어요.' : ''); }
+  catch (_) { out.value = '자동 복사가 되지 않았어요. 주소창의 주소를 복사해 주세요.'; }
+}
+const arrive = () => { const w = wanted(); if (w) see(w.p.id, -1, w); return !!w; };
 function received() {
   const m = /^#list=([\w.,-]{1,4000})$/.exec(location.hash); if (!m) { if (location.hash.startsWith('#list=')) history.replaceState(null, '', location.pathname + location.search); return; }
   let n = 0;
@@ -399,6 +415,7 @@ root.addEventListener('click', (e) => {
   else if ('file' in d) file();
   else if ('paper' in d) paper();
   else if ('link' in d) link();
+  else if ('share' in d) share();
   else if ('ask' in d) { put(askFor(find.trim().slice(0, 40)), 'rec', '', true); find = $('#find').value = ''; draw(); bag(); }
 });
 root.addEventListener('input', (e) => {
@@ -410,7 +427,9 @@ root.addEventListener('input', (e) => {
   else if (t.closest('.s-ax')) own();
   else if (t.dataset.f) form[t.dataset.f] = t.value;
 });
-addEventListener('hashchange', () => { if (location.hash.startsWith('#list=')) return received(); if (fromHash() !== tab) go(fromHash(), false); });
+addEventListener('hashchange', () => { if (location.hash.startsWith('#list=')) return received(); shut(); if (fromHash() !== tab) go(fromHash(), false); arrive(); });
+/* 상품 창을 닫으면 주소도 보던 매대로 */
+$('#detail').addEventListener('close', () => { if (!$('#detail').open && wanted()) history.replaceState(null, '', location.pathname + location.search + (tab === 'all' ? '' : '#' + tab)); });
 
 /* 둘러보기에서 넘어왔고 분류를 바꾸지 않았다면, 보던 화면의 보던 자리로 그대로 돌아갑니다. */
 $('[data-look]')?.addEventListener('click', (e) => {
@@ -418,5 +437,6 @@ $('[data-look]')?.addEventListener('click', (e) => {
   let from = ''; try { from = sessionStorage.getItem(FROM) || ''; } catch (_) {}
   if (from && document.referrer && new URL(document.referrer).pathname === from && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); }
 });
-draw(); marks(); received();
+draw(); marks(); if (!arrive()) received();
+addEventListener('load', () => { if (cur && $('#detail').open) diff(); }); // 그림 풀이(guide.js)가 나중에 오면 채우기
 })();

@@ -189,7 +189,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .box p { font-size: 15px; color: var(--muted); }
 .gal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px 22px; }
 .gal figure[hidden] { display: none; }
-.gal img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 3px 8px 8px 3px; box-shadow: -5px 0 0 var(--rule), 0 8px 20px rgba(60, 25, 28, .12); }
+.gal img { width: 100%; object-fit: cover; border-radius: 3px 8px 8px 3px; box-shadow: -5px 0 0 var(--rule), 0 8px 20px rgba(60, 25, 28, .12); }
 .gal figcaption { padding-top: 10px; font-size: 14px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 34px; }
 .filters button { padding: 9px 17px; border-radius: 4px; border: 1px solid var(--rule); background: var(--leaf); cursor: pointer; font-size: 14px; transition: .25s; }
@@ -290,7 +290,7 @@ body:not([data-page="index"]) .wide { margin-top: 34px; border-radius: 20px; }
 
 /* 가로형 데모 이미지: 두 칸을 차지 */
 .gal figure.w { grid-column: span 2; }
-.gal figure.w img { aspect-ratio: 3/1.96; border-radius: 8px; box-shadow: 0 8px 20px rgba(60, 25, 28, .12); }
+.gal figure.w img { border-radius: 8px; box-shadow: 0 8px 20px rgba(60, 25, 28, .12); }
 .gal figure.w:hover img { box-shadow: 0 20px 34px rgba(60, 25, 28, .24); }
 
 /* ════════ 다듬기 (전체 평가 후) ════════ */

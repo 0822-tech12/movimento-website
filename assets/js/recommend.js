@@ -346,15 +346,17 @@
     "business-card": ["명함", "order#order/print/cards/business-card"], "corner-staple": ["설문지", "order#order/print/survey"],
     "single-sheet": ["업무 서식", "order#order/print/forms"], "six-ring": ["다이어리·노트", "order#order/print/diary/six-ring"],
     "binding-only": ["제본만 의뢰", "order#order/print/binding-only/binding-only"] };
+  /* 소개 화면의 카드 → 매장 상품 */
+  const SHOP = { flyer: "flyer", "folded-leaflet": "leaflet", "business-card": "card", "corner-staple": "survey", "single-sheet": "pad", "six-ring": "diary", "binding-only": "bind" };
   function landingCards(kind) {
     const rows = [];
-    if (kind === "books") DATA.books.uses.forEach((use) => rows.push({ title: use.label, hint: use.hint, use, link: (tier) => `order#order/books/guide/${use.id}-${tier}`, cta: "order#order/books/guide/" + use.id + "-rec" }));
-    if (kind === "events") DATA.events.uses.forEach((use) => rows.push({ title: use.label, hint: use.hint, use, link: () => "order#order/events", cta: "order#order/events" }));
+    if (kind === "books") DATA.books.uses.forEach((use) => rows.push({ title: use.label, hint: use.hint, use, link: (tier) => `order#order/books/guide/${use.id}-${tier}`, cta: "store#" + use.id }));
+    if (kind === "events") DATA.events.uses.forEach((use) => rows.push({ title: use.label, hint: use.hint, use, link: () => "order#order/events", cta: "store#set-" + use.id }));
     if (kind === "web") DATA.web.uses.forEach((use) => rows.push({ title: use.label, hint: use.hint, use, link: () => "web#request", cta: "web#request" }));
-    if (kind === "print") Object.entries(PRINT_LABEL).forEach(([id, [name, href]]) => DATA.print[id].uses.forEach((use) => rows.push({ title: name + " · " + use.label, hint: use.hint, use, link: () => href, cta: href })));
+    if (kind === "print") Object.entries(PRINT_LABEL).forEach(([id, [name, href]]) => DATA.print[id].uses.forEach((use) => rows.push({ title: name + " · " + use.label, hint: use.hint, use, link: () => href, cta: "store#" + SHOP[id] })));
     return rows.map((row, i) => `<div class="box rcl"><i>${String(i + 1).padStart(2, "0")}</i><h3>${esc(row.title)}</h3><p class="rcl-hint">${esc(row.hint || "")}</p>
       <dl class="rcl-tiers">${["rec", "save", "up"].map((key) => { const t = row.use.tiers[key]; return t ? `<div class="is-${key}"><dt>${NAMES[key]}</dt><dd><b>${esc(t.lead)}</b><span>${t.spec.map(esc).join(" · ")}</span></dd></div>` : ""; }).join("")}</dl>
-      <a class="rcl-go" href="${esc(row.cta)}">이 용도로 시작하기 →</a></div>`).join("");
+      <a class="rcl-go" href="${esc(row.cta)}">${kind === "web" ? "이 용도로 시작하기" : "매장에서 고르기"} →</a></div>`).join("");
   }
   /* 휴대폰에서는 카드가 길어 제목만 보이고 누르면 펼쳐집니다. 넓은 화면에서는 늘 펼쳐져 있습니다. */
   const slim = matchMedia("screen and (max-width: 760px)"); // 종이로 뽑을 때는 접지 않음
