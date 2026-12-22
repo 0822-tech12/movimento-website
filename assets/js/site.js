@@ -55,10 +55,12 @@ const COMPANY = {
   if (fab) {
     const foot = document.querySelector(".colophon");
     const form = document.getElementById("request");
+    const finale = document.querySelector(".finale"); // 홈 마지막 장면: 같은 일을 하는 큰 버튼이 있음
     const tick = () => {
       /* 상담 입력란이 화면에 보이거나 메뉴·채팅이 열려 있으면 숨깁니다. */
       const formShown = form && form.getBoundingClientRect().top < innerHeight && form.getBoundingClientRect().bottom > 0;
-      fab.classList.toggle("on", scrollY > 160 && foot.getBoundingClientRect().top > innerHeight - 40 && !formShown);
+      const finaleShown = finale && finale.getBoundingClientRect().top < innerHeight * 0.5 && finale.getBoundingClientRect().bottom > 0;
+      fab.classList.toggle("on", scrollY > 160 && foot.getBoundingClientRect().top > innerHeight - 40 && !formShown && !finaleShown);
     };
     addEventListener("scroll", tick, { passive: true }); tick();
   }

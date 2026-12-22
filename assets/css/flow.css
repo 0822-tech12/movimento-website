@@ -185,3 +185,33 @@ html.lenis { scroll-behavior: auto !important; }
 .after-list .rv:nth-child(2), .how-line .rv:nth-child(2) { transition-delay: .1s; }
 .after-list .rv:nth-child(3), .how-line .rv:nth-child(3) { transition-delay: .2s; }
 @media (prefers-reduced-motion: reduce) { .rv { filter: none; transform: none; } }
+
+/* 낮은 화면(작은 노트북 창·작은 폰·가로로 눕힌 폰): 고정 장면이 잘리지 않게 */
+.gate-grid { width: min(1240px, 100%, max(400px, calc((100svh - 330px) * 3.75))); }
+@media (max-height: 640px) {
+  .gate-pin, .finale-pin { min-height: 0; }
+  .gate-in { padding-block: 14px; }
+  .gate-in h2 { margin: 4px 0 14px; }
+  .btn.light { margin-top: 18px; }
+}
+/* 폰: 채팅 버튼 자리를 비워 마지막 버튼이 가려지지 않게 */
+@media (max-width: 900px) and (orientation: portrait) {
+  .finale-pin { padding-bottom: 96px; }
+  .tome-wrap { --w: min(200px, 21svh); }
+}
+@media (max-width: 900px) and (max-height: 640px) and (orientation: portrait) {
+  .finale-pin { gap: 14px; padding-block: 14px 80px; }
+  .tome-wrap { --w: 13svh; }
+  .finale h2 { margin: 8px 0 10px; }
+  .finale-btn { margin-top: 16px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .gate-in h2 { font-size: 24px; margin: 2px 0 10px; }
+  .btn.light { margin-top: 12px; }
+  .finale-pin { grid-template-columns: 1.4fr .6fr; grid-template-rows: auto; gap: 16px; padding-block: 12px; text-align: left; }
+  .tome-wrap { order: 0; --w: 30svh; }
+  .finale h2 { margin: 6px 0 8px; font-size: 25px; }
+  .finale p { font-size: 13.5px; line-height: 1.6; }
+  .finale-btn { margin-top: 12px; padding: 6px 6px 6px 22px; gap: 16px; }
+  .finale-btn i { width: 40px; height: 40px; }
+}

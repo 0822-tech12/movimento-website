@@ -97,6 +97,21 @@
     requestAnimationFrame(step);
   }
   addEventListener("scroll", wake, { passive: true });
+
+  /* 키보드(Tab)로 장면 속 링크에 닿으면, 그 링크가 실제로 보이는 지점까지 페이지를 옮김.
+     브라우저가 가로 장면을 안에서 따로 밀어 책이 화면 밖으로 밀려나던 것도 되돌림. */
+  const finale = $(".finale"), reelPin = $(".reel-pin");
+  reelPin.addEventListener("scroll", () => { reelPin.scrollLeft = 0; });
+  document.addEventListener("focusin", (e) => {
+    const el = e.target, box = [reel, gate, finale].find((s) => s.contains(el));
+    if (!box || !el.matches(":focus-visible") || (box === reel && !travel)) return;
+    requestAnimationFrame(() => {
+      const w = document.documentElement.clientWidth;
+      const p = box === reel ? Math.min(1, Math.max(0, (el.offsetLeft - (w - el.offsetWidth) / 2) / travel)) : 0.9;
+      const y = Math.round(scrollY + box.getBoundingClientRect().top - top + (box.offsetHeight - (innerHeight - top)) * p);
+      if (window.pageScroll) window.pageScroll.scrollTo(y); else scrollTo(0, y);
+    });
+  });
   addEventListener("resize", measure);
   addEventListener("load", measure);
   measure();

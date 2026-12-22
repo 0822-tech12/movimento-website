@@ -30,7 +30,10 @@
   const glow = document.querySelector(".finale-glow"), btn = document.querySelector(".finale-btn");
   let t = 0, light = { x: innerWidth * 0.7, y: innerHeight * 0.4, tx: innerWidth * 0.7, ty: innerHeight * 0.4 };
 
-  function frame() {
+  let before = 0;
+  function frame(now) {
+    const dt = before ? Math.min(now - before, 50) : 16.7;
+    before = now;
     const vh = innerHeight;
     sections.forEach((el) => {
       const r = el.getBoundingClientRect();
@@ -43,7 +46,7 @@
     const r = finale.getBoundingClientRect();
     if (r.top < vh && r.bottom > 0) {
       const goal = clamp01((vh * 0.45 - r.top) / ((r.height - vh) * 0.72 + vh * 0.45));
-      t += (goal - t) * 0.09;
+      t += (goal - t) * (1 - Math.exp(-dt / 177)); // 주사율이 달라도 같은 빠르기
       finale.style.setProperty("--t", ease(t).toFixed(4));
       light.x += (light.tx - light.x) * 0.07;
       light.y += (light.ty - light.y) * 0.07;
