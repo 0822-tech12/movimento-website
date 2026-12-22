@@ -1,5 +1,5 @@
 /* 매장: 매대 → 비교 → 상품 → 주문함 → 한 번에 견적 요청.
-   - 상품 이름과 소개는 아래 P, 매대 맨 앞줄은 FRONT 만 고치면 바뀝니다.
+   - 상품 이름과 소개는 아래 P, 철마다 바꾸는 줄은 FRONT 만 고치면 바뀝니다.
    - 구성(절약형·추천·업그레이드)은 recommend.js 의 값을 그대로 읽습니다. 금액은 쓰지 않습니다. */
 (() => {
 'use strict';
@@ -9,6 +9,17 @@ const NAME = window.MovimentoRecommend.NAMES, SRC = (n) => 'assets/img/store/' +
 const T = (model, id) => { const u = model.uses.find((x) => x.id === id); if (!u) throw new Error(id); return ['save', 'rec', 'up'].map((k) => ({ k, name: NAME[k], lead: u.tiers[k].lead, spec: u.tiers[k].spec, diff: u.tiers[k].diff })); };
 const one = (lead, spec, diff) => [{ k: 'rec', name: '기본', lead, spec, diff }];
 const P = [
+  { id: 'web-school', g: 'web', name: '학교·기관 홈페이지', img: ['web-school', 'web-learning', 'web-admin'], say: '공지와 자료를 담당자가 직접 올리게', t: T(D.web, 'school'), unit: '', facts: ['직접 수정', '휴대폰 화면'], fit: '학교, 교육기관, 센터', prep: '기관 소개 글, 로고, 옮길 자료 목록', tip: '공지와 자료가 많다면', also: ['web-care', 'leaflet'], demo: 1 },
+  { id: 'web-company', g: 'web', name: '회사·매장 홈페이지', img: ['web-corp', 'web-bakery', 'web-admin'], say: '무엇을 하는 곳인지 보여 주고 문의를 받게', t: T(D.web, 'company'), unit: '', facts: ['문의 받기', '휴대폰 화면'], fit: '회사, 매장, 단체', prep: '회사 소개 글, 로고, 사진', tip: '문의를 늘리고 싶다면', also: ['card', 'web-care'], demo: 1 },
+  { id: 'web-renew', g: 'web', name: '쓰던 홈페이지 새로 고치기', img: ['web-center', 'web-learning'], say: '휴대폰에서 보기 어렵고 메뉴가 복잡해졌다면', t: [
+    { k: 'save', name: NAME.save, lead: '보이는 화면부터 먼저', spec: ['휴대폰 화면 정리', '메뉴 다시 구성'], diff: '글은 꼭 필요한 것만 새로 넣고 화면과 메뉴를 정리해요. 비용은 줄어드는 쪽이에요.' },
+    { k: 'rec', name: NAME.rec, lead: '쓰던 글도 함께 옮길 때', spec: ['휴대폰 화면 정리', '메뉴 다시 구성', '필요한 게시물 이전'], diff: '남길 게시물과 자료를 골라 새 화면으로 옮겨요. 옮길 양은 함께 보고 정해요.' },
+    { k: 'up', name: NAME.up, lead: '앞으로는 직접 고치고 싶을 때', spec: ['추천 구성 전체', '관리자 화면', '함께 관리(오픈 후 운영)'], diff: '공지와 사진은 담당자가 바로 고치고, 어려운 것은 모비멘토와 나눠 맡아요. 비용은 올라가는 쪽이에요.' }], unit: '', facts: ['개편', '자료 이전'], fit: '이미 홈페이지가 있는 학교, 기관, 회사', prep: '지금 홈페이지 주소와 남길 자료 목록', tip: '이미 쓰는 사이트가 있다면', also: ['web-care', 'leaflet'], demo: 1 },
+  { id: 'web-care', g: 'web', name: '홈페이지 관리 맡기기', img: ['web-admin', 'web-corp'], say: '공지, 사진, 연락처가 바뀔 때마다 손쉽게', t: [
+    { k: 'save', name: '직접 수정', lead: '담당자가 바로 고칠 때', spec: ['공지·일정·가격·사진·문구', '관리 화면 사용 안내'], diff: '관리 화면에서 담당자가 직접 고쳐요. 관리자 기능을 고른 홈페이지에서 할 수 있어요.' },
+    { k: 'rec', name: '함께 관리', lead: '쉬운 것은 직접, 어려운 것은 맡길 때', spec: ['자주 바뀌는 것은 직접', '어려운 것은 모비멘토'], diff: '누가 무엇을 맡을지 계약 전에 나눠 정해요.' },
+    { k: 'up', name: '모두 맡기기', lead: '손댈 시간이 없을 때', spec: ['요청하면 모비멘토가 반영'], diff: '바꿀 내용만 보내 주시면 정해 둔 범위 안에서 반영해요. 범위와 처리 주기는 협의해 정해요.' }], unit: '', facts: ['운영', '유지관리'], fit: '담당자가 자주 바뀌거나 바쁜 곳', prep: '홈페이지 주소와 자주 바뀌는 내용', tip: '만든 뒤가 걱정이라면', also: ['web-renew', 'card'], demo: 1 },
+
   { id: 'essay', g: 'book', name: '글 중심 문집', img: ['book-anthology', 'book-poetry', 'book-spread'], say: '눈이 편한 미색 종이에, 손에 쏙 드는 크기', t: T(D.books, 'essay'), unit: '부', facts: ['A5', '쪽수 몰라도 OK'], fit: '학급·동아리 문집, 시·산문집', prep: '원고 파일. 인쇄용 PDF가 없어도 편집을 맡길 수 있어요', tip: '글이 대부분이면 이쪽', also: ['photo', 'program'] },
   { id: 'photo', g: 'book', name: '사진 중심 책', img: ['book-record', 'book-spread'], say: '활동 사진이 또렷하게 남는 컬러 책', t: T(D.books, 'photo'), unit: '부', facts: ['B5', '컬러 내지'], fit: '활동 기록집, 작품집', prep: '사진 원본과 짧은 설명 글', tip: '사진이 절반을 넘으면 이쪽', also: ['memorial', 'poster'] },
   { id: 'memorial', g: 'book', name: '기념집·졸업앨범', img: ['book-anniversary', 'scene-books'], say: '두꺼운 표지에 면지까지, 오래 두는 책', t: T(D.books, 'memorial'), unit: '부', facts: ['B5', '금박 가능'], fit: '창립·퇴임 기념, 졸업앨범', prep: '사진, 인사말, 연혁 같은 글', tip: '선물하거나 소장할 책이면 이쪽', also: ['set-school', 'diary'] },
@@ -33,16 +44,14 @@ const P = [
   { id: 'pad', g: 'office', name: '뜯어 쓰는 서식', img: ['pad'], say: '한 장씩 깔끔하게 뜯기는 신청서·기록지', t: T(D.print.forms, 'office'), unit: '권', facts: ['50·100매 묶음'], fit: '신청서, 접수증, 기록지', prep: '쓰던 양식 파일이나 사진', tip: '같은 양식을 계속 쓸 때', also: ['survey', 'card'] },
   { id: 'bind', g: 'office', name: '제본만 맡기기', img: ['bind'], say: '이미 뽑은 종이를 한 권으로', t: T(D.print['binding-only'], 'bind'), unit: '부', facts: ['인쇄물 그대로', '링·미싱'], fit: '교육 자료, 악보, 논문', prep: '출력한 종이', tip: '인쇄는 끝났을 때', also: ['report', 'workbook'] },
 
-  { id: 'web-school', g: 'web', name: '학교·기관 홈페이지', img: ['web-school', 'web-learning', 'web-admin'], say: '공지와 자료를 담당자가 직접 올리게', t: T(D.web, 'school'), unit: '', facts: ['직접 수정', '휴대폰 화면'], fit: '학교, 교육기관, 센터', prep: '기관 소개 글, 로고, 옮길 자료 목록', tip: '공지와 자료가 많다면', also: ['leaflet', 'set-school'] },
-  { id: 'web-company', g: 'web', name: '회사·매장 홈페이지', img: ['web-corp', 'web-bakery', 'web-admin'], say: '무엇을 하는 곳인지 보여 주고 문의를 받게', t: T(D.web, 'company'), unit: '', facts: ['문의 받기', '휴대폰 화면'], fit: '회사, 매장, 단체', prep: '회사 소개 글, 로고, 사진', tip: '문의를 늘리고 싶다면', also: ['card', 'leaflet'] },
 ];
 
 const $ = (s, r = document) => r.querySelector(s), by = (id) => P.find((p) => p.id === id);
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const TABS = [['all', '전체'], ['book', '문집·책'], ['event', '행사'], ['promo', '홍보·모집'], ['office', '회사·매장'], ['web', '홈페이지']];
-const HEAD = { book: ['문집·책', '글이 많은지, 사진이 많은지, 손으로 쓸 책인지부터 고르세요.'], event: ['행사', '한 벌로 담으면 디자인을 맞춰 드려요. 하나씩 골라도 됩니다.'], promo: ['홍보·모집', '많이 나눌지, 자세히 설명할지에 따라 달라져요.'], office: ['회사·매장', '매일 쓰는 것과 건네는 것.'], web: ['홈페이지', '담은 뒤 상담으로 화면과 범위를 함께 정합니다.'] };
-const WORDS = { essay: '시집 글 작문 학급문집 동아리', photo: '앨범 활동 사진집 작품집', memorial: '졸업 창립 퇴임 앨범 양장', workbook: '문제집 워크북 학원 스프링', report: '결과보고서 논문 제출', booklet: '팸플릿 프로그램 공연', 'set-school': '졸업식 입학식 운동회 축제 체육대회 세트', 'set-seminar': '강연 공연 연주회 세트', 'set-official': '창립 개소식 세트', placard: '플래카드 플랜카드 졸업식 입학식 운동회', banner: '엑스배너 입간판 졸업식 입학식 개업', poster: '상영회 공연 공고', program: '순서지 졸업식 음악회', flyer: '찌라시 개업 전단 학원', leaflet: '리플릿 팜플렛 팸플릿 브로슈어 안내', survey: '설문조사 만족도', card: '직원 비즈니스', diary: '수첩 기념품 선물 플래너 굿즈', pad: '떡제본 신청서 접수증 영수 양식', bind: '제본 링 스프링', 'web-school': '사이트 웹 학교', 'web-company': '사이트 웹 가게 쇼핑' };
-const FRONT = ['졸업·새 학기 준비', '지금 준비하면 좋은 것부터 앞에 놓았어요.', ['set-school', 'memorial', 'workbook', 'diary']]; // 철마다 바꾸는 매대 맨 앞줄
+const TABS = [['all', '전체'], ['web', '홈페이지'], ['book', '문집·책'], ['event', '행사'], ['promo', '홍보·모집'], ['office', '회사·매장']];
+const HEAD = { book: ['문집·책', '글이 많은지, 사진이 많은지, 손으로 쓸 책인지부터 고르세요.'], event: ['행사', '한 벌로 담으면 디자인을 맞춰 드려요. 하나씩 골라도 됩니다.'], promo: ['홍보·모집', '많이 나눌지, 자세히 설명할지에 따라 달라져요.'], office: ['회사·매장', '매일 쓰는 것과 건네는 것.'], web: ['홈페이지', '누가 보고, 누가 고칠지에 따라 고르세요. 화면과 범위는 상담하며 정합니다.'] };
+const WORDS = { essay: '시집 글 작문 학급문집 동아리', photo: '앨범 활동 사진집 작품집', memorial: '졸업 창립 퇴임 앨범 양장', workbook: '문제집 워크북 학원 스프링', report: '결과보고서 논문 제출', booklet: '팸플릿 프로그램 공연', 'set-school': '졸업식 입학식 운동회 축제 체육대회 세트', 'set-seminar': '강연 공연 연주회 세트', 'set-official': '창립 개소식 세트', placard: '플래카드 플랜카드 졸업식 입학식 운동회', banner: '엑스배너 입간판 졸업식 입학식 개업', poster: '상영회 공연 공고', program: '순서지 졸업식 음악회', flyer: '찌라시 개업 전단 학원', leaflet: '리플릿 팜플렛 팸플릿 브로슈어 안내', survey: '설문조사 만족도', card: '직원 비즈니스', diary: '수첩 기념품 선물 플래너 굿즈', pad: '떡제본 신청서 접수증 영수 양식', bind: '제본 링 스프링', 'web-school': '사이트 웹 학교', 'web-company': '사이트 웹 가게 쇼핑', 'web-renew': '사이트 웹 개편 리뉴얼 모바일 홈페이지수정', 'web-care': '사이트 웹 유지보수 유지관리 운영 업데이트 홈페이지수정' };
+const FRONT = ['졸업·새 학기 준비', '지금 준비하면 좋은 것부터 앞에 놓았어요.', ['set-school', 'memorial', 'workbook', 'diary']]; // 철마다 바꾸는 줄: 홈페이지 바로 다음
 const DAY = '일월화수목금토';
 const MAIL = 'movi261216@gmail.com', KEEP = 'mv:cart', FROM = 'mv:look';
 /* 분류마다 이어지는 둘러보기 화면. 스위치를 누르면 보던 분야 그대로 옮겨 갑니다. */
@@ -78,7 +87,7 @@ function draw() {
     const ws = find.trim().split(/\s+/).map(flat).filter(Boolean);
     const hit = P.filter((p) => p.g !== 'ask').filter((p) => { const t = flat([p.name, p.say, p.fit, p.facts.join(), WORDS[p.id], HEAD[p.g][0]].join()); return ws.every((w) => t.includes(w)); });
     h = hit.length ? shelf('h1', `‘${find.trim()}’에 필요한 것 ${hit.length}가지`, '', hit) : `<div class="s-none"><h1>‘${esc(find.trim())}’은 매대에 없어요</h1><p>비슷한 것을 만들 수 있는지 확인해 드릴게요.</p><p style="margin-top:14px"><button type="button" class="s-btn s-p" data-ask>이 말로 물어보기</button></p></div>`;
-  } else if (tab === 'all') h = shelf('h1', FRONT[0], FRONT[1], FRONT[2].map(by)) + TABS.slice(1).map(([k]) => shelf('h2', ...HEAD[k], P.filter((p) => p.g === k), LOOK[k])).join('');
+  } else if (tab === 'all') h = TABS.slice(1).map(([k], i) => shelf(i ? 'h2' : 'h1', ...HEAD[k], P.filter((p) => p.g === k), LOOK[k]) + (i ? '' : shelf('h2', FRONT[0], FRONT[1], FRONT[2].map(by)))).join(''); // 맨 앞은 홈페이지, 그다음이 철마다 바꾸는 줄
   else h = shelf('h1', ...HEAD[tab], P.filter((p) => p.g === tab), LOOK[tab]);
   $('#shop').innerHTML = h;
   const look = $('[data-look]'); if (look) look.href = LOOK[tab];
@@ -100,9 +109,9 @@ function see(id) {
   $('#detail').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-det"><div class="s-gal"><img class="s-big" src="${SRC(p.img[0])}" alt="${esc(p.name)} 견본">${p.img.length > 1 ? `<div class="s-th">${p.img.map((n, i) => `<button type="button" data-pic="${n}" aria-pressed="${!i}" aria-label="견본 ${i + 1}">${img(n)}</button>`).join('')}</div>` : ''}</div>
   <div class="s-info"><h2>${esc(p.name)}</h2><p class="s-say">${esc(p.say)}</p>
   <h3>${p.t.length > 1 ? '구성 고르기' : '크기'}</h3><div class="s-tiers">${p.t.map((t) => `<label><input type="radio" name="tier" value="${t.k}" ${t.k === 'rec' ? 'checked' : ''}><b>${t.name}<small>${esc(t.lead)}</small></b><span>${t.spec.map(esc).join(' · ')}</span></label>`).join('')}</div>
-  <p class="s-diff" id="diff" aria-live="polite"></p>${p.unit ? `<h3>수량</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
+  <p class="s-diff" id="diff" aria-live="polite"></p>${p.demo ? '<a class="s-try" href="demo-travel">관리 화면 직접 써 보기 → <small>가상 여행사 견본</small></a>' : ''}${p.unit ? `<h3>수량</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
   <div class="s-buy"><button type="button" class="s-btn s-p" data-put>주문함에 담기</button><button type="button" class="s-btn" data-now>바로 요청</button></div>
-  <dl class="s-more"><div><dt>어울리는 곳</dt><dd>${esc(p.fit)}</dd></div><div><dt>준비할 것</dt><dd>${esc(p.prep)}</dd></div>${p.id === 'bind' ? '' : '<div><dt>그다음엔</dt><dd>견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.</dd></div>'}</dl></div></div>`;
+  <dl class="s-more"><div><dt>어울리는 곳</dt><dd>${esc(p.fit)}</dd></div><div><dt>준비할 것</dt><dd>${esc(p.prep)}</dd></div>${p.id === 'bind' ? '' : `<div><dt>그다음엔</dt><dd>${p.id === 'web-care' ? '상담 → 맡길 범위와 견적 확인 → 시작. 무엇을 누가 고칠지 먼저 정해요.' : p.g === 'web' ? '상담 → 범위와 견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.' : '견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.'}</dd></div>`}</dl></div></div>`;
   diff(); show('detail');
 }
 const diff = () => { $('#diff').textContent = cur.p.t.find((t) => t.k === cur.k).diff; };
@@ -123,7 +132,7 @@ function hideToast() { const t = $('#toast'); if (t.matches(':hover,:focus-withi
 /* 비교 */
 function compare() {
   const L = cmp.map(by), rec = (p) => p.t.find((t) => t.k === 'rec');
-  const rows = [['이럴 때', (p) => p.tip, 'tip'], ['어울리는 곳', (p) => p.fit], ['추천 구성', (p) => rec(p).spec.join('\n')], ['더 좋게', (p) => p.t.find((t) => t.k === 'up')?.lead || '크기를 자유롭게'], ['수량', (p) => p.min ? p.min + p.unit + '부터' : p.unit ? '원하는 만큼 적어 주세요' : '상담으로 정해요'], ['준비할 것', (p) => p.prep]];
+  const rows = [['이럴 때', (p) => p.tip, 'tip'], ['어울리는 곳', (p) => p.fit], ['추천 구성', (p) => rec(p).spec.join('\n')], ['더 좋게', (p) => p.t.find((t) => t.k === 'up')?.lead || '크기를 자유롭게'], ...(L.some((p) => p.unit) ? [['수량', (p) => p.min ? p.min + p.unit + '부터' : p.unit ? '원하는 만큼 적어 주세요' : '상담으로 정해요']] : []), ['준비할 것', (p) => p.prep]];
   $('#compare').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-cmp"><h2>나란히 비교</h2><div class="s-roll" tabindex="0" role="region" aria-label="비교표"><table style="--n:${L.length}"><thead><tr><th><span class="s-hid">항목</span></th>${L.map((p) => `<th scope="col">${img(p.img[0])}<b>${esc(p.name)}</b></th>`).join('')}</tr></thead><tbody>${rows.map(([n, f, c]) => `<tr class="${c ? 's-' + c : ''}"><th scope="row">${n}</th>${L.map((p) => `<td>${esc(f(p)).replace(/\n/g, '<br>')}</td>`).join('')}</tr>`).join('')}<tr><th scope="row"><span class="s-hid">고르기</span></th>${L.map((p) => `<td><button type="button" class="s-btn s-p" data-pick="${p.id}">이걸로 고르기</button></td>`).join('')}</tr></tbody></table></div></div>`;
   show('compare');
 }

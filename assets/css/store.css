@@ -10,6 +10,9 @@ body[data-page="store"] { background: #fbf8f2; }
 .s-tabs { display: flex; align-self: flex-end; min-width: 0; margin-left: -14px; overflow-x: auto; scrollbar-width: none; }
 .s-look { margin-left: auto; padding: 8px 0; color: var(--wine); font-size: 14.5px; font-weight: 600; white-space: nowrap; }
 .s-look:hover { text-decoration: underline; text-underline-offset: 4px; }
+.s-try { display: inline-block; margin-top: 8px; padding: 10px 0; color: var(--wine); font-weight: 700; font-size: 15px; }
+.s-try small { margin-left: 4px; color: var(--mute); font-weight: 400; }
+.s-try:hover { text-decoration: underline; text-underline-offset: 4px; }
 .s-foot { margin-top: 34px; padding-block: 22px 60px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14.5px; }
 .s-foot b { color: var(--ink); }
 .s-foot button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--wine); font-weight: 600; cursor: pointer; }
