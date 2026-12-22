@@ -102,7 +102,7 @@ main:focus { outline: none; }
 }
 
 /* 어두운 머리 바로 아래가 답답하지 않게 */
-body:is([data-page="contact"], [data-page="notices"], [data-page="privacy"]) main > .sec { padding-top: clamp(40px, 4.4vw, 64px) !important; }
+body:is([data-page="contact"], [data-page="notices"], [data-page="privacy"], [data-page="terms"]) main > .sec { padding-top: clamp(40px, 4.4vw, 64px) !important; }
 
 /* 전자공고: 비어 있어도 공고 대장의 모양 */
 .gazette { width: 100%; max-width: 980px; border-collapse: collapse; background: #fff; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }

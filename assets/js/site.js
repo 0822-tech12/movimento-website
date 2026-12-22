@@ -84,7 +84,7 @@ const COMPANY = {
         <img src="assets/img/logo-white.png" alt="Movimento 모비멘토">
         <dl>${rows.filter(([, v]) => v).map(([k, v, copy]) => `<div><dt>${k}</dt><dd${copy ? ` data-copy="${copy}"` : ""}>${v}</dd></div>`).join("")}</dl>
       </div>
-      <nav class="colophon-nav" aria-label="바닥 메뉴"><a href="store">매장</a>${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="web#request">홈페이지 상담</a><a href="order#order/start">인쇄·문집 견적</a><a href="faq">자주 묻는 질문</a><a href="contact">문의</a><a href="notices">전자공고</a><a href="privacy">개인정보처리방침</a></nav>
+      <nav class="colophon-nav" aria-label="바닥 메뉴"><a href="store">매장</a>${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="web#request">홈페이지 상담</a><a href="order#order/start">인쇄·문집 견적</a><a href="faq">자주 묻는 질문</a><a href="contact">문의</a><a href="notices">전자공고</a><a href="terms">이용약관</a><a href="privacy">개인정보처리방침</a></nav>
       <p>© MOVIMENTO. All rights reserved.</p>
     </footer>${["contact", "order", "store"].includes(here) ? "" : fabLink}`);
 

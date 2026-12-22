@@ -31,3 +31,4 @@
 
 - [전자공고](https://www.movimento.co.kr/notices)
 - [개인정보처리방침](https://www.movimento.co.kr/privacy)
+- [이용약관](https://www.movimento.co.kr/terms)

@@ -93,6 +93,7 @@
       ["contact", "문의", "contacts contactus mail email 문의 연락처 상담"],
       ["notices", "전자공고", "notice 공고 공지"],
       ["privacy", "개인정보처리방침", "policy privacy-policy 개인정보 처리방침"],
+      ["terms", "이용약관", "terms 약관 이용약관 청약철회 환불 취소"],
     ];
     const gap = (a, b) => { // 글자 몇 개를 고치면 같아지는지
       let row = Array.from({ length: b.length + 1 }, (_, i) => i);
