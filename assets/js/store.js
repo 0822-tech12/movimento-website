@@ -226,7 +226,7 @@ function see(id, at = -1) {
   <div class="s-how" role="group" aria-label="고르는 방법"><button type="button" data-how="scene" aria-pressed="true">상황으로 고르기</button><button type="button" data-how="own" aria-pressed="false">직접 고르기</button></div>
   <div class="s-tiers" id="scene" role="radiogroup" aria-label="어떤 자리에 쓰세요?">${SCENES[id].map((x, i) => `<label><input type="radio" name="scene" value="${i}" ${i === now ? 'checked' : ''}><b>${esc(x[0])}<small>${esc(x[1])}${x[2] === 'rec' && p.t.length > 1 ? ' · 추천' : ''}</small></b><span>${specOf(p, x[2], i).map(esc).join(' · ')}</span></label>`).join('')}</div>
   <div class="s-own" id="own" hidden></div>
-  <div id="mini"></div><p class="s-diff" id="diff" aria-live="polite"></p>${p.demo ? '<a class="s-try" href="demo-travel">관리 화면 직접 써 보기 → <small>가상 여행사 견본</small></a>' : ''}${p.unit ? `<h3>${p.set ? '몇 벌' : '수량'}</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
+  <div id="adds"></div><div id="mini"></div><p class="s-diff" id="diff" aria-live="polite"></p>${p.demo ? '<a class="s-try" href="demo-travel">관리 화면 직접 써 보기 → <small>가상 여행사 견본</small></a>' : ''}${p.unit ? `<h3>${p.set ? '몇 벌' : '수량'}</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
   <p class="s-vow">${isWeb(p) ? '고른 것은 면담을 시작하는 밑그림이에요. 화면과 범위를 함께 정한 뒤 견적을 드려요.' : '구성과 수량이 정해지면 견적을 드려요.'}</p>
   <div class="s-buy">${at >= 0 ? '<button type="button" class="s-btn s-p" data-put>바꾼 대로 저장</button>' : isWeb(p) ? '<button type="button" class="s-btn s-p" data-now>면담 신청</button><button type="button" class="s-btn" data-put>주문함에 담기</button>' : '<button type="button" class="s-btn s-p" data-put>주문함에 담기</button><button type="button" class="s-btn" data-now>견적 요청</button>'}</div>
   <div class="s-split"><div><b>이것만 준비하세요</b><p>${esc(p.prep)}</p></div><div><b>나머지는 모비멘토가</b><p>${esc(DO[p.id] || DO[p.g])}</p></div></div>
@@ -238,7 +238,25 @@ const diff = () => {
   const t = cur.p.t.find((x) => x.k === cur.k), v = values(cur.p, cur.k, cur.s, cur.o), mine = Object.keys(cur.o).length, spec = specOf(cur.p, cur.k, cur.s, cur.o), note = NOTE(v, +cur.q);
   $('#diff').textContent = (mine ? '직접 고른 구성이에요. ' + (isWeb(cur.p) ? '면담에서 하나씩 확인해요.' : '만들 수 있는 조합인지 확인하고 견적을 드려요.') : t.diff) + (note ? ' ' + note : '');
   $('#mini').innerHTML = !isWeb(cur.p) && !cur.p.set && window.MovimentoGuide?.mini(spec) || '';
+  adds();
 };
+/* 더하면 예뻐지는 옵션(addons.js). 무엇을 권할지는 손님이 바꾸기 전 '바탕 구성'으로 정합니다. */
+function adds() {
+  const M = window.MovimentoAddons, box = $('#adds'); if (!M || !box) return;
+  if (!full(cur.p.id)) { box.innerHTML = ''; return; }
+  const now = values(cur.p, cur.k, cur.s, cur.o);
+  box.innerHTML = M.block(M.store(cur.p.id, values(cur.p, cur.k, cur.s)).map((a) => ({ ...a, on: M.on(now, a.set) })));
+}
+function toggleAdd(key) {
+  const M = window.MovimentoAddons, a = M.store(cur.p.id, values(cur.p, cur.k, cur.s)).find((y) => y.key === key); if (!a) return;
+  cur.prev ||= {};
+  if (M.on(values(cur.p, cur.k, cur.s, cur.o), a.set)) {   /* 빼기: 더하기 전 값으로 */
+    const was = cur.prev[key] || {};
+    for (const k in a.set) { if (was[k] === undefined) delete cur.o[k]; else cur.o[k] = was[k]; }
+    if ('coat' in a.set && cur.o.coat !== '무광' && D_BOOK === DIY[cur.p.id]) delete cur.o.foil;
+  } else { cur.prev[key] = { ...cur.o }; Object.assign(cur.o, a.set); }
+  diff(); if (!$('#own').hidden) how('own'); $(`#adds [data-addon=${key}]`)?.focus({ preventScroll: true });
+}
 /* 직접 고르기: 고른 상황의 구성에서 시작해 바꾸고 싶은 것만 바꿉니다. */
 function how(w) {
   document.querySelectorAll('[data-how]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.how === w));
@@ -389,6 +407,7 @@ root.addEventListener('click', (e) => {
   else if ('toastx' in d) { $('#toast').hidden = true; bar(); }
   else if (d.pic) { $('.s-gal .s-big').src = SRC(d.pic); document.querySelectorAll('[data-pic]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
   else if (d.how) how(d.how);
+  else if (d.addon) toggleAdd(d.addon);
   else if (d.edit) { shut(); see(cart[+d.edit].id, +d.edit); }
   else if ('put' in d) { shut(); put(cur.p.id, cur.k, cur.q, cur.at >= 0, cur.s, cur.o, cur.at); if (cur.at >= 0) bag(); }
   else if ('now' in d) { shut(); put(cur.p.id, cur.k, cur.q, true, cur.s, cur.o); bag(); }
