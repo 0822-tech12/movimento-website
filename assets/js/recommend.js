@@ -356,6 +356,21 @@
       <dl class="rcl-tiers">${["rec", "save", "up"].map((key) => { const t = row.use.tiers[key]; return t ? `<div class="is-${key}"><dt>${NAMES[key]}</dt><dd><b>${esc(t.lead)}</b><span>${t.spec.map(esc).join(" · ")}</span></dd></div>` : ""; }).join("")}</dl>
       <a class="rcl-go" href="${esc(row.cta)}">이 용도로 시작하기 →</a></div>`).join("");
   }
+  /* 휴대폰에서는 카드가 길어 제목만 보이고 누르면 펼쳐집니다. 넓은 화면에서는 늘 펼쳐져 있습니다. */
+  const slim = matchMedia("(max-width: 760px)");
+  function foldCards(grid, kind) {
+    [...grid.children].forEach((card, i) => {
+      const h = card.querySelector("h3"), dl = card.querySelector(".rcl-tiers"), title = h.textContent;
+      dl.id = "rcl-" + kind + "-" + i;
+      if (!slim.matches) { h.textContent = title; card.classList.remove("is-fold", "is-open"); return; }
+      const open = card.classList.contains("is-open") || (i === 0 && !card.classList.contains("is-fold"));
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "rcl-t", textContent: title });
+      const set = (on) => { card.classList.toggle("is-open", on); b.setAttribute("aria-expanded", on); };
+      b.setAttribute("aria-controls", dl.id);
+      b.addEventListener("click", () => set(!card.classList.contains("is-open")));
+      h.replaceChildren(b); card.classList.add("is-fold"); set(open);
+    });
+  }
   function mountLanding() {
     document.querySelectorAll("[data-rc-landing]").forEach((root) => {
       const kind = root.dataset.rcLanding;
@@ -364,6 +379,8 @@
       const old = root.querySelector(".grid, [data-rc-landing-body]");
       const grid = Object.assign(document.createElement("div"), { className: "grid rcl-grid", innerHTML: html });
       if (old) old.replaceWith(grid); else root.append(grid);
+      foldCards(grid, kind);
+      slim.addEventListener("change", () => foldCards(grid, kind));
       grid.insertAdjacentHTML("afterend", `<p class="rcl-more"><button type="button" class="gd-link" data-guide="find">상황으로 필요한 것 찾기 →</button>${kind === "books" || kind === "print" ? `<button type="button" class="gd-link" data-guide="diff">종이·코팅·제본 차이를 그림으로 →</button>` : ""}</p>`);
       root.dataset.rcReady = "";
     });

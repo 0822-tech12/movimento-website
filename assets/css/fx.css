@@ -35,7 +35,7 @@
 .dive-words b:last-child { color: #e2aab3; font-size: clamp(58px, 13vw, 230px); }
 .dive-note {
   position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; z-index: 2;
-  font-family: var(--mono); font-size: 12px; letter-spacing: .24em; color: #a98f92;
+  font-family: var(--mono); font-size: 13px; letter-spacing: .24em; color: #a98f92;
 }
 
 /* 속도에 반응하는 초대형 글자 */

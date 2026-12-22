@@ -82,3 +82,15 @@
     if (first) setTimeout(() => first.focus({ preventScroll: true }), 450);
   });
 })();
+
+/* 휴대폰: 비교표의 뒤쪽 다섯 줄은 버튼을 눌러 펼침 (넓은 화면에서는 버튼이 없고 모두 보임) */
+(() => {
+  const table = document.querySelector("#plans .pl-table");
+  if (!table || !table.querySelector(".pl-late")) return;
+  const b = Object.assign(document.createElement("button"), { type: "button", className: "pl-moreb", textContent: "자료·준비물·시안 수정·검수·받는 것도 비교하기" });
+  table.id ||= "pl-table";
+  table.classList.add("is-short");
+  b.setAttribute("aria-controls", table.id); b.setAttribute("aria-expanded", "false");
+  b.addEventListener("click", () => { const short = table.classList.toggle("is-short"); b.setAttribute("aria-expanded", String(!short)); b.textContent = short ? "자료·준비물·시안 수정·검수·받는 것도 비교하기" : "핵심만 보기"; });
+  table.after(b);
+})();

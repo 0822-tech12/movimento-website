@@ -66,14 +66,14 @@
 .mc-panel{position:fixed;z-index:61;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:380px;max-width:calc(100vw - 24px);height:min(620px,calc(100dvh - 36px));display:none;flex-direction:column;background:var(--mp);border:1px solid var(--ml);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(42,18,24,.3)}
 #mchat.open .mc-panel{display:flex}
 .mc-head{display:flex;align-items:center;gap:10px;padding:14px 14px 14px 18px;background:var(--mc);color:#fff}
-.mc-head b{font-size:16px;flex:1}.mc-head small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
+.mc-head b{font-size:16px;flex:1}.mc-head small{display:block;font-weight:400;font-size:13px;opacity:.8;margin-top:2px}
 .mc-head button{border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:13px;padding:7px 11px;border-radius:9px;cursor:pointer}
 .mc-head button:hover{background:rgba(255,255,255,.24)}
 .mc-log{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 .mc-msg{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.6;font-size:14.5px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 .mc-bot{align-self:flex-start;background:#fff;border:1px solid var(--ml);border-top-left-radius:4px}
 .mc-user{align-self:flex-end;background:var(--mc);color:#fff;border-top-right-radius:4px}
-.mc-note{align-self:stretch;font-size:12.5px;color:var(--mm);text-align:center;line-height:1.5}
+.mc-note{align-self:stretch;font-size:13px;color:var(--mm);text-align:center;line-height:1.5}
 .mc-acts{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
 .mc-acts a,.mc-acts button{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid var(--mc);border-radius:18px;background:#fff;color:var(--mc);font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer}
 .mc-acts a:hover,.mc-acts button:hover{background:var(--mc);color:#fff}

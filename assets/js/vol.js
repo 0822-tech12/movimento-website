@@ -22,6 +22,15 @@
     hero.addEventListener("pointerleave", () => { fan.style.setProperty("--mx", "0px"); fan.style.setProperty("--my", "0px"); });
   }
 
+  // 휴대폰: 긴 페이지에서 원하는 곳으로 바로 가는 줄 (이름은 HTML의 data-toc)
+  const spots = [...document.querySelectorAll("main > section[data-toc]")];
+  if (hero && spots.length > 2) {
+    const nav = Object.assign(document.createElement("nav"), { className: "vtoc" });
+    nav.setAttribute("aria-label", "이 페이지 바로가기");
+    spots.forEach((s) => nav.append(Object.assign(document.createElement("a"), { href: "#" + s.id, textContent: s.dataset.toc })));
+    hero.after(nav);
+  }
+
   // 다른 권 보기
   const colors = { 1: "#2f5248", 2: "#6b2a35", 3: "#a85f4d", 4: "#9a7536", 5: "#4a3552" };
   const others = Object.entries(VOL).filter(([k]) => k !== here);
