@@ -18,6 +18,7 @@ window.MCHAT_DATA = {
     events: ["events", "event-size", "event-set", "schedule"],
     portfolio: ["portfolio", "quote", "about"],
     about: ["about", "company-info", "contact"],
+    store: ["recommend", "quote", "price", "schedule"],
     order: ["quote", "pdf-save", "mail-fail", "book-guide"],
     contact: ["contact", "reply", "mail-fail"],
     faq: ["quote", "price", "schedule", "contact"],

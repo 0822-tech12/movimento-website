@@ -24,16 +24,42 @@ const COMPANY = {
   const links = menu.map(([id, name]) =>
     `<a href="${id}"${id === here ? ' aria-current="page"' : ""}>${name}</a>`).join("");
 
+  /* 둘러보기(연출) ↔ 매장(매대) 스위치 */
+  const side = here === "store" ? "store" : ["index", "web", "books", "print", "events", "portfolio", "about"].includes(here) ? "look" : "";
+  const mode = `<div class="mode" role="group" aria-label="둘러보기와 매장 전환"${side ? ` data-on="${side}"` : ""}><a href="./" data-look${side === "look" ? ' aria-current="true"' : ""}>둘러보기</a><a href="store" data-store${side === "store" ? ' aria-current="page"' : ""}>매장</a></div>`;
+
   const tv = ".0625 .125 .1875 .25 .3125 .375 .4375 .5 .5625 .625 .6875 .75 .824 .914 1 1";
   const fn = (c) => `<feFunc${c} type="table" tableValues="0 ${tv}"/>`;
   document.body.insertAdjacentHTML("afterbegin", `
     <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><filter id="wordmark-paper" color-interpolation-filters="sRGB"><feComponentTransfer>${fn("R")}${fn("G")}${fn("B")}</feComponentTransfer></filter></defs></svg>
     <a class="skip" href="#content">본문으로 건너뛰기</a>
     <header class="masthead">
-      <a class="logo" href="./" aria-label="모비멘토 홈"><img src="assets/img/logo.png" alt="Movimento 모비멘토"></a>
+      <a class="logo" href="./" aria-label="모비멘토 홈"><img src="assets/img/logo.png" width="1304" height="259" alt="Movimento 모비멘토"></a>${mode}
       <nav id="site-nav" aria-label="주 메뉴">${links}<a class="nav-print" href="order#order/start"${here === "order" ? ' aria-current="page"' : ""}>인쇄·문집 견적</a><a class="btn" href="${here === "web" ? "#request" : "web#request"}">홈페이지 상담</a></nav>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">메뉴</button>
     </header><div class="nav-veil"></div>`);
+
+  /* 스위치를 누르면 보던 분야의 매대로 바로 갑니다. (예: 문집을 보다가 누르면 문집 매대) */
+  const box = document.querySelector(".mode"), toStore = box.querySelector("[data-store]");
+  const TAB = { books: "book", events: "event", web: "web", print: "promo" };
+  const over = (el) => { const r = el?.getBoundingClientRect(); return !!r && r.top < innerHeight / 2 && r.bottom > innerHeight / 2; };
+  const spot = () => {
+    if (here === "print") return [["binding", "book"], ["cards", "office"], ["forms", "office"]].find(([id]) => over(document.getElementById(id)))?.[1] || "promo";
+    if (here === "index") { // 옆으로 넘어가는 '네 권의 작업실'에서는 가운데 와 있는 권
+      if (!over(document.querySelector(".reel"))) return "";
+      const vol = [...document.querySelectorAll(".reel .vol")].find((v) => { const r = v.getBoundingClientRect(); return r.left < innerWidth / 2 && r.right > innerWidth / 2 && r.top < innerHeight && r.bottom > 0; });
+      return vol ? TAB[vol.getAttribute("href")] || "" : "";
+    }
+    return TAB[here] || "";
+  };
+  const aim = () => { if (here !== "store") { const s = spot(); toStore.href = "store" + (s ? "#" + s : ""); } };
+  ["pointerdown", "focus", "click"].forEach((ev) => toStore.addEventListener(ev, aim));
+  box.addEventListener("click", (e) => {
+    const a = e.target.closest("a"); if (!a || !side || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (a === toStore && side === "look") { try { sessionStorage.setItem("mv:look", location.pathname); } catch (_) {} }
+    box.dataset.on = a === toStore ? "store" : "look"; // 다음 화면이 뜨는 동안 손잡이가 먼저 움직입니다
+  });
+  addEventListener("pageshow", (e) => { if (e.persisted && side) box.dataset.on = side; });
 
   /* 키보드 사용자: 메뉴를 건너뛰고 본문으로 (주소는 바꾸지 않습니다) */
   document.querySelector(".skip").addEventListener("click", (e) => {
@@ -55,9 +81,9 @@ const COMPANY = {
         <img src="assets/img/logo-white.png" alt="Movimento 모비멘토">
         <dl>${rows.filter(([, v]) => v).map(([k, v, copy]) => `<div><dt>${k}</dt><dd${copy ? ` data-copy="${copy}"` : ""}>${v}</dd></div>`).join("")}</dl>
       </div>
-      <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="web#request">홈페이지 상담</a><a href="order#order/start">인쇄·문집 견적</a><a href="faq">자주 묻는 질문</a><a href="contact">문의</a><a href="notices">전자공고</a><a href="privacy">개인정보처리방침</a></nav>
+      <nav class="colophon-nav" aria-label="바닥 메뉴"><a href="store">매장</a>${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="web#request">홈페이지 상담</a><a href="order#order/start">인쇄·문집 견적</a><a href="faq">자주 묻는 질문</a><a href="contact">문의</a><a href="notices">전자공고</a><a href="privacy">개인정보처리방침</a></nav>
       <p>© MOVIMENTO. All rights reserved.</p>
-    </footer>${["contact", "order"].includes(here) ? "" : fabLink}`);
+    </footer>${["contact", "order", "store"].includes(here) ? "" : fabLink}`);
 
   document.querySelector(`.colophon-nav a[href="${here}"]`)?.setAttribute("aria-current", "page");
 
@@ -111,13 +137,13 @@ const COMPANY = {
   setTimeout(() => document.querySelectorAll(".rv:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); }), 4000);
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
-  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=5" });
+  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=6" });
   /* 주문 안내 창(바로 견적·상황으로 찾기·차이 한눈에): 추천 조합이 있는 페이지는 HTML에서 먼저 불러옵니다 */
   if (!document.querySelector('script[src*="guide.js"]')) document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/guide.js?v=2" }));
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
   document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
   /* 구석의 손길(복사, 가름끈, 종이 출력 등): 실패해도 나머지에 영향 없음 */
-  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=2" }));
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=3" }));
   faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=7" }));
   document.body.append(faq);
 })();

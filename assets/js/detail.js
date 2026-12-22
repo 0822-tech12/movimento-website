@@ -85,6 +85,7 @@
       ["books", "문집·교재", "book 문집 교재 책 anthology textbook"],
       ["print", "인쇄", "prints printing 인쇄 인쇄물 명함 전단 전단지 flyer leaflet"],
       ["events", "행사", "event 행사 현수막 배너 포스터 banner poster"],
+      ["store", "매장", "shop store cart mall 매장 상품 상점 쇼핑 장바구니 주문함"],
       ["portfolio", "견본", "sample samples gallery works 견본 포트폴리오 작업"],
       ["about", "회사소개", "company 회사 회사소개 소개 aboutus"],
       ["order", "인쇄·문집 견적", "quote estimate price 견적 주문 가격 비용"],

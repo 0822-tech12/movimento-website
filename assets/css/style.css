@@ -50,6 +50,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .masthead nav .btn { padding: 9px 18px; font-size: 14px; }
 .nav-toggle { display: none; padding: 9px 16px; border: 1px solid var(--rule); border-radius: 4px; background: none; cursor: pointer; }
 
+/* 둘러보기 ↔ 매장 스위치 */
+.masthead .logo { flex: none; }
+.mode { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: none; margin: 0 auto 0 clamp(12px, 1.6vw, 26px); padding: 3px; border: 1px solid var(--rule); border-radius: 99px; background: var(--paper); font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center; white-space: nowrap; }
+.mode a { position: relative; padding: 9px 13px; border-radius: 99px; color: #5d5053; transition: color .3s; }
+.mode a:hover { color: var(--wine); }
+.mode[data-on]::before { content: ""; position: absolute; inset: 3px 50% 3px 3px; border-radius: 99px; background: var(--wine); transition: translate .32s cubic-bezier(.3, .8, .3, 1); }
+.mode[data-on="store"]::before { translate: 100% 0; }
+.mode[data-on="look"] a:first-child, .mode[data-on="store"] a:last-child { color: #fff; }
+@media (max-width: 400px) { .masthead:has(.mode) { padding-inline: 14px; } .mode { margin-inline: 8px auto; font-size: 13px; } .mode a { padding: 10px 8px; } .masthead:has(.mode) .logo img { height: 26px; } .masthead:has(.mode) .nav-toggle { padding-inline: 11px; font-size: 14px; } }
+@media (max-width: 359px) { .masthead:has(.mode) .logo img { height: 19px; } .mode { margin-inline: 6px auto; font-size: 12.5px; } .mode a { padding-inline: 6px; } .masthead:has(.mode) .nav-toggle { padding-inline: 9px; } }
+@media (prefers-reduced-motion: reduce) { .mode::before { transition: none !important; } }
+
 /* 첫 화면 */
 .opening {
   display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
