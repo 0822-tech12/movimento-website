@@ -119,7 +119,9 @@
     let d = null;
     try { d = JSON.parse(sessionStorage.getItem("mchat:carry") || "null"); sessionStorage.removeItem("mchat:carry"); } catch (_) {}
     if (!d || !d.q) return;
-    f.goal.value = "write"; sync(); f.note.value = String(d.q).slice(0, 600);
+    f.goal.value = "write"; sync();
+    const asked = String(d.q).slice(0, 600), now = f.note.value.trim();
+    if (!now.includes(asked)) f.note.value = now ? now + "\n\n" + asked : asked; // 적던 글이 있으면 그 아래에 이어 붙임
     invalidate(); save();
     out.value = "채팅에서 남기신 질문을 옮겼어요. 고치거나 지워도 됩니다.";
     root.scrollIntoView({ block: "start" });

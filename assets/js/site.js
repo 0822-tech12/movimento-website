@@ -117,7 +117,7 @@ const COMPANY = {
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
   document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
   /* 구석의 손길(복사, 가름끈, 종이 출력 등): 실패해도 나머지에 영향 없음 */
-  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=1" }));
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=2" }));
   faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=7" }));
   document.body.append(faq);
 })();

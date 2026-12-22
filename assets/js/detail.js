@@ -47,7 +47,7 @@
 
   /* 2. 가름끈: 홈에 있던 책갈피를 긴 페이지에도. 읽은 만큼 내려옴 */
   run(() => {
-    if (["index", "order"].includes(page) || document.querySelector(".ribbon")) return;
+    if (calm || ["index", "order"].includes(page) || document.querySelector(".ribbon")) return;
     const r = make("div", { className: "ribbon dt-ribbon" });
     r.setAttribute("aria-hidden", "true");
     document.body.append(r);
@@ -80,7 +80,8 @@
     const spot = document.querySelector("[data-lost]");
     if (!spot) return;
     const pages = [
-      ["web", "홈페이지 제작", "website homepage site home 홈페이지 웹 웹사이트 web-production"],
+      ["./", "처음 화면", "home main index start top 홈 메인 처음 첫화면"],
+      ["web", "홈페이지 제작", "website homepage site 홈페이지 웹 웹사이트 web-production"],
       ["books", "문집·교재", "book 문집 교재 책 anthology textbook"],
       ["print", "인쇄", "prints printing 인쇄 인쇄물 명함 전단 전단지 flyer leaflet"],
       ["events", "행사", "event 행사 현수막 배너 포스터 banner poster"],
@@ -103,7 +104,7 @@
     };
     let path = location.pathname;
     try { path = decodeURIComponent(path); } catch (_) {}
-    const word = path.split("/").filter(Boolean).pop()?.replace(/\.html?$/i, "").toLowerCase() || "";
+    const word = path.split("/").filter(Boolean).pop()?.replace(/\.(html?|php|aspx?|jsp)$/i, "").toLowerCase() || "";
     if (!word || word === "404") return;
     let best = null;
     for (const [href, name, also] of pages) for (const w of [href, ...also.split(" ")]) {
@@ -120,8 +121,11 @@
     const nav = document.querySelector(".faq-nav"), all = [...document.querySelectorAll(".faq details[id]")];
     if (page !== "faq" || !nav || !all.length) return;
     const show = (move) => {
-      const d = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      let id = location.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch (_) {}
+      const d = id && document.getElementById(id);
       if (!d || d.tagName !== "DETAILS") return;
+      if (d.hidden) { const i = document.getElementById("faq-find"); i.value = ""; i.dispatchEvent(new Event("input")); } // 찾기에 가려진 답이면 찾기를 비움
       d.open = true;
       if (move) d.scrollIntoView({ block: "center" });
       d.classList.remove("dt-here"); void d.offsetWidth; d.classList.add("dt-here");
@@ -147,7 +151,7 @@
     const empty = make("p", { className: "dt-none", hidden: true }, "찾는 말이 들어 있는 질문이 없습니다. ", make("a", { href: "contact", textContent: "문의 요청서로 물어보기 →" }));
     nav.after(empty);
     /* 고객이 쓰는 말과 답에 적힌 말이 다를 때 이어 줌 */
-    const SAME = { "납기": ["걸리", "일정"], "기간": ["걸리", "일정"], "교정": ["시안"], "가격": ["견적", "비용"], "단가": ["견적", "비용"], "비용": ["견적", "가격"], "택배": ["배송"], "입금": ["결제"], "카드": ["결제"], "부수": ["수량", "소량"], "플래카드": ["현수막"], "전화번호": ["연락처"], "홈피": ["홈페이지"] };
+    const SAME = { "납기": ["걸리", "일정"], "기간": ["걸리", "일정"], "교정": ["시안"], "가격": ["견적", "비용"], "단가": ["견적", "비용"], "비용": ["견적", "가격"], "택배": ["배송"], "입금": ["결제"], "카드": ["결제"], "부수": ["수량", "소량"], "플래카드": ["현수막"], "전화번호": ["연락처"], "홈피": ["홈페이지"], "샘플": ["견본"], "예시": ["견본"], "최소": ["소량", "부터"], "몇부": ["소량", "수량"], "급해요": ["걸리"], "급한": ["걸리"], "언제": ["걸리"], "위치": ["어디에있", "어디에 있"], "찾아가": ["주소는", "방문"], "리플릿": ["리플렛"], "팜플렛": ["리플렛"], "팸플릿": ["리플렛"], "스프링노트": ["스프링"] };
     const has = (text, w) => text.includes(w) || (SAME[w] || []).some((x) => text.includes(x));
     const filter = () => {
       const words = input.value.trim().split(/\s+/).map(norm).filter(Boolean);
@@ -155,6 +159,7 @@
       all.forEach((d, i) => { const hit = words.every((w) => has(texts[i], w)); d.hidden = !hit; if (hit) n++; });
       secs.forEach((s) => { s.hidden = !s.querySelector("details:not([hidden])"); });
       nav.hidden = words.length > 0; empty.hidden = n > 0;
+      if (!n) live.textContent = "찾는 말이 들어 있는 질문이 없습니다.";
       out.value = words.length && n ? all.length + "개 가운데 " + n + "개" : "";
     };
     input.addEventListener("input", filter);
@@ -180,7 +185,7 @@
         if (!m) { tip.textContent = ""; return; }
         const day = new Date(+m[1], m[2] - 1, +m[3]), now = new Date(), left = Math.round((day - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
         tip.classList.toggle("is-past", left < 0);
-        tip.textContent = left < 0 ? "이미 지난 날짜입니다. 한 번 더 확인해 주세요." : `${+m[2]}월 ${+m[3]}일 ${"일월화수목금토"[day.getDay()]}요일 · ${left ? "오늘부터 " + left + "일 뒤" : "오늘"}`;
+        tip.textContent = left < 0 ? "이미 지난 날짜입니다. 한 번 더 확인해 주세요." : `${+m[1] === now.getFullYear() ? "" : +m[1] + "년 "}${+m[2]}월 ${+m[3]}일 ${"일월화수목금토"[day.getDay()]}요일 · ${["오늘", "내일", "모레"][left] || "오늘부터 " + left + "일 뒤"}`;
       };
       d.addEventListener("input", tell); d.form.addEventListener("input", tell); d.form.addEventListener("reset", () => setTimeout(tell)); tell();
     });
@@ -198,7 +203,7 @@
       "hanmail.com": "hanmail.net", "hanmail.ent": "hanmail.net", "daum.com": "daum.net", "daum.ent": "daum.net", "nate.con": "nate.com" };
     c.addEventListener("change", () => {
       const v = c.value.trim(), n = v.replace(/[\s-]/g, "");
-      if (/^0\d{8,10}$/.test(n)) {
+      if (/^0(?!50)\d{8,10}$/.test(n)) { // 0505 같은 번호는 자리가 달라 그대로 둠
         const m = /^(02|0\d{2})(\d{3,4})(\d{4})$/.exec(n), nice = m && m.slice(1).join("-");
         if (nice && nice !== c.value) put(nice);
       }

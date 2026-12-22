@@ -31,7 +31,8 @@
     if (!d || !d.q) return;
     const kind = { web: "홈페이지 제작", books: "문집·교재", print: "홍보물·서식지" }[d.field];
     if (kind) [...f.type].forEach((r) => { r.checked = r.value === kind; });
-    if (!f.memo.value.trim()) f.memo.value = String(d.q).slice(0, 600);
+    const asked = String(d.q).slice(0, 600), now = f.memo.value.trim();
+    if (!now.includes(asked)) f.memo.value = now ? now + "\n\n" + asked : asked; // 적던 글이 있으면 그 아래에 이어 붙임
     save();
     out.value = "채팅에서 남기신 질문을 옮겼어요. 고치거나 지워도 됩니다.";
     f.memo.scrollIntoView({ block: "center" }); f.memo.focus({ preventScroll: true });
