@@ -70,7 +70,7 @@
     return `<section class="mv-add" aria-label="더하면 예뻐지는 옵션"><h3>이렇게 더하면 예뻐요</h3><ul>${items.map((i) => {
       const [name, say] = TEXT[i.key];
       return `<li class="${i.on ? 'mv-on' : ''}"><svg viewBox="0 0 56 46" aria-hidden="true" focusable="false">${ART[i.key]}</svg><div><b>${name}</b><p>${say}</p></div><button type="button" data-addon="${i.key}" aria-label="${name} ${i.on ? '빼기' : '더하기'}">${i.on ? '✓ 빼기' : '+ 더하기'}</button></li>`;
-    }).join('')}</ul><p class="mv-note">더하면 비용이 올라가요. 그림은 예시라 실제 색·질감과 달라요.</p></section>`;
+    }).join('')}</ul><p class="mv-note">그림은 예시라 실제 색·질감과 달라요.</p></section>`;
   }
 
   window.MovimentoAddons = { store, order, on, block };

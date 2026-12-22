@@ -60,7 +60,7 @@
     const use = window.MovimentoRecommend?.find("books", "", slug);
     if (!use) return `<a class="bgk-start" href="#order/books/guide/${slug}">이 구성으로 견적 사양 작성 <span aria-hidden="true">↗</span></a>`;
     const cards = window.MovimentoRecommend.tiers(use).map(t =>
-      `<a class="bgk-tier is-${t.key}" href="#order/books/guide/${slug}-${t.key}"><span class="bgk-tag">${tierNames[t.key]}</span><b>${escape(t.lead)}</b><small>${t.spec.map(escape).join(" · ")}</small><i>${t.key === "save" ? "비용은 줄어드는 쪽" : t.key === "up" ? "비용은 올라가는 쪽" : "이 정도는 권해요"}</i></a>`).join("");
+      `<a class="bgk-tier is-${t.key}" href="#order/books/guide/${slug}-${t.key}"><span class="bgk-tag">${tierNames[t.key]}</span><b>${escape(t.lead)}</b><small>${t.spec.map(escape).join(" · ")}</small><i>${t.key === "save" ? "비용은 줄어드는 쪽" : t.key === "up" ? "더 격식 있게" : "이 정도는 권해요"}</i></a>`).join("");
     return `<div class="bgk-tiers" role="group" aria-label="비용과 용도에 맞춰 고르기"><p>어느 쪽으로 시작할까요? 고르면 견적 사양에 채워지고, 하나씩 바꿀 수 있어요.</p>${cards}</div>`;
   }  function show(guide, catalog) {
     const slug = guide.querySelector("input:checked").value;
