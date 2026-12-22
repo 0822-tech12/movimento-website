@@ -61,7 +61,7 @@ body[data-page="media"] { --vc: #4a3552; --vd: #17101c; --cvimg: url(../img/lux/
 /* ───── 본문 카드: 표지 색을 입힌 원장 ───── */
 .vp .sec { position: relative; }
 .vp .sec-h h2 { font-size: clamp(27px, 3.1vw, 46px); }
-.vp .sec-h small { color: var(--vc); }
+.vp .sec-h small { color: var(--vt); }
 .vp .box {
   position: relative; overflow: hidden; background: #fff; border: 1px solid var(--rule); border-top: 4px solid var(--vc);
   border-radius: 6px 6px 24px 24px; padding: 34px 28px 32px;
@@ -98,7 +98,7 @@ body[data-page="web"] .samples .gal { columns: 2; }
 /* ───── 다른 권 ───── */
 .vnext { max-width: 1500px; margin: 0 auto; padding: clamp(70px, 8vw, 120px) var(--edge) 10px; }
 .vnext h2 { font-size: clamp(24px, 2.6vw, 38px); margin-bottom: 28px; }
-.vnext h2 small { display: block; font-family: var(--mono); font-weight: 600; font-size: 12.5px; letter-spacing: .2em; color: var(--vc); margin-bottom: 6px; }
+.vnext h2 small { display: block; font-family: var(--mono); font-weight: 600; font-size: 12.5px; letter-spacing: .2em; color: var(--vt); margin-bottom: 6px; }
 .vnext-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .vnext a {
   position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 230px; padding: 22px 22px 22px 30px; color: #fff;
@@ -179,7 +179,19 @@ body[data-page="web"] .samples .gal { columns: 2; }
 
 /* ───── 견본·회사소개: 같은 책 표지 디자인 ───── */
 body[data-page="portfolio"] { --vc: #9a7536; --vd: #3f2e10; --cvimg: url(../img/lux/cover-4.webp); }
-body[data-page="about"] { --vc: #6b2a35; --vd: #2c0e15; --cvimg: url(../img/lux/leather-wine.webp); }
+body[data-page="about"] { --vc: #6b2a35; --vd: #2c0e15; --cvimg: url(../img/lux/leather-wine-m.webp); }
+/* 폰: 머리 그림을 작은 판으로 */
+@media (max-width: 900px) {
+  .vp { --cvimg: url(../img/lux/cover-2-m.webp); }
+  body[data-page="web"] { --cvimg: url(../img/lux/cover-1-m.webp); }
+  body[data-page="books"] { --cvimg: url(../img/lux/cover-2-m.webp); }
+  body[data-page="print"] { --cvimg: url(../img/lux/cover-3-m.webp); }
+  body:is([data-page="events"], [data-page="portfolio"]) { --cvimg: url(../img/lux/cover-4-m.webp); }
+}
+/* 작은 소제목은 밝은 배경에서 잘 읽히도록 표지 색보다 조금 진하게 */
+.vp { --vt: var(--vc); }
+body[data-page="print"] { --vt: #8d4836; }
+body:is([data-page="events"], [data-page="portfolio"]) { --vt: #755519; }
 
 .vp .filters button { background: rgba(255, 255, 255, .06); border-color: rgba(236, 215, 168, .35); color: #ecd7a8; border-radius: 99px; font-family: var(--mono); font-size: 13.5px; letter-spacing: .04em; }
 .vp .filters button:hover { border-color: #ecd7a8; }

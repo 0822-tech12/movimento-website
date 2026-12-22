@@ -111,6 +111,10 @@ h1, h2, h3 { text-wrap: balance; }
   .stage .lead { animation: rf-rise .9s 2.4s var(--ease-out) backwards; }
   .stage .acts { animation: rf-rise .9s 2.55s var(--ease-out) backwards; }
   .stage .quick { animation: rf-rise .9s 2.7s var(--ease-out) backwards; }
+  .no-intro .stage .kicker { animation-delay: .2s; }
+  .no-intro .stage .lead { animation-delay: .4s; }
+  .no-intro .stage .acts { animation-delay: .5s; }
+  .no-intro .stage .quick { animation-delay: .6s; }
 
   /* 메뉴: 아래로 펼쳐지고 항목이 차례로 */
   @media (max-width: 1180px) {

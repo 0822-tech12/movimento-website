@@ -204,8 +204,13 @@
 .gate-pin::before { content: ""; position: absolute; inset: 0; z-index: 4; background: #1c0d10; opacity: calc(1 - var(--o) * 3); pointer-events: none; }
 
 /* ===== 가죽 질감 로고 (입장 막 + 게이트) ===== */
-.lw, .curtain i.lw { background: #5e2430 url(../img/lux/leather-wine.webp) center / cover; }
-.lr, .curtain i.lr { background: #9c6470 url(../img/lux/leather-rose.webp) center / cover; }
+/* 그림은 화면에 맞는 크기로: -m(PC·태블릿), -s(폰). 원본도 img/lux에 그대로 있습니다. */
+:root { --lx-wine: url(../img/lux/leather-wine-m.webp); --lx-rose: url(../img/lux/leather-rose-m.webp); --lx-stamp: url(../img/lux/stamp-wide-m.webp); --lx-c1: url(../img/lux/cover-1-m.webp); --lx-c2: url(../img/lux/cover-2-m.webp); --lx-c3: url(../img/lux/cover-3-m.webp); --lx-c4: url(../img/lux/cover-4-m.webp); }
+@media (orientation: portrait) { :root { --lx-stamp: url(../img/lux/stamp-tall.webp); } }
+@media (max-width: 760px) { :root { --lx-wine: url(../img/lux/leather-wine-s.webp); --lx-rose: url(../img/lux/leather-rose-s.webp); --lx-c1: url(../img/lux/cover-1-s.webp); --lx-c2: url(../img/lux/cover-2-s.webp); --lx-c3: url(../img/lux/cover-3-s.webp); --lx-c4: url(../img/lux/cover-4-s.webp); } }
+@media (max-width: 760px) and (orientation: portrait) { :root { --lx-stamp: url(../img/lux/stamp-tall-s.webp); } }
+.lw, .curtain i.lw { background: #5e2430 var(--lx-wine) center / cover; }
+.lr, .curtain i.lr { background: #9c6470 var(--lx-rose) center / cover; }
 .curtain i, .pane { position: relative; overflow: hidden; }
 .curtain i.lw, .curtain i.lr, .pane.lw, .pane.lr {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45), inset 0 0 0 3px rgba(255, 225, 200, .05), inset 0 0 90px rgba(20, 4, 8, .55);
@@ -253,10 +258,10 @@
 
 /* ===== 책 카드: 실제 제본 표지 질감 ===== */
 .vol { background-color: var(--c); background-size: cover; background-position: center; }
-.cv1 { background-image: url(../img/lux/cover-1.webp); }
-.cv2 { background-image: url(../img/lux/cover-2.webp); }
-.cv3 { background-image: url(../img/lux/cover-3.webp); }
-.cv4 { background-image: url(../img/lux/cover-4.webp); }
+.cv1 { background-image: var(--lx-c1); }
+.cv2 { background-image: var(--lx-c2); }
+.cv3 { background-image: var(--lx-c3); }
+.cv4 { background-image: var(--lx-c4); }
 .cv5 { background-image: url(../img/lux/cover-5.webp); }
 .vol {
   box-shadow:
@@ -287,10 +292,7 @@
 /* ===== v3: 실제 금박 각인 사진 + 표지 사진 ===== */
 .vol { background-size: 100% 100%; }
 .vol::after { display: none; }
-.pb.lw, .curtain i.lw:nth-child(2) { background: #5a1f2a url(../img/lux/stamp-wide.webp) center / cover; }
-@media (orientation: portrait) {
-  .pb.lw, .curtain i.lw:nth-child(2) { background-image: url(../img/lux/stamp-tall.webp); }
-}
+.pb.lw, .curtain i.lw:nth-child(2) { background: #5a1f2a var(--lx-stamp) center / cover; }
 .pb .stamp, .curtain .stamp { display: none; }
 .pb::before, .curtain i:nth-child(2)::before { background: linear-gradient(125deg, rgba(255, 240, 230, .05), transparent 45%, transparent 65%, rgba(0, 0, 0, .14)); }
 .curtain i:nth-child(2) { animation-delay: 1.6s; }
@@ -302,10 +304,6 @@
 .cv4 .vol-no { background: linear-gradient(110deg, #fff6df, #f6e7c4); -webkit-background-clip: text; background-clip: text; }
 .cv4 h3, .cv4 p { text-shadow: 0 1px 2px rgba(40, 20, 0, .45); }
 
-@media (orientation: portrait) {
-  .pb.lw, .curtain i.lw:nth-child(2) { background: url(../img/lux/stamp-tall.webp) center / 100% auto no-repeat, #5a1f2a url(../img/lux/leather-wine.webp) center / cover; }
-}
-
 /* 첫 화면 인트로: 로고 섹션과 같은 비율·틈으로 */
 .curtain {
   grid-template-columns: 30.5% 1fr; grid-template-rows: 66.1% 1fr; gap: 12px;
@@ -313,9 +311,12 @@
   animation: curtain-bg .35s 1.6s forwards, curtain-off 0s 2.85s forwards;
 }
 @keyframes curtain-bg { to { background: transparent; } }
-@media (orientation: portrait) {
-  .pb.lw, .curtain i.lw:nth-child(2) { background: #5a1f2a url(../img/lux/stamp-tall.webp) center / cover; }
-}
+
+/* 여는 표지는 처음 온 사람에게만(assets/js/intro.js). 다시 온 사람은 표지 없이 글이 바로 나옵니다. */
+.no-intro .curtain { display: none; }
+.no-intro .stage h1 b { animation-delay: .1s; }
+.no-intro .stage h1 span:nth-child(2) b { animation-delay: .22s; }
+.no-intro .stage h1 span:nth-child(3) b { animation-delay: .34s; }
 
 /* 로고 칸: 위아래 색을 고르게 (아래쪽 어두워짐 제거) */
 .pb.lw, .curtain i.lw:nth-child(2) {

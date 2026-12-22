@@ -87,6 +87,11 @@
 @media (max-width:1180px){body:has(.fab.on) .mc-launch{bottom:calc(76px + env(safe-area-inset-bottom))}.mc-launch{transition:bottom .3s}}
 @media (prefers-reduced-motion:reduce){.mc-launch{transition:none}}
 @media (max-width:560px){.mc-launch{height:48px;padding:0 16px 0 13px;font-size:14px}
+/* 폰에서 화면 맨 위에 있을 때와 문의·견적 페이지에서는 메뉴와 입력칸을 가리지 않게 그림만 있는 동그란 버튼으로 (이름은 화면낭독기에 그대로 읽힘) */
+body:not(:has(.fab.on)) .mc-launch{width:48px;padding:0;justify-content:center;gap:0}
+body:not(:has(.fab.on)) .mc-launch span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 홈의 첫 화면과 마지막 장면에는 상담 버튼이 이미 크게 있으므로 그동안은 숨김 */
+body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:0}
 .mc-panel{right:0;left:0;bottom:0;width:100%;max-width:none;height:min(100dvh,680px);border-radius:18px 18px 0 0;border-bottom:0}}
 @media (max-width:560px){html.mchat-lock,html.mchat-lock body{overflow:hidden;overscroll-behavior:none}}
 @media print{#mchat{display:none!important}}

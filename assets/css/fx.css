@@ -8,6 +8,7 @@
   animation: ch-up 1s cubic-bezier(.2, 1.25, .3, 1) both;
   animation-delay: calc(1.35s + var(--n) * 55ms);
 }
+.no-intro .stage h1 .ch { animation-delay: calc(.05s + var(--n) * 32ms); }
 @keyframes ch-up {
   from { opacity: 0; transform: translateY(.7em) rotateX(-100deg); filter: blur(8px); }
 }

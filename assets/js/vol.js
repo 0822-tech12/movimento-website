@@ -31,7 +31,7 @@
       <section class="vnext" aria-label="${isVol ? "다른 권" : "분야별 안내"}">
         <h2 class="rv"><small>${isVol ? "OTHER VOLUMES" : "ALL VOLUMES"}</small>${isVol ? "다른 권도 펼쳐 보세요" : "분야별로 자세히 보세요"}</h2>
         <div class="vnext-row${isVol ? " three" : ""}">${others.map(([, [n, name, href]]) =>
-          `<a class="rv" href="${href}" style="--c:${colors[n]};background-image:url(assets/img/lux/cover-${n}.webp)"><small>Vol.${n}</small><b>${name}</b></a>`).join("")}</div>
+          `<a class="rv" href="${href}" style="--c:${colors[n]};background-image:url(assets/img/lux/cover-${n}-s.webp)"><small>Vol.${n}</small><b>${name}</b></a>`).join("")}</div>
       </section>`);
     document.querySelectorAll(".vnext .rv").forEach((el) => el.classList.add("in"));
   }

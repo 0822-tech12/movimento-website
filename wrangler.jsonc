@@ -3,6 +3,8 @@
   "name": "movimento-website",
   "compatibility_date": "2026-12-18",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    // 없는 주소로 들어오면 404.html을 보여 줍니다.
+    "not_found_handling": "404-page"
   }
 }
