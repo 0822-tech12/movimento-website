@@ -153,7 +153,7 @@
       pick("size", "책 크기", inkBook.sizes, false),
       ...(values.size === "직접 입력" ? [{ key: "customWidth", label: "가로", type: "number", unit: "mm" }, { key: "customHeight", label: "세로", type: "number", unit: "mm" }] : []),
       pick("binding", "제본 방식", bindingChoices, false),
-      ...(binding === "날개무선" ? [{ key: "wingWidth", label: "날개 폭 (앞뒤 같게)", type: "number", unit: "mm" }] : []),
+      ...(binding === "날개무선" ? [{ key: "wingWidth", label: "날개 폭 (앞뒤 같게)", type: "number", unit: "mm", optional: true, placeholder: "모르면 비워 두세요" }] : []),
       ...(inkBook.rings[binding] ? [pick("ringColor", "링 색상", inkBook.rings[binding], false)] : []),
       ...(binding === "미싱" ? [pick("threadColor", "실 색상", inkBook.threads, false)] : []),
       pick("bindingEdge", "제본 방향", inkBook.edges),
@@ -350,6 +350,27 @@
       ${field.suggestions ? `<datalist id="${id}-sizes">${field.suggestions.map(size => `<option value="${escape(size)}"></option>`).join("")}</datalist>` : ""}`;
     return `<label class="mo-field" for="${id}"><span>${escape(field.label)}${field.unit ? ` <small>(${escape(field.unit)})</small>` : ""}${field.optional ? " <small>선택</small>" : ""}</span>${input}${field.help ? `<small id="${id}-hint">${escape(field.help)}</small>` : ""}</label>`;
   }
+  /* 더하면 예뻐지는 옵션(assets/js/addons.js): 누르면 아래 사양 칸이 채워집니다. */
+  function addonHTML(d) {
+    const M = window.MovimentoAddons;
+    return M ? M.block(M.order(d.values.binding).map(a => ({ ...a, on: M.on(d.values, a.set) }))) : "";
+  }
+  function toggleAddon(d, key) {
+    const M = window.MovimentoAddons, a = M?.order(d.values.binding).find(entry => entry.key === key);
+    if (!a) return;
+    d.addonPrev ||= {};
+    if (M.on(d.values, a.set)) {
+      const was = d.addonPrev[key] || {};
+      for (const k in a.set) {
+        const back = was[k] ?? (k === "binding" ? "무선제본" : "");
+        if (back) d.values[k] = back; else delete d.values[k];
+      }
+      if (d.values.coating !== "무광") { delete d.values.foil; delete d.values.epoxy; }
+    } else {
+      d.addonPrev[key] = Object.fromEntries(Object.keys(a.set).map(k => [k, d.values[k]]));
+      Object.assign(d.values, a.set);
+    }
+  }
   function specification(d) {
     const fields = fieldsFor(d.product, d.values);
     const paperKeys = ["coverPaper", "coverWeight", "innerPaper", "innerWeight", "coating"];
@@ -376,6 +397,7 @@
           : inkBook.rings[b] ? "링 제본에는 반투명 PP 커버가 포함돼요." : "";
         return grid(fields.filter(field => ![...cover, ...inner, ...extra].includes(field.key))) +
           (bindingNote ? `<p class="mo-stock-hint">${escape(bindingNote)}</p>` : "") +
+          `<div data-addons>${addonHTML(d)}</div>` +
           `<details class="mo-advanced mo-stockbox" data-stock ${(d.stockOpen ?? [...cover, ...inner].some(key => d.values[key])) ? "open" : ""}>
             <summary>표지·내지 용지와 인쇄 <small>선택 · 비워 두면 상담 때 정해요</small></summary>
             <fieldset class="mo-book-stock"><legend>표지</legend>${group(cover)}</fieldset>
@@ -881,7 +903,21 @@
         const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
         target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
       });
+      form.addEventListener("click", event => {
+        const button = event.target.closest("[data-addon]");
+        if (!button || d.busy || d.body) return;
+        const key = button.dataset.addon;
+        sync(form, d);
+        toggleAddon(d, key);
+        updateSelections(d);
+        if (d.rec) d.recEdited = true;
+        if (d.recApplied) { d.recApplied = ""; repaintPanel(); }
+        form.querySelector("[data-specification]").innerHTML = specification(d);
+        form.querySelector('[data-addon="' + key + '"]')?.focus({ preventScroll: true });
+      });
       form.addEventListener("change", event => {
+        const box = form.querySelector("[data-addons]");
+        if (box && event.target.dataset.value) box.innerHTML = addonHTML(d);
         if (event.target.closest("[data-recommend]")) return;
         const key = event.target.dataset.value || event.target.dataset.itemValue;
         const notSpec = ["quantity", "pages", "title", "deadline", "note", "kind", "name", "email", ...publicExtraKeys].includes(key) && !(product === "events" && key === "kind");

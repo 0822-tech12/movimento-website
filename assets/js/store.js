@@ -14,7 +14,7 @@ const P = [
   { id: 'web-renew', g: 'web', name: '쓰던 홈페이지 새로 고치기', img: ['web-center', 'web-learning'], say: '휴대폰에서 보기 어렵고 메뉴가 복잡해졌다면', t: [
     { k: 'save', name: NAME.save, lead: '보이는 화면부터 먼저', spec: ['휴대폰 화면 정리', '메뉴 다시 구성'], diff: '글은 꼭 필요한 것만 새로 넣고 화면과 메뉴를 정리해요. 비용은 줄어드는 쪽이에요.' },
     { k: 'rec', name: NAME.rec, lead: '쓰던 글도 함께 옮길 때', spec: ['휴대폰 화면 정리', '메뉴 다시 구성', '필요한 게시물 이전'], diff: '남길 게시물과 자료를 골라 새 화면으로 옮겨요. 옮길 양은 함께 보고 정해요.' },
-    { k: 'up', name: NAME.up, lead: '앞으로는 직접 고치고 싶을 때', spec: ['추천 구성 전체', '관리자 화면', '함께 관리(오픈 후 운영)'], diff: '공지와 사진은 담당자가 바로 고치고, 어려운 것은 모비멘토와 나눠 맡아요. 비용은 올라가는 쪽이에요.' }], unit: '', facts: ['개편', '자료 이전'], fit: '이미 홈페이지가 있는 학교, 기관, 회사', prep: '지금 홈페이지 주소와 남길 자료 목록', tip: '이미 쓰는 사이트가 있다면', also: ['web-care', 'leaflet'], demo: 1 },
+    { k: 'up', name: NAME.up, lead: '앞으로는 직접 고치고 싶을 때', spec: ['추천 구성 전체', '관리자 화면', '함께 관리(오픈 후 운영)'], diff: '공지와 사진은 담당자가 바로 고치고, 어려운 것은 모비멘토와 나눠 맡아요.' }], unit: '', facts: ['개편', '자료 이전'], fit: '이미 홈페이지가 있는 학교, 기관, 회사', prep: '지금 홈페이지 주소와 남길 자료 목록', tip: '이미 쓰는 사이트가 있다면', also: ['web-care', 'leaflet'], demo: 1 },
   { id: 'web-care', g: 'web', name: '홈페이지 관리 맡기기', img: ['web-admin', 'web-corp'], say: '공지, 사진, 연락처가 바뀔 때마다 손쉽게', t: [
     { k: 'save', name: '직접 수정', lead: '담당자가 바로 고칠 때', spec: ['공지·일정·가격·사진·문구', '관리 화면 사용 안내'], diff: '관리 화면에서 담당자가 직접 고쳐요. 관리자 기능을 고른 홈페이지에서 할 수 있어요.' },
     { k: 'rec', name: '함께 관리', lead: '쉬운 것은 직접, 어려운 것은 맡길 때', spec: ['자주 바뀌는 것은 직접', '어려운 것은 모비멘토'], diff: '누가 무엇을 맡을지 계약 전에 나눠 정해요.' },
@@ -234,7 +234,7 @@ function see(id, at = -1, pre = {}) {
   <div class="s-how" role="group" aria-label="고르는 방법"><button type="button" data-how="scene" aria-pressed="true">상황으로 고르기</button><button type="button" data-how="own" aria-pressed="false">직접 고르기</button></div>
   <div class="s-tiers" id="scene" role="radiogroup" aria-label="어떤 자리에 쓰세요?">${SCENES[id].map((x, i) => `<label><input type="radio" name="scene" value="${i}" ${i === now ? 'checked' : ''}><b>${esc(x[0])}<small>${esc(x[1])}${x[2] === 'rec' && p.t.length > 1 ? ' · 추천' : ''}</small></b><span>${specOf(p, x[2], i).map(esc).join(' · ')}</span></label>`).join('')}</div>
   <div class="s-own" id="own" hidden></div>
-  <div id="mini"></div><p class="s-diff" id="diff" aria-live="polite"></p>${p.demo ? '<a class="s-try" href="demo-travel">관리 화면 직접 써 보기 → <small>가상 여행사 견본</small></a>' : ''}${p.unit ? `<h3>${p.set ? '몇 벌' : '수량'}</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
+  <div id="adds"></div><div id="mini"></div><p class="s-diff" id="diff" aria-live="polite"></p>${p.demo ? '<a class="s-try" href="demo-travel">관리 화면 직접 써 보기 → <small>가상 여행사 견본</small></a>' : ''}${p.unit ? `<h3>${p.set ? '몇 벌' : '수량'}</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
   <p class="s-vow">${isWeb(p) ? '고른 것은 면담을 시작하는 밑그림이에요. 화면과 범위를 함께 정한 뒤 견적을 드려요.' : '구성과 수량이 정해지면 견적을 드려요.'}</p>
   <div class="s-buy">${at >= 0 ? '<button type="button" class="s-btn s-p" data-put>바꾼 대로 저장</button>' : isWeb(p) ? '<button type="button" class="s-btn s-p" data-now>면담 신청</button><button type="button" class="s-btn" data-put>주문함에 담기</button>' : '<button type="button" class="s-btn s-p" data-put>주문함에 담기</button><button type="button" class="s-btn" data-now>견적 요청</button>'}</div>
   <div class="s-split"><div><b>이것만 준비하세요</b><p>${esc(p.prep)}</p></div><div><b>나머지는 모비멘토가</b><p>${esc(DO[p.id] || DO[p.g])}</p></div></div>
@@ -247,7 +247,25 @@ const diff = () => {
   const t = cur.p.t.find((x) => x.k === cur.k), v = values(cur.p, cur.k, cur.s, cur.o), mine = Object.keys(cur.o).length, spec = specOf(cur.p, cur.k, cur.s, cur.o), note = NOTE(v, +cur.q);
   $('#diff').textContent = (mine ? '직접 고른 구성이에요. ' + (isWeb(cur.p) ? '면담에서 하나씩 확인해요.' : '만들 수 있는 조합인지 확인하고 견적을 드려요.') : t.diff) + (note ? ' ' + note : '');
   $('#mini').innerHTML = !isWeb(cur.p) && !cur.p.set && window.MovimentoGuide?.mini(spec) || '';
+  adds();
 };
+/* 더하면 예뻐지는 옵션(addons.js). 무엇을 권할지는 손님이 바꾸기 전 '바탕 구성'으로 정합니다. */
+function adds() {
+  const M = window.MovimentoAddons, box = $('#adds'); if (!M || !box) return;
+  if (!full(cur.p.id)) { box.innerHTML = ''; return; }
+  const now = values(cur.p, cur.k, cur.s, cur.o);
+  box.innerHTML = M.block(M.store(cur.p.id, values(cur.p, cur.k, cur.s)).map((a) => ({ ...a, on: M.on(now, a.set) })));
+}
+function toggleAdd(key) {
+  const M = window.MovimentoAddons, a = M.store(cur.p.id, values(cur.p, cur.k, cur.s)).find((y) => y.key === key); if (!a) return;
+  cur.prev ||= {};
+  if (M.on(values(cur.p, cur.k, cur.s, cur.o), a.set)) {   /* 빼기: 더하기 전 값으로 */
+    const was = cur.prev[key] || {};
+    for (const k in a.set) { if (was[k] === undefined) delete cur.o[k]; else cur.o[k] = was[k]; }
+    if ('coat' in a.set && cur.o.coat !== '무광' && D_BOOK === DIY[cur.p.id]) delete cur.o.foil;
+  } else { cur.prev[key] = { ...cur.o }; Object.assign(cur.o, a.set); }
+  diff(); if (!$('#own').hidden) how('own'); $(`#adds [data-addon=${key}]`)?.focus({ preventScroll: true });
+}
 /* 직접 고르기: 고른 상황의 구성에서 시작해 바꾸고 싶은 것만 바꿉니다. */
 function how(w) {
   document.querySelectorAll('[data-how]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.how === w));
@@ -405,6 +423,7 @@ root.addEventListener('click', (e) => {
   else if ('toastx' in d) { $('#toast').hidden = true; bar(); }
   else if (d.pic) { $('.s-gal .s-big').src = SRC(d.pic); document.querySelectorAll('[data-pic]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
   else if (d.how) how(d.how);
+  else if (d.addon) toggleAdd(d.addon);
   else if (d.edit) { shut(); see(cart[+d.edit].id, +d.edit); }
   else if ('put' in d) { shut(); put(cur.p.id, cur.k, cur.q, cur.at >= 0, cur.s, cur.o, cur.at); if (cur.at >= 0) bag(); }
   else if ('now' in d) { shut(); put(cur.p.id, cur.k, cur.q, true, cur.s, cur.o); bag(); }
