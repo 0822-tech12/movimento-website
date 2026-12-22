@@ -357,7 +357,7 @@
       <a class="rcl-go" href="${esc(row.cta)}">이 용도로 시작하기 →</a></div>`).join("");
   }
   /* 휴대폰에서는 카드가 길어 제목만 보이고 누르면 펼쳐집니다. 넓은 화면에서는 늘 펼쳐져 있습니다. */
-  const slim = matchMedia("(max-width: 760px)");
+  const slim = matchMedia("screen and (max-width: 760px)"); // 종이로 뽑을 때는 접지 않음
   function foldCards(grid, kind) {
     [...grid.children].forEach((card, i) => {
       const h = card.querySelector("h3"), dl = card.querySelector(".rcl-tiers"), title = h.textContent;

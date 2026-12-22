@@ -1,5 +1,27 @@
 (() => {
   const f = document.getElementById("f"), out = f.querySelector("output"), pre = f.querySelector("pre");
+  /* 다른 화면에 다녀와도 적던 내용이 남도록, 이 탭을 닫을 때까지만 이 기기에 임시 보관합니다(서버 전송 없음). */
+  const KEEP = "mv:contact", FIELDS = ["org", "who", "qty", "date", "memo"], clear = f.querySelector("[data-clear]");
+  const filled = () => FIELDS.some((n) => f[n].value);
+  const save = () => {
+    clear.hidden = !filled();
+    try { sessionStorage.setItem(KEEP, JSON.stringify(Object.fromEntries([["type", f.type.value], ...FIELDS.map((n) => [n, f[n].value])]))); } catch (_) {}
+  };
+  try {
+    const d = JSON.parse(sessionStorage.getItem(KEEP) || "null");
+    if (d) {
+      FIELDS.forEach((n) => { if (typeof d[n] === "string") f[n].value = d[n]; });
+      [...f.type].forEach((r) => { if (r.value === d.type) r.checked = true; });
+      if (filled()) { out.value = "이 탭에서 적던 내용을 다시 불러왔어요."; clear.hidden = false; f.date.dispatchEvent(new Event("input")); }
+    }
+  } catch (_) {}
+  f.addEventListener("input", save);
+  clear.addEventListener("click", () => {
+    if (!confirm("적은 내용을 모두 지울까요?")) return;
+    f.reset(); pre.textContent = ""; clear.hidden = true;
+    try { sessionStorage.removeItem(KEEP); } catch (_) {}
+    out.value = "적은 내용을 지웠어요."; f.org.focus();
+  });
   const t = new URLSearchParams(location.search).get("t");
   [...f.type].forEach((r) => { if (r.value === t) r.checked = true; });
   /* 채팅창의 '요청서에 이어 쓰기': 주소가 아니라 탭 임시 저장으로 받고, 받으면 바로 지웁니다. */
@@ -10,6 +32,7 @@
     const kind = { web: "홈페이지 제작", books: "문집·교재", print: "홍보물·서식지" }[d.field];
     if (kind) [...f.type].forEach((r) => { r.checked = r.value === kind; });
     if (!f.memo.value.trim()) f.memo.value = String(d.q).slice(0, 600);
+    save();
     out.value = "채팅에서 남기신 질문을 옮겼어요. 고치거나 지워도 됩니다.";
     f.memo.scrollIntoView({ block: "center" }); f.memo.focus({ preventScroll: true });
   };

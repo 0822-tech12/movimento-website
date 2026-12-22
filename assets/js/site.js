@@ -28,11 +28,19 @@ const COMPANY = {
   const fn = (c) => `<feFunc${c} type="table" tableValues="0 ${tv}"/>`;
   document.body.insertAdjacentHTML("afterbegin", `
     <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><filter id="wordmark-paper" color-interpolation-filters="sRGB"><feComponentTransfer>${fn("R")}${fn("G")}${fn("B")}</feComponentTransfer></filter></defs></svg>
+    <a class="skip" href="#content">본문으로 건너뛰기</a>
     <header class="masthead">
       <a class="logo" href="./" aria-label="모비멘토 홈"><img src="assets/img/logo.png" alt="Movimento 모비멘토"></a>
       <nav id="site-nav" aria-label="주 메뉴">${links}<a class="nav-print" href="order#order/start"${here === "order" ? ' aria-current="page"' : ""}>인쇄·문집 견적</a><a class="btn" href="${here === "web" ? "#request" : "web#request"}">홈페이지 상담</a></nav>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">메뉴</button>
-    </header>`);
+    </header><div class="nav-veil"></div>`);
+
+  /* 키보드 사용자: 메뉴를 건너뛰고 본문으로 (주소는 바꾸지 않습니다) */
+  document.querySelector(".skip").addEventListener("click", (e) => {
+    const m = document.querySelector("main");
+    e.preventDefault();
+    if (m) { m.tabIndex = -1; m.focus({ preventScroll: true }); m.scrollIntoView({ block: "start" }); }
+  });
 
   /* 폰·태블릿 하단 버튼: 인쇄 분야 페이지에서는 견적, 그 밖에는 홈페이지 상담 */
   const fabLink = ["books", "print", "events"].includes(here)
@@ -40,16 +48,18 @@ const COMPANY = {
     : `<a class="fab" href="${here === "web" ? "#request" : "web#request"}">홈페이지 상담</a>`;
   const val = (k) => COMPANY[k] ? COMPANY[k].replace(/</g, "&lt;") : "";
   const rows = [["펴낸 곳", "모비멘토 주식회사"], ["대표자", val("대표자")], ["사업자등록번호", val("사업자등록번호")],
-    ["주소", val("주소")], ["전화", val("전화")], ["이메일", val("이메일")], ["카카오톡", val("카카오톡")]];
+    ["주소", val("주소"), "주소를"], ["전화", val("전화"), "전화번호를"], ["이메일", val("이메일") && `<a href="mailto:${val("이메일")}">${val("이메일")}</a>`, "이메일을"], ["카카오톡", val("카카오톡")]];
   document.body.insertAdjacentHTML("beforeend", `
     <footer class="colophon">
       <div class="colophon-in">
         <img src="assets/img/logo-white.png" alt="Movimento 모비멘토">
-        <dl>${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        <dl>${rows.filter(([, v]) => v).map(([k, v, copy]) => `<div><dt>${k}</dt><dd${copy ? ` data-copy="${copy}"` : ""}>${v}</dd></div>`).join("")}</dl>
       </div>
       <nav class="colophon-nav" aria-label="바닥 메뉴">${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="web#request">홈페이지 상담</a><a href="order#order/start">인쇄·문집 견적</a><a href="faq">자주 묻는 질문</a><a href="contact">문의</a><a href="notices">전자공고</a><a href="privacy">개인정보처리방침</a></nav>
       <p>© MOVIMENTO. All rights reserved.</p>
     </footer>${["contact", "order"].includes(here) ? "" : fabLink}`);
+
+  document.querySelector(`.colophon-nav a[href="${here}"]`)?.setAttribute("aria-current", "page");
 
   const fab = document.querySelector(".fab");
   if (fab) {
@@ -77,7 +87,10 @@ const COMPANY = {
     toggle.textContent = on ? "닫기" : "메뉴";
   };
   toggle.addEventListener("click", () => set(!document.body.classList.contains("nav-open")));
-  addEventListener("keydown", (e) => e.key === "Escape" && set(false));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) { set(false); toggle.focus(); } });
+  /* 메뉴 바깥을 누르거나 창이 넓어지면 닫힙니다. */
+  document.querySelector(".nav-veil").addEventListener("click", () => set(false));
+  matchMedia("(min-width: 1181px)").addEventListener("change", (e) => e.matches && set(false));
 
   /* 한꺼번에 나타나는 것들은 위에서 아래로, 왼쪽에서 오른쪽으로 차례로 (움직임 줄이기 설정에서는 바로) */
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -103,6 +116,8 @@ const COMPANY = {
   if (!document.querySelector('script[src*="guide.js"]')) document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/guide.js?v=2" }));
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
   document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
+  /* 구석의 손길(복사, 가름끈, 종이 출력 등): 실패해도 나머지에 영향 없음 */
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=1" }));
   faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=7" }));
   document.body.append(faq);
 })();
