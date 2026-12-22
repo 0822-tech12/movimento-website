@@ -171,6 +171,59 @@ body.s-busy .mc-launch { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .st * { transition: none !important; } }
 @media print { .s-top, .s-act, .s-look { display: none !important; } }
+/* 상황별 한 번에 담기 */
+.s-for { display: flex; align-items: center; gap: 8px 16px; padding-top: 18px; }
+.s-for b { flex: none; font-size: 16px; }
+.s-for div { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.s-for button { flex: none; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 22px; background: #fff; font-weight: 600; font-size: 15px; }
+.s-for button:hover { border-color: var(--wine); color: var(--wine); }
+.s-feat { display: grid; grid-template-columns: 1fr 1fr; margin-top: 26px; padding: 0; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+/* 그림이 옆 목록보다 길어져 빈자리가 생기지 않게, 높이는 목록이 정합니다. */
+.s-feat > img { width: 100%; height: 0; min-height: 100%; object-fit: cover; }
+.s-kit { padding: 26px 28px; }
+.s-kit h2 { padding-right: 40px; font-size: 24px; line-height: 1.3; letter-spacing: -.02em; }
+.s-kit > p { margin-top: 4px; color: var(--mute); font-size: 15px; }
+.s-ppl { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 14px; font-weight: 700; font-size: 15px; }
+.s-ppl input { width: 178px; height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; }
+.s-kit ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.s-kit li label { display: grid; grid-template-columns: 22px 56px 1fr auto; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.s-kit li label:has(:focus-visible) { outline: 3px solid #c98a55; outline-offset: 2px; }
+.s-kit li input { width: 20px; height: 20px; margin: 0; accent-color: var(--wine); }
+.s-kit li img { width: 56px; height: 56px; border-radius: 9px; object-fit: cover; }
+.s-kit li label:not(:has(:checked)) img { opacity: .55; }
+.s-kit li b { display: block; font-size: 16px; line-height: 1.35; }
+.s-kit li small { display: block; font-size: 14px; line-height: 1.4; color: var(--mute); }
+.s-kit li em { font-style: normal; font-size: 14px; font-weight: 600; color: var(--wine); text-align: right; }
+.s-kit > .s-btn { width: 100%; min-height: 52px; margin-top: 16px; font-size: 16.5px; }
+.s-kit > .s-btn:disabled { opacity: .5; cursor: default; }
+.s-dlg.s-small { width: min(560px, calc(100vw - 32px)); }
+/* 상품 창: 나눠 맡는 일 */
+.s-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 16px; font-size: 14.5px; }
+.s-split div { padding: 12px 14px; border-radius: 11px; background: var(--bg); }
+.s-split div + div { background: var(--soft); }
+.s-split b { color: var(--wine); }
+.s-split p { margin-top: 3px; }
+/* 주문함: 함께 정하기 */
+.s-with { margin-top: 22px; padding: 14px 16px 16px; border-radius: 12px; background: var(--bg); }
+.s-with h3 { font-size: 15.5px; }
+.s-with p { margin-top: 2px; font-size: 14px; color: var(--mute); }
+.s-with .s-btn { flex: 1; padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
+.s-with output { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--wine); }
+.s-with output:empty { display: none; }
+.s-got { margin-top: 10px; padding: 10px 14px; border-radius: 9px; background: var(--soft); font-size: 14.5px; }
+@media (max-width: 720px) {
+  .s-for { display: block; padding-top: 14px; }
+  .s-for div { flex-wrap: nowrap; margin: 8px -14px 0; padding: 0 14px; overflow-x: auto; scrollbar-width: none; }
+  .s-for div::-webkit-scrollbar { display: none; }
+  .s-feat { grid-template-columns: 1fr; }
+  .s-feat > img { height: auto; min-height: 0; aspect-ratio: 16/9; }
+  .s-kit { padding: 18px 16px; }
+  .s-kit h2 { font-size: 21px; }
+  .s-kit li label { grid-template-columns: 22px 48px 1fr auto; gap: 10px; }
+  .s-kit li img { width: 48px; height: 48px; }
+  .s-dlg.s-small { width: 100vw; }
+}
+@media print { .s-for, .s-kit > .s-btn, .s-ppl { display: none !important; } }
 /* 결재용 한 장 */
 @media print {
   body[data-page="store"] { background: #fff !important; }
