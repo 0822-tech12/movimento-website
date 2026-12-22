@@ -382,3 +382,9 @@ body.nav-open .fab, body.nav-open .mc-launch, body.mchat-open .fab { display: no
 /* 폰·태블릿에서는 실제 상담 입력란이 먼저 보이도록, 질문 찾기 상자는 그 아래로 */
 @media (max-width: 960px) { .vp .consult-grid .cform { order: -1; } }
 section.samples { scroll-margin-top: 84px; }
+
+/* 손가락으로 쓰는 화면(태블릿 포함): 글 줄에 놓인 이동 링크도 누르기 넉넉하게 */
+@media (pointer: coarse) {
+  .faq-links a, .rcl-go { display: inline-flex; align-items: center; min-height: 44px; }
+  .quick a[href] { padding-block: 10px; }
+}

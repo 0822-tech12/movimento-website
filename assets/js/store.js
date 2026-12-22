@@ -111,7 +111,7 @@ const DIY = { essay: D_BOOK, photo: D_BOOK, memorial: D_BOOK, workbook: D_BOOK, 
 };
 /* 함께 고를 수 없는 것과 알아 둘 것 */
 const HIDE = { end: (v) => v.binding === '중철', foil: (v, id) => D_BOOK === DIY[id] && (v.coat !== '무광' || /^(스프링|와이어링)/.test(v.binding)) };
-const NOTE = (v, q) => (/^양장/.test(v.binding) && (!q || q < 500) ? '양장은 500부부터 만들 수 있어요.' : v.binding === '미싱' ? '미싱은 24~200쪽, 4의 배수로 만들어요.' : '');
+const NOTE = (v, q, p) => (p.min && q && q < p.min ? `${p.name}${neun(p.name)} ${p.min}${p.unit}부터 만들 수 있어요.` : /^양장/.test(v.binding) && (!q || q < 500) ? '양장은 500부부터 만들 수 있어요.' : v.binding === '미싱' ? '미싱은 24~200쪽, 4의 배수로 만들어요.' : '');
 const full = (id) => id in DIY;
 /* 바탕 구성 + 상황에서 다른 점 + 손님이 바꾼 것 */
 function values(p, k, s, o = {}) {
@@ -136,7 +136,7 @@ const $ = (s, r = document) => r.querySelector(s), by = (id) => P.find((p) => p.
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const TABS = [['all', '전체'], ['web', '홈페이지'], ['book', '문집·책'], ['event', '행사'], ['promo', '홍보·모집'], ['office', '회사·매장']];
 const HEAD = { book: ['문집·책', '글이 많은지, 사진이 많은지, 손으로 쓸 책인지부터 고르세요.'], event: ['행사', '한 벌로 담으면 디자인을 맞춰 드려요. 하나씩 골라도 됩니다.'], promo: ['홍보·모집', '많이 나눌지, 자세히 설명할지에 따라 달라져요.'], office: ['회사·매장', '매일 쓰는 것과 건네는 것.'], web: ['홈페이지', '가까운 것을 고르고 면담을 신청하세요. 화면과 범위를 정한 뒤 견적을 드려요.'] };
-const WORDS = { essay: '시집 글 작문 학급문집 동아리', photo: '앨범 활동 사진집 작품집', memorial: '졸업 창립 퇴임 앨범 양장', workbook: '문제집 워크북 학원 스프링', report: '결과보고서 논문 제출', booklet: '팸플릿 프로그램 공연', 'set-school': '졸업식 입학식 운동회 축제 체육대회 세트', 'set-seminar': '강연 공연 연주회 세트', 'set-official': '창립 개소식 세트', placard: '플래카드 플랜카드 졸업식 입학식 운동회', banner: '엑스배너 입간판 졸업식 입학식 개업', poster: '상영회 공연 공고', program: '순서지 졸업식 음악회', flyer: '찌라시 개업 전단 학원', leaflet: '리플릿 팜플렛 팸플릿 브로슈어 안내', survey: '설문조사 만족도', card: '직원 비즈니스', diary: '수첩 기념품 선물 플래너 굿즈', pad: '떡제본 신청서 접수증 영수 양식', bind: '제본 링 스프링', 'web-school': '사이트 웹 학교', 'web-company': '사이트 웹 가게 쇼핑', 'web-renew': '사이트 웹 개편 리뉴얼 모바일 홈페이지수정', 'web-care': '사이트 웹 유지보수 유지관리 운영 업데이트 홈페이지수정' };
+const WORDS = { essay: '시집 글 작문 학급문집 동아리 교지 자서전 회고록 산문집 에세이', photo: '앨범 활동 사진집 작품집 유치원 어린이집', memorial: '졸업 창립 퇴임 앨범 양장 동창회 퇴직 유치원 어린이집 회고록', workbook: '문제집 워크북 학원 스프링', report: '결과보고서 논문 제출', booklet: '팸플릿 프로그램 공연 팜플렛 팸플렛 사보 소식지 카탈로그 카달로그', 'set-school': '졸업식 입학식 운동회 축제 체육대회 세트', 'set-seminar': '강연 공연 연주회 세트', 'set-official': '창립 개소식 세트', placard: '플래카드 플랜카드 졸업식 입학식 운동회 플랭카드 플랭카트 프랑카드 프랭카드', banner: '엑스배너 입간판 졸업식 입학식 개업 x배너 엑스베너 베너', poster: '상영회 공연 공고', program: '순서지 졸업식 음악회', flyer: '찌라시 개업 전단 학원 가정통신문 안내장 공고문', leaflet: '리플릿 팜플렛 팸플릿 브로슈어 안내 팸플렛 브로셔 카탈로그 카달로그 안내장', survey: '설문조사 만족도 시험지 질문지', card: '직원 비즈니스 개업 창업', diary: '수첩 기념품 선물 플래너 굿즈', pad: '떡제본 신청서 접수증 영수 양식 영수증 메모지 떡메모지', bind: '제본 링 스프링 와이어', 'web-school': '사이트 웹 학교 홈피 웹사이트 유치원 어린이집 학원 도서관', 'web-company': '사이트 웹 가게 쇼핑 홈피 웹사이트 쇼핑몰 카페 식당 음식점 병원 교회 학원 개업 창업', 'web-renew': '사이트 웹 개편 리뉴얼 모바일 홈페이지수정 홈피 웹사이트', 'web-care': '사이트 웹 유지보수 유지관리 운영 업데이트 홈페이지수정 홈피 웹사이트' };
 /* 상황별로 함께 준비하는 것. [상품, 왜 필요한지, 기본이면 1, 인원만큼 필요하면 1, 상황에 맞는 그림]. 기본만 미리 골라 두고 나머지는 손님이 고릅니다. */
 const KITS = [
   { id: 'open', name: '가게·회사 열기', say: '처음 알리고, 문의를 받을 준비', w: '개업 창업 오픈 사업', items: [['web-company', '찾아온 사람이 언제든 확인해요', 1], ['card', '첫 만남에서 바로 건네요', 1], ['flyer', '가까운 곳에 먼저 알려요'], ['leaflet', '자세한 소개를 두고 갈 수 있어요']] },
@@ -199,14 +199,26 @@ function kitSync(box) {
 const kitChips = (list, label) => `<nav class="s-for" aria-label="${label}"><b>${label}</b><div>${list.map((k) => `<button type="button" data-open-kit="${k.id}">${esc(k.name)}</button>`).join('')}</div></nav>`;
 const feature = () => `<section class="s-shelf s-feat"><img src="${SRC(FRONT.img)}" alt="${esc(FRONT.alt)}">${kitBody(kitOf(FRONT.kit), 'h2', FRONT.title)}</section>`;
 const flat = (s) => s.toLowerCase().replace(/[\s·]/g, '');
+/* 찾기: '명함 100장 제작'처럼 수량과 군말이 섞여도 물건 이름으로 찾고, 다 맞는 것이 없으면 하나라도 맞는 것을 보여 줍니다. */
+const FILL = /^(\d+(장|매|부|권|명|개|벌|쪽|페이지)?|제작|만들기|만들어|주문|인쇄|인쇄물|견적|가격|비용)$/;
+function search(q) {
+  const all = q.trim().split(/\s+/).map(flat).filter(Boolean), core = all.filter((w) => !FILL.test(w)), ws = core.length ? core : all;
+  const text = (p) => flat([p.name, p.say, p.fit, p.facts.join(), WORDS[p.id], HEAD[p.g][0], isWeb(p) ? '' : '인쇄물'].join()), kitText = (k) => flat(k.name + k.w), goods = P.filter((p) => p.g !== 'ask');
+  const pick = (L, f, how) => L.filter((x) => { const t = f(x); return ws[how]((w) => (how === 'every' && f === text || w.length > 1) && t.includes(w)); });
+  const kits = pick(KITS, kitText, 'every'); let hit = pick(goods, text, 'every');
+  if (!hit.length && kits.length) hit = goods.filter((p) => kits.some((k) => k.items.some(([id]) => id === p.id)));
+  if (!hit.length && ws.length > 1) hit = pick(goods, text, 'some');
+  return { kits, hit };
+}
+/* 받침에 맞는 말: 봉투는, 달력은 */
+const neun = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c < 0 || c > 11171 ? '은(는)' : c % 28 ? '은' : '는'; };
 
 function draw() {
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button type="button" data-tab="${k}" aria-pressed="${!find && tab === k}">${n}</button>`).join('');
   let h;
   if (find) {
-    const ws = find.trim().split(/\s+/).map(flat).filter(Boolean);
-    const hit = P.filter((p) => p.g !== 'ask').filter((p) => { const t = flat([p.name, p.say, p.fit, p.facts.join(), WORDS[p.id], HEAD[p.g][0]].join()); return ws.every((w) => t.includes(w)); }), kits = KITS.filter((k) => { const t = flat(k.name + k.w); return ws.every((w) => w.length > 1 && t.includes(w)); });
-    h = (kits.length ? kitChips(kits, '한 번에 준비하기') : '') + (hit.length ? shelf('h1', `‘${find.trim()}’에 필요한 것 ${hit.length}가지`, '', hit) : `<div class="s-none"><h1>‘${esc(find.trim())}’은 매대에 없어요</h1><p>비슷한 것을 만들 수 있는지 확인해 드릴게요.</p><p style="margin-top:14px"><button type="button" class="s-btn s-p" data-ask>이 말로 물어보기</button></p></div>`);
+    const { kits, hit } = search(find);
+    h = (kits.length ? kitChips(kits, '한 번에 준비하기') : '') + (hit.length ? shelf('h1', `‘${find.trim()}’에 필요한 것 ${hit.length}가지`, '', hit) : `<div class="s-none"><h1>‘${esc(find.trim())}’${neun(find.trim())} 매대에 없어요</h1><p>비슷한 것을 만들 수 있는지 확인해 드릴게요.</p><p style="margin-top:14px"><button type="button" class="s-btn s-p" data-ask>이 말로 물어보기</button></p></div>`);
   } else if (tab === 'all') h = kitChips(KITS, '무엇을 준비하세요?') + TABS.slice(1).map(([k], i) => shelf(i ? 'h2' : 'h1', ...HEAD[k], P.filter((p) => p.g === k), LOOK[k]) + (i ? '' : feature())).join(''); // 맨 앞은 홈페이지, 그다음이 철마다 바꾸는 줄
   else h = shelf('h1', ...HEAD[tab], P.filter((p) => p.g === tab), LOOK[tab]);
   $('#shop').innerHTML = h; root.querySelectorAll('#shop .s-kit').forEach(kitSync);
@@ -218,7 +230,14 @@ function bar() {
   document.body.classList.toggle('s-busy', !b.hidden || !$('#toast').hidden);
   b.innerHTML = cmp.map((id) => img(by(id).img[0], by(id).name)).join('') + `<button type="button" class="s-btn" data-open="compare" ${cmp.length < 2 ? 'disabled' : ''}>${cmp.length < 2 ? '하나 더 고르세요' : cmp.length + '개 비교하기'}</button><button type="button" class="s-x" data-cmpx aria-label="비교 비우기">✕</button>`;
 }
-const show = (id) => { const d = $('#' + id); if (!d.open) d.showModal(); d.scrollTop = 0; };
+/* 창을 열 때 방문 기록을 한 칸 만들어, 휴대폰의 '뒤로'가 매장을 떠나지 않고 창만 닫게 합니다. 다른 화면에서 상품으로 바로 온 때는 만들지 않아, 뒤로 가면 보던 화면입니다. */
+let ready = false, going = false; // going: 만든 기록을 되돌리는 중
+const place = (hash) => history.replaceState(history.state, '', location.pathname + location.search + hash), home = () => (tab === 'all' ? '' : '#' + tab);
+function mark(id) {
+  if (id !== 'detail' && wanted()) place(home());
+  history.scrollRestoration = 'manual'; history.pushState({ mv: 1 }, ''); history.scrollRestoration = 'auto'; // 되돌아올 때 화면이 움직이지 않게
+}
+const show = (id) => { const d = $('#' + id); if (!d.open) d.showModal(); d.scrollTop = 0; if (ready && !going && !history.state?.mv) mark(id); };
 const shut = () => root.querySelectorAll('dialog[open]').forEach((d) => d.close());
 const qtyBox = (v, p, key) => p.unit ? `<div class="s-qty" data-q="${key}"><button type="button" data-step="-1" aria-label="줄이기">−</button><input inputmode="numeric" value="${v || ''}" placeholder="아직 몰라요" aria-label="${esc(p.name)} 수량"><button type="button" data-step="1" aria-label="늘리기">+</button><span>${p.unit}</span></div>` : '';
 
@@ -240,11 +259,11 @@ function see(id, at = -1, pre = {}) {
   <div class="s-split"><div><b>이것만 준비하세요</b><p>${esc(p.prep)}</p></div><div><b>나머지는 모비멘토가</b><p>${esc(DO[p.id] || DO[p.g])}</p></div></div>
   <dl class="s-more"><div><dt>어울리는 곳</dt><dd>${esc(p.fit)}</dd></div>${p.id === 'bind' ? '' : `<div><dt>그다음엔</dt><dd>${p.id === 'web-care' ? '면담 → 맡길 범위 정하기 → 견적 → 시작. 무엇을 누가 고칠지 먼저 정해요.' : p.g === 'web' ? '면담 → 범위 정하기 → 견적 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.' : '견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.'}</dd></div>`}</dl><p class="s-shr"><button type="button" class="s-shb" data-share>이 구성 링크 복사</button> <output id="shared"></output></p></div></div>`;
   diff(); show('detail'); if (pre.own || Object.keys(cur.o).length) how('own');
-  if (at < 0) history.replaceState(null, '', location.pathname + location.search + '#' + id);
+  if (at < 0) place('#' + id);
 }
 /* 고른 구성의 크기, 두께, 코팅을 작은 그림으로(guide.js). 한 벌짜리와 홈페이지는 해당 없음 */
 const diff = () => {
-  const t = cur.p.t.find((x) => x.k === cur.k), v = values(cur.p, cur.k, cur.s, cur.o), mine = Object.keys(cur.o).length, spec = specOf(cur.p, cur.k, cur.s, cur.o), note = NOTE(v, +cur.q);
+  const t = cur.p.t.find((x) => x.k === cur.k), v = values(cur.p, cur.k, cur.s, cur.o), mine = Object.keys(cur.o).length, spec = specOf(cur.p, cur.k, cur.s, cur.o), note = NOTE(v, +cur.q, cur.p);
   $('#diff').textContent = (mine ? '직접 고른 구성이에요. ' + (isWeb(cur.p) ? '면담에서 하나씩 확인해요.' : '만들 수 있는 조합인지 확인하고 견적을 드려요.') : t.diff) + (note ? ' ' + note : '');
   $('#mini').innerHTML = !isWeb(cur.p) && !cur.p.set && window.MovimentoGuide?.mini(spec) || '';
   adds();
@@ -327,7 +346,7 @@ function bag() {
   $('#cart').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-bag"><h2>주문함${cart.length ? ' ' + cart.length + '가지' : ''}</h2>` + (cart.length ? `${group('견적 요청', '수량이 정해지면 견적을 드려요.', quote)}${group('면담 먼저', '면담으로 화면과 범위를 정한 뒤 견적을 드려요.', meet)}
   ${meet.length ? field('meet', '면담하기 좋은 날과 시간', '선택', 'placeholder="예: 다음 주 화·목 오후" autocomplete="off"') : ''}
   ${old ? field('site', '지금 쓰는 홈페이지 주소', '선택', 'inputmode="url" autocomplete="url"') : ''}
-  ${field('date', '언제까지 필요하세요?', '모르면 비워 두세요', 'type="date"')}
+  ${field('date', '언제까지 필요하세요?', '모르면 비워 두세요', `type="date" min="${today()}"`)}
   ${field('budget', '생각하신 예산', '선택', 'placeholder="적어 주시면 그 안에서 맞춰 볼게요" autocomplete="off"')}
   ${field('tel', meet.length ? '날짜를 맞출 전화번호' : '전화로 답을 받고 싶으면', '선택', 'type="tel" placeholder="휴대폰 번호" autocomplete="tel"')}
   ${field('who', '이름이나 기관', '선택', 'autocomplete="off"')}
@@ -335,6 +354,7 @@ function bag() {
   <div class="s-send"><button type="button" class="s-btn s-p" data-send>${label}</button><div class="s-ways"><button type="button" class="s-btn" data-copy>내용 복사</button><button type="button" class="s-btn" data-file>파일 저장</button></div><output></output><p>메일 앱에서 ‘보내기’를 누르면 접수돼요. 바로 결제되지 않으니 견적을 보고 정하세요.</p></div>` : `<div class="s-empty"><p>아직 담은 것이 없어요.</p><p style="margin-top:14px"><button type="button" class="s-btn" data-x>매대로 가기</button></p></div>`) + '</div>';
   show('cart');
 }
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); };
 const dayText = () => { const d = form.date && new Date(form.date + 'T00:00'); return d ? `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAY[d.getDay()]})` : ''; };
 const count = (c, p) => (p.unit ? (c.q ? c.q + p.unit : '수량 미정') : '');
 /* 윗사람에게 보여 줄 한 장: 담은 것, 받을 날짜, 예산, 준비할 것, 진행 순서. 견적서는 아닙니다. */
@@ -368,7 +388,7 @@ function mail() {
 }
 async function copy() {
   try { await navigator.clipboard.writeText(letter()); tell('복사했어요. ' + MAIL + ' 로 보내 주시면 접수됩니다.'); }
-  catch (_) { tell('자동 복사가 되지 않았어요. ‘파일로 저장’을 써 주세요.'); }
+  catch (_) { tell('자동 복사가 되지 않았어요. ‘파일 저장’을 써 주세요.'); }
 }
 /* 목록 링크: 상품, 구성, 수량, 상황, 고른 선택지의 번호만 주소 뒤에 붙입니다. 손님이 직접 적은 글과 연락처는 넣지 않습니다. */
 const pack = (c) => { const ax = DIY[c.id]?.[0] || [], m = ax.flatMap((a, i) => { const x = c.o?.[a.key]; if (x === undefined || a.type === 'text') return []; return [i + '-' + (a.type === 'many' ? a.opts.reduce((n, y, j) => n + (x.includes(y) ? 1 << j : 0), 0) : a.type === 'count' ? x : x === NOT ? 'x' : a.opts.indexOf(x))]; }); return [c.id, c.k, c.q || 0, c.s + 1, ...(m.length ? [m.join('_')] : [])].join('.'); };
@@ -443,13 +463,23 @@ root.addEventListener('input', (e) => {
   if (t.closest('.s-kit')) { if ('ppl' in t.dataset) t.value = t.value.replace(/\D/g, '').slice(0, 5); kitSync(t.closest('.s-kit')); }
   else if (t.id === 'find') { find = t.value.trim() ? t.value : ''; draw(); }
   else if (q) { t.value = t.value.replace(/\D/g, '').slice(0, 6); const v = +t.value || ''; if (q.dataset.q === 'cur') { cur.q = v; diff(); } else cart[+q.dataset.q].q = v; keep(); }
-  else if (t.name === 'scene') { cur.s = +t.value; cur.k = SCENES[cur.p.id][cur.s][2]; cur.o = {}; diff(); }
+  else if (t.name === 'scene') { cur.s = +t.value; cur.k = SCENES[cur.p.id][cur.s][2]; cur.o = {}; cur.prev = {}; diff(); }
   else if (t.closest('.s-ax')) own();
   else if (t.dataset.f) form[t.dataset.f] = t.value;
 });
-addEventListener('hashchange', () => { if (location.hash.startsWith('#list=')) return received(); shut(); if (fromHash() !== tab) go(fromHash(), false); arrive(); });
-/* 상품 창을 닫으면 주소도 보던 매대로 */
-$('#detail').addEventListener('close', () => { if (!$('#detail').open && wanted()) history.replaceState(null, '', location.pathname + location.search + (tab === 'all' ? '' : '#' + tab)); });
+addEventListener('hashchange', (e) => { if (location.hash.startsWith('#list=')) return received(); if (new URL(e.newURL).hash === home()) return; shut(); if (fromHash() !== tab) go(fromHash(), false); ready = false; arrive(); ready = true; });
+/* 상품 창을 닫으면 주소도 보던 매대로, 열 때 만든 기록 한 칸도 되돌립니다. */
+root.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', () => {
+  if (!$('#detail').open && wanted()) place(home());
+  if (history.state?.mv && !going && !$('dialog[open]', root)) { going = true; history.back(); }
+}));
+addEventListener('popstate', () => {
+  if (history.state?.mv) return;
+  history.scrollRestoration = 'auto';
+  const late = going && $('dialog[open]', root); going = false; // 되돌리는 사이에 새로 연 창은 그대로 둡니다
+  if (!late) { if (!wanted()) shut(); return; } // 다른 상품 주소로 바뀐 것이면 hashchange 가 창을 바꿉니다
+  mark(late.id); if (late.id === 'detail' && cur.at < 0) place('#' + cur.p.id);
+});
 
 /* 둘러보기에서 넘어왔고 분류를 바꾸지 않았다면, 보던 화면의 보던 자리로 그대로 돌아갑니다. */
 $('[data-look]')?.addEventListener('click', (e) => {
@@ -458,5 +488,6 @@ $('[data-look]')?.addEventListener('click', (e) => {
   if (from && document.referrer && new URL(document.referrer).pathname === from && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); }
 });
 draw(); marks(); if (!arrive()) received();
+ready = true;
 addEventListener('load', () => { if (cur && $('#detail').open) diff(); }); // 그림 풀이(guide.js)가 나중에 오면 채우기
 })();
