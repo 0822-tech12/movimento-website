@@ -37,36 +37,66 @@
   const top = 72;
   let travel = 0;
 
+  /* 장면이 스크롤을 부드럽게 뒤따르게 함: 천천히 넘기면 거의 그대로, 확 넘기면 정해 둔 빠르기로 이어서 펼쳐짐.
+     least = 장면 하나가 처음부터 끝까지 펼쳐지는 데 걸리는 최소 시간(초). fx.js도 함께 씁니다. */
+  const follow = window.followScene = (least) => {
+    const lag = 0.16, max = 1 / least;
+    let at = null, v = 0;
+    return (goal, dt, visible) => {
+      if (at === null || !visible) { at = goal; v = 0; return at; }
+      const w = 2 / lag, x = w * dt, k = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const gap = Math.max(-max * lag, Math.min(max * lag, at - goal)), aim = at - gap, tmp = (v + w * gap) * dt;
+      v = (v - w * tmp) * k;
+      let next = aim + (gap + tmp) * k;
+      if ((goal > at) === (next > goal) || Math.abs(goal - next) < 0.0004) { next = goal; v = 0; }
+      return (at = next);
+    };
+  };
+  const sayAt = follow(1.1), reelAt = follow(1.3), gateAt = follow(1.1);
+
   function measure() {
     if (narrow.matches) { reel.style.height = ""; track.style.transform = ""; travel = 0; }
     else {
       travel = Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
       reel.style.height = `${travel + innerHeight}px`;
     }
-    update();
+    wake();
   }
-  function progress(el) {
+  let moving = false;
+  function scene(el, at, dt) {
     const r = el.getBoundingClientRect(), room = r.height - (innerHeight - top);
-    return room <= 0 ? 0 : Math.min(1, Math.max(0, (top - r.top) / room));
+    const goal = room <= 0 ? 0 : Math.min(1, Math.max(0, (top - r.top) / room));
+    const p = at(goal, dt, r.bottom > 0 && r.top < innerHeight);
+    if (p !== goal) moving = true;
+    return p;
   }
-  function update() {
-    const read = Math.min(1, progress(say) / 0.86) * words.length;
+  function update(dt) {
+    const read = Math.min(1, scene(say, sayAt, dt) / 0.86) * words.length;
     words.forEach((w, n) => w.classList.toggle("lit", n < read));
     if (travel) {
-      const p = progress(reel);
+      const p = scene(reel, reelAt, dt);
       track.style.transform = `translate3d(${-p * travel}px,0,0)`;
       bar.style.setProperty("--p", p);
     }
-    const g = Math.min(1, Math.max(0, (progress(gate) - 0.08) / 0.62));
+    const g = Math.min(1, Math.max(0, (scene(gate, gateAt, dt) - 0.08) / 0.62));
     gate.style.setProperty("--o", (g * g * (3 - 2 * g)).toFixed(4));
   }
 
-  let queued = false;
-  addEventListener("scroll", () => {
+  /* 스크롤이 멈춘 뒤에도 장면이 제자리에 닿을 때까지만 이어서 그림 */
+  let queued = false, last = 0;
+  function step(now) {
+    const dt = last ? Math.min(now - last, 50) / 1000 : 1 / 60;
+    moving = false;
+    update(dt);
+    if (moving) { last = now; requestAnimationFrame(step); }
+    else { last = 0; queued = false; }
+  }
+  function wake() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; update(); });
-  }, { passive: true });
+    requestAnimationFrame(step);
+  }
+  addEventListener("scroll", wake, { passive: true });
   addEventListener("resize", measure);
   addEventListener("load", measure);
   measure();

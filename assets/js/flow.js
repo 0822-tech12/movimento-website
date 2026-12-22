@@ -3,7 +3,20 @@
 
   /* 관성 스크롤 (라이브러리를 못 불러오면 기본 스크롤로 동작) */
   if (window.Lenis) {
-    const smooth = window.pageScroll = new Lenis({ duration: 1.35, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    const pinned = [".say", ".dive", ".reel", ".gate", ".finale"].map((s) => document.querySelector(s));
+    /* 휠을 확 굴려도 우르르 지나가지 않게: 앞서 쌓인 거리가 길수록 새로 굴린 만큼을 덜 더함.
+       화면에 고정된 연출 구간에서는 조금 더 차분하게. 반대로 굴리면 쌓인 거리를 버리고 바로 돌아섬. */
+    const calmWheel = (d) => {
+      if (!d.event.type.includes("wheel") || d.event.ctrlKey || !d.deltaY) return true;
+      const lead = smooth.targetScroll - smooth.animatedScroll, way = Math.sign(d.deltaY);
+      if (lead * way < 0) { d.deltaY -= lead; return true; }
+      const inScene = pinned.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 73 && r.bottom >= innerHeight - 1; });
+      const most = innerHeight * (inScene ? 0.75 : 1.2), left = Math.max(0, 1 - Math.abs(lead) / most);
+      /* 0이 되면 브라우저 기본 스크롤이 끼어들므로 아주 작은 값은 남김 */
+      d.deltaY = way * Math.max(0.01, Math.min(Math.abs(d.deltaY), most * 0.5) * left);
+      return true;
+    };
+    const smooth = window.pageScroll = new Lenis({ lerp: 0.055, virtualScroll: calmWheel, prevent: (el) => el.tagName === "DIALOG" }); // 안내 창 안에서는 창 내용이 스크롤되게
     const step = (now) => { smooth.raf(now); requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }

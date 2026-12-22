@@ -66,14 +66,17 @@
   /* 3. 책갈피 + 첫 화면 밀려남 + 초대형 글자 */
   const ribbon = document.body.appendChild(Object.assign(document.createElement("div"), { className: "ribbon" }));
   const stageText = $(".stage-text"), surge = $(".surge"), rows = [...document.querySelectorAll(".surge-row")];
+  const diveAt = window.followScene ? window.followScene(2.2) : (goal) => goal;
   let lastY = scrollY, speed = 0, drift = 0, prev = performance.now();
   function tick(now) {
-    const dt = Math.min(now - prev, 50);
+    const dt = Math.max(1, Math.min(now - prev, 50));
     prev = now;
     const y = scrollY;
-    speed += ((y - lastY) - speed) * 0.1;
+    /* 화면 주사율과 상관없이 같은 느낌이 나도록 1/60초 기준으로 잰 빠르기 */
+    const pace = Math.max(-60, Math.min(60, (y - lastY) * 16.7 / dt));
+    speed += (pace - speed) * (1 - Math.exp(-dt / 260));
     lastY = y;
-    drift += dt * (0.05 + Math.min(Math.abs(speed), 80) * 0.012);
+    drift += dt * (0.05 + Math.abs(speed) * 0.004);
 
     ribbon.style.setProperty("--read", clamp01(y / (document.documentElement.scrollHeight - innerHeight)));
     if (y < innerHeight) {
@@ -81,10 +84,11 @@
       stageText.style.opacity = 1 - clamp01(y / (innerHeight * 0.75));
     }
     const dr = dive.getBoundingClientRect();
-    if (dr.bottom > 0 && dr.top < innerHeight) drawDive(progress(dive));
+    const diveSeen = dr.bottom > 0 && dr.top < innerHeight, dp = diveAt(progress(dive), dt / 1000, diveSeen);
+    if (diveSeen) drawDive(dp);
     const sr = surge.getBoundingClientRect();
     if (sr.bottom > 0 && sr.top < innerHeight) {
-      const skew = Math.max(-14, Math.min(14, speed * -0.35));
+      const skew = Math.max(-5, Math.min(5, speed * -0.12));
       rows.forEach((row) => {
         const half = row.scrollWidth / 2, m = drift % half;
         const x = row.dataset.dir === "1" ? m - half : -m;
