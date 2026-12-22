@@ -249,15 +249,16 @@ const diff = () => {
   $('#mini').innerHTML = !isWeb(cur.p) && !cur.p.set && window.MovimentoGuide?.mini(spec) || '';
   adds();
 };
-/* 더하면 예뻐지는 옵션(addons.js). 무엇을 권할지는 손님이 바꾸기 전 '바탕 구성'으로 정합니다. */
+/* 더하면 예뻐지는 옵션(addons.js). 무엇을 권할지는 손님이 바꾸기 전 '바탕 구성'으로 정하되, 제본을 링·미싱·양장 등으로 바꿨으면 그 제본에 맞춥니다. */
+const addBase = () => { const b = values(cur.p, cur.k, cur.s), v = values(cur.p, cur.k, cur.s, cur.o); return v.binding && !['무선제본', '날개무선'].includes(v.binding) ? { ...b, binding: v.binding } : b; };
 function adds() {
   const M = window.MovimentoAddons, box = $('#adds'); if (!M || !box) return;
   if (!full(cur.p.id)) { box.innerHTML = ''; return; }
   const now = values(cur.p, cur.k, cur.s, cur.o);
-  box.innerHTML = M.block(M.store(cur.p.id, values(cur.p, cur.k, cur.s)).map((a) => ({ ...a, on: M.on(now, a.set) })));
+  box.innerHTML = M.block(M.store(cur.p.id, addBase()).map((a) => ({ ...a, on: M.on(now, a.set) })));
 }
 function toggleAdd(key) {
-  const M = window.MovimentoAddons, a = M.store(cur.p.id, values(cur.p, cur.k, cur.s)).find((y) => y.key === key); if (!a) return;
+  const M = window.MovimentoAddons, a = M.store(cur.p.id, addBase()).find((y) => y.key === key); if (!a) return;
   cur.prev ||= {};
   if (M.on(values(cur.p, cur.k, cur.s, cur.o), a.set)) {   /* 빼기: 더하기 전 값으로 */
     const was = cur.prev[key] || {};
