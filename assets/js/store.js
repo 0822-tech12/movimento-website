@@ -6,7 +6,7 @@
 const root = document.querySelector('.st'), D = window.MovimentoRecommend?.data;
 if (!root || !D) return;
 const NAME = window.MovimentoRecommend.NAMES, SRC = (n) => 'assets/img/store/' + n + '.webp';
-const T = (model, id) => { const u = model.uses.find((x) => x.id === id); if (!u) throw new Error(id); return ['save', 'rec', 'up'].map((k) => ({ k, name: NAME[k], lead: u.tiers[k].lead, spec: u.tiers[k].spec, diff: u.tiers[k].diff })); };
+const T = (model, id) => { const u = model.uses.find((x) => x.id === id); if (!u) throw new Error(id); return ['save', 'rec', 'up'].map((k) => ({ k, name: NAME[k], lead: u.tiers[k].lead, spec: u.tiers[k].spec, diff: u.tiers[k].diff.replace('표지는 아래에서 직접 골라 주세요.', '표지는 42종 가운데 함께 골라요.'), v: u.tiers[k].values })); };
 const one = (lead, spec, diff) => [{ k: 'rec', name: '기본', lead, spec, diff }];
 const P = [
   { id: 'web-school', g: 'web', name: '학교·기관 홈페이지', img: ['web-school', 'web-learning', 'web-admin'], say: '공지와 자료를 담당자가 직접 올리게', t: T(D.web, 'school'), unit: '', facts: ['직접 수정', '휴대폰 화면'], fit: '학교, 교육기관, 센터', prep: '기관 소개 글, 로고, 옮길 자료 목록', tip: '공지와 자료가 많다면', also: ['web-care', 'leaflet'], demo: 1 },
@@ -46,6 +46,92 @@ const P = [
 
 ];
 
+/* 상품을 쓰는 상황. [상황, 자리의 품격, 바탕 구성, 다른 점(있으면)]. 글만 고치면 화면이 바뀝니다. */
+const LV = ['가볍게', '단정하게', '격식 있게'];
+const three = (a, b, c) => [[a, LV[0], 'save'], [b, LV[1], 'rec'], [c, LV[2], 'up']];
+const SCENES = {
+  'web-school': [['소개와 공지부터 작게 열 때', '간단하게', 'save'], ['담당자가 직접 소식을 올릴 때', '넉넉하게', 'rec'], ['쓰던 사이트의 자료까지 옮길 때', '빠짐없이', 'up']],
+  'web-company': [['막 문을 열어 소개부터 할 때', '간단하게', 'save'], ['소식을 올리며 문의를 받을 때', '넉넉하게', 'rec'], ['자료가 많고 관리는 맡기고 싶을 때', '빠짐없이', 'up']],
+  'web-renew': [['보이는 화면이 급할 때', '간단하게', 'save'], ['쓰던 글도 함께 옮길 때', '넉넉하게', 'rec'], ['앞으로는 직접 고치고 싶을 때', '빠짐없이', 'up']],
+  'web-care': [['담당자가 그때그때 고칠 때', '직접', 'save'], ['쉬운 것만 직접 고칠 때', '함께', 'rec'], ['손댈 시간이 없을 때', '모두 맡기기', 'up']],
+  essay: three('수업에서 나눠 읽을 때', '학년말, 한 해를 묶어 간직할 때', '출판기념회에서 건네거나 선물할 때'),
+  photo: three('활동 사진을 모두에게 나눌 때', '전시를 마치고 작품집으로 남길 때', '내빈과 후원자께 드릴 때'),
+  memorial: three('반 전체가 한 권씩 나눠 가질 때', '졸업을 기념해 오래 간직할 때', '창립·퇴임 자리에서 증정할 때'),
+  workbook: three('한 학기 수업에서 쓸 때', '한 해 내내 펼쳐 놓고 쓸 때', '연수 교재로 오래 두고 볼 때'),
+  report: three('부서 안에서 돌려 볼 때', '기관에 제출하고 보관할 때', '심사나 대외 발표에 낼 때'),
+  booklet: three('행사 당일 나눠 줄 때', '공연 순서와 출연자를 소개할 때', '초청 손님을 모시는 행사일 때'),
+  'set-school': three('교실이나 작은 강당에서 열 때', '학부모까지 모시는 졸업식·입학식', '미리 알리고 크게 여는 축제'),
+  'set-seminar': three('우리끼리 모이는 작은 발표회', '외부 참석자를 부르는 강연·음악회', '초청 연사가 오는 대외 행사'),
+  'set-official': three('작은 규모의 기념식', '내빈을 모시는 기념식', '기관을 대표하는 중요한 자리'),
+  placard: [['강당 무대 뒤에 걸 때', '행사장', 'rec'], ['교문이나 건물 외벽에 걸 때', '멀리서', 'rec', { place: '교문·외벽', size: '자리에 맞춰' }], ['교실이나 복도에 걸 때', '가까이서', 'rec', { place: '교실·복도', size: '자리에 맞춰' }]],
+  banner: [['행사장 입구에 세울 때', '안내', 'rec'], ['접수처 옆에 세울 때', '접수', 'rec', { place: '접수처 옆' }], ['매장 앞에 세워 둘 때', '홍보', 'rec', { place: '매장 앞' }]],
+  poster: [['게시판에 붙일 때', '가까이서', 'rec'], ['로비에서 멀리 보이게 할 때', '멀리서', 'rec', { place: '로비·복도', size: 'A3보다 크게' }]],
+  program: [['자리마다 한 장씩 놓을 때', '한 장', 'rec'], ['인사말과 출연자까지 담을 때', '펼침', 'rec', { size: 'A4 반 접지' }]],
+  flyer: three('동네에 많이 나눠 줄 때', '모집 일정과 약도까지 알릴 때', '설명회에서 한 장씩 건넬 때'),
+  leaflet: three('행사장에서 나눠 줄 때', '기관과 사업을 소개할 때', '방문객과 후원자께 건넬 때'),
+  survey: three('많은 분께 간단히 물을 때', '행사 뒤 의견을 모을 때', '공식 조사로 보관할 때'),
+  card: three('행사에서 많이 건넬 때', '매일 업무에서 쓸 때', '대표·임원이 첫인사를 나눌 때'),
+  diary: three('직원들과 함께 쓸 때', '기념품으로 나눠 줄 때', '귀빈과 임직원께 선물할 때'),
+  pad: three('사무실 안에서 쓸 때', '손님이 적는 신청서로 쓸 때', '밖에 내는 공식 서식일 때'),
+  bind: three('잠깐 쓰는 연습장', '자주 넘겨 보는 교육 자료', '제출하거나 오래 보관할 때'),
+};
+/* 직접 고르기: 상품마다 정할 것과 선택지(견적 화면에 있는 것 안에서). type: one 하나, many 여러 개, count 개수, text 글 */
+const NOT = '아직 몰라요', WISH = { web: '예약 신청도 받고 싶어요', book: '표지는 천 느낌으로', event: '학교 색인 초록으로', promo: '약도를 크게', office: '로고는 작게' };
+const A = (key, label, opts, type = 'one') => ({ key, label, opts, type });
+const MEMO = A('memo', '더 바라는 점', [], 'text'), COAT = ['없음', '무광', '유광', '엠보'], SIDES = ['단면', '양면'], COLOR = ['흑백', '컬러'];
+const bare = (v) => (!v || /없음/.test(v) ? '없음' : v.replace(' 코팅', ''));
+const SHEETS = { 'woodfree-white': '모조지 백색', 'snow-white': '스노우 화이트', 'newplus-white': '뉴플러스 백색', montblanc: '몽블랑' };
+const sheetOf = (t) => ({ size: t.v.size, fold: t.v.fold, paper: SHEETS[t.v.paper] + ' ' + t.v.weight + 'g', color: t.v.color, sides: t.v.sides, coat: bare(t.v.coating) });
+const PROMO = ['모조지 백색 100g', '스노우 화이트 100g', '스노우 화이트 120g', '스노우 화이트 150g', '스노우 화이트 200g'], WRITE = ['뉴플러스 백색 80g', '뉴플러스 백색 100g', '뉴플러스 백색 120g', '몽블랑 130g'];
+const CARE = A('care', '연 뒤의 관리', ['직접 수정', '함께 관리', '모비멘토에 맡기기']);
+const D_BOOK = [[A('size', '크기', ['A5', 'B5', 'A4', 'A6', 'B6', '신국판', '46판', '정사각형']), A('binding', '제본', ['무선제본', '중철', '원링', '트윈링', '미싱', '날개무선', '양장(500부부터)']),
+  A('cover', '표지', ['스노우 200g', '스노우 250g', '스노우 300g', '아트지 200g', '아트지 250g', '아트지 300g', '랑데뷰 240g', '아르떼 230g']), A('coat', '표지 코팅', COAT),
+  A('inner', '내지', ['미색모조 80g', '미색모조 100g', '백색모조 80g', '백색모조 100g', '백색모조 120g', '백색모조 150g', '스노우 100g', '스노우 120g', '스노우 150g', '아트지 100g', '아트지 120g', '아트지 150g']), A('color', '내지 인쇄', COLOR),
+  A('end', '면지', ['없음', '앞뒤 1장씩', '앞뒤 2장씩']), A('foil', '표지 박', ['없음', '금박', '은박', '홀로그램박']), A('edit', '원고 편집', ['인쇄용 파일이 있어요', '표지만 맡기기', '표지와 내지 맡기기']), MEMO],
+  (t) => ({ size: t.v.size, binding: t.v.binding, cover: t.v.coverPaper, coat: t.v.coating, inner: t.v.innerPaper, color: /컬러/.test(t.v.color) ? '컬러' : '흑백', end: t.v.endpapers || '없음', foil: t.v.foil || '없음' })];
+const D_SET = [[['pl', '가로 현수막'], ['ba', '세로 배너'], ['po', '포스터 A3'], ['pr', '식순지 A5']].map(([k, n]) => A(k, n, [], 'count')).concat(MEMO),
+  (t) => { const n = (w) => +(t.v.items.find((x) => x.kind.includes(w))?.quantity || 0); return { pl: n('현수막'), ba: n('배너'), po: n('포스터'), pr: n('식순지') }; }];
+const D_WEB = [[A('page', '넣을 것', ['기관·사업 소개', '공지·게시판', '자료실', '문의·신청', '관리자 화면', '기존 자료 이전'], 'many'), CARE, MEMO],
+  (t) => ({ page: t.v.features, care: /함께 관리/.test(t.v.note) ? '함께 관리' : /맡기는/.test(t.v.note) ? '모비멘토에 맡기기' : /직접 수정/.test(t.v.note) ? '직접 수정' : NOT })];
+const DIY = { essay: D_BOOK, photo: D_BOOK, memorial: D_BOOK, workbook: D_BOOK, report: D_BOOK, booklet: D_BOOK, 'set-school': D_SET, 'set-seminar': D_SET, 'set-official': D_SET, 'web-school': D_WEB, 'web-company': D_WEB,
+  'web-renew': [[A('page', '넣을 것', ['휴대폰 화면 정리', '메뉴 다시 구성', '필요한 게시물 이전', '관리자 화면'], 'many'), CARE, MEMO], (t) => ({ page: ['휴대폰 화면 정리', '메뉴 다시 구성', '필요한 게시물 이전', '관리자 화면'].slice(0, { save: 2, rec: 3, up: 4 }[t.k]), care: t.k === 'up' ? '함께 관리' : NOT })],
+  'web-care': [[A('care', '관리 방법', CARE.opts), A('page', '맡길 일', ['공지·일정', '사진·문구', '가격·상품 정보', '메뉴·화면 고치기'], 'many'), MEMO], (t) => ({ care: CARE.opts[{ save: 0, rec: 1, up: 2 }[t.k]], page: [] })],
+  placard: [[A('place', '거는 곳', ['무대 뒤', '교문·외벽', '교실·복도']), A('size', '크기', ['3000 × 600 mm', '자리에 맞춰']), MEMO], () => ({ place: '무대 뒤', size: '3000 × 600 mm' })],
+  banner: [[A('place', '세우는 곳', ['행사장 입구', '접수처 옆', '매장 앞']), A('size', '크기', ['600 × 1800 mm', '자리에 맞춰']), MEMO], () => ({ place: '행사장 입구', size: '600 × 1800 mm' })],
+  poster: [[A('place', '붙이는 곳', ['게시판', '로비·복도']), A('size', '크기', ['A3', 'A3보다 크게']), MEMO], () => ({ place: '게시판', size: 'A3' })],
+  program: [[A('size', '크기', ['A5', 'A4 반 접지']), A('sides', '인쇄면', SIDES), A('color', '인쇄', COLOR), MEMO], () => ({ size: 'A5' })],
+  flyer: [[A('size', '크기', ['A5', 'A4', 'B5', 'A3']), A('paper', '종이', PROMO), A('sides', '인쇄면', SIDES), A('color', '인쇄', COLOR), A('coat', '코팅', COAT), MEMO], sheetOf],
+  leaflet: [[A('size', '펼친 크기', ['A4', 'B5', 'A3']), A('fold', '접는 법', ['반 접지', '3단 접지', '병풍 접지', '대문 접지']), A('paper', '종이', PROMO), A('sides', '인쇄면', SIDES), A('color', '인쇄', COLOR), A('coat', '코팅', COAT), MEMO], sheetOf],
+  survey: [[A('size', '크기', ['A4', 'B5']), A('paper', '종이', WRITE), A('sides', '인쇄면', SIDES), A('color', '인쇄', COLOR), A('fix', '묶는 법', ['낱장', '왼쪽 위 한 곳 철하기', '가운데 철하기']), MEMO], sheetOf],
+  pad: [[A('size', '크기', ['A4', 'B5', 'A5', 'B6']), A('paper', '종이', WRITE), A('sides', '인쇄면', SIDES), A('color', '인쇄', COLOR), A('fix', '한 권', ['50매', '100매']), MEMO], sheetOf],
+  card: [[A('size', '크기', ['90 × 50mm', '86 × 52mm', '91 × 55mm', '85 × 55mm']), A('paper', '종이', ['랑데뷰 화이트 210g', '랑데뷰 화이트 240g', '랑데뷰 내추럴 240g', '아르떼 화이트 230g', '아르떼 내추럴 230g', '앙상블 E클래스 고백색 230g']), A('sides', '인쇄면', SIDES), A('coat', '코팅', [...COAT, '흠집방지 무광']), A('foil', '박', ['없음', '금박', '은박', '홀로그램박', '적박']), A('corner', '모서리', ['각지게', '둥글게']), MEMO],
+    (t) => ({ size: t.v.size.replace('mm × ', ' × '), paper: t.v.paper, sides: t.v.sides.slice(0, 2), coat: bare(t.v.coating), foil: t.v.foil === '금박' ? '금박' : '없음', corner: /둥글/.test(t.v.corner) ? '둥글게' : '각지게' })],
+  diary: [[A('kind', '종류', ['다이어리', '노트', '플래너']), A('inner', '내지', ['준비된 내지', '우리 회사 PDF']), A('color', '내지 인쇄', COLOR), A('foil', '로고', ['없음', '은박', '금박']), MEMO], (t) => ({ kind: t.v.diaryType, inner: /PDF/.test(t.v.inner) ? '우리 회사 PDF' : '준비된 내지', color: t.v.innerColor, foil: t.v.logo })],
+  bind: [[A('binding', '제본', ['원링', '트윈링', '미싱']), A('cover', '표지', ['스노우지 250g', '스노우지 300g', '아트지 200g', '아트지 250g', '아트지 300g', '랑데뷰 240g']), A('coat', '표지 코팅', ['없음', '무광', '유광']), MEMO], (t) => ({ binding: t.v.binding.split(' ')[0], cover: t.v.coverPaper, coat: bare(t.v.coating) })],
+};
+/* 함께 고를 수 없는 것과 알아 둘 것 */
+const HIDE = { end: (v) => v.binding === '중철', foil: (v, id) => D_BOOK === DIY[id] && v.coat !== '무광' };
+const NOTE = (v, q) => (/^양장/.test(v.binding) && (!q || q < 500) ? '양장은 500부부터 만들 수 있어요.' : v.binding === '미싱' ? '미싱은 24~200쪽, 4의 배수로 만들어요.' : '');
+const full = (id) => id in DIY;
+/* 바탕 구성 + 상황에서 다른 점 + 손님이 바꾼 것 */
+function values(p, k, s, o = {}) {
+  const v = { ...DIY[p.id][1](p.t.find((t) => t.k === k)), ...(SCENES[p.id][s]?.[3] || {}), ...o };
+  for (const x in HIDE) if (x in v && HIDE[x](v, p.id)) v[x] = '없음';
+  return v;
+}
+const words = (p, v) => DIY[p.id][0].flatMap((a) => { const x = v[a.key]; if (a.type === 'many') return x?.length ? [a.label + ': ' + x.join(', ')] : []; if (a.type === 'count') return x ? [a.label + ' ' + x + '장'] : []; if (a.type === 'text') return x ? [a.label + ': ' + x] : []; if (HIDE[a.key]?.(v, p.id)) return []; return x === NOT || !x ? [a.label + ' 상의'] : x === '없음' && a.key !== 'coat' ? [] : [a.label + ' ' + x]; });
+const specOf = (p, k, s, o) => (full(p.id) && (SCENES[p.id][s]?.[3] || Object.keys(o || {}).length) ? words(p, values(p, k, s, o)) : p.t.find((t) => t.k === k).spec);
+/* 저장이나 링크에서 온 값은 우리 선택지 안에 있는 것만 받습니다. */
+function clean(p, o) {
+  const r = {}; if (!full(p.id) || !o || typeof o !== 'object') return r;
+  for (const a of DIY[p.id][0]) { const x = o[a.key]; if (x === undefined) continue;
+    if (a.type === 'one' && (x === NOT || a.opts.includes(x))) r[a.key] = x;
+    if (a.type === 'many' && Array.isArray(x)) r[a.key] = a.opts.filter((y) => x.includes(y));
+    if (a.type === 'count' && +x >= 0) r[a.key] = Math.min(Math.floor(+x), 99999);
+    if (a.type === 'text' && typeof x === 'string' && x.trim()) r[a.key] = x.trim().slice(0, 80); }
+  return r;
+}
+
 const $ = (s, r = document) => r.querySelector(s), by = (id) => P.find((p) => p.id === id);
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const TABS = [['all', '전체'], ['web', '홈페이지'], ['book', '문집·책'], ['event', '행사'], ['promo', '홍보·모집'], ['office', '회사·매장']];
@@ -81,15 +167,15 @@ try {
   if (Array.isArray(old)) old.forEach((c) => {
     if (!c || typeof c.id !== 'string') return;
     if (c.id.startsWith('ask-')) askFor(c.id.slice(4, 44));
-    if (by(c.id)?.t.some((t) => t.k === c.k)) cart.push({ id: c.id, k: c.k, q: +c.q > 0 ? Math.min(+c.q, 999999) : '' });
+    if (by(c.id)?.t.some((t) => t.k === c.k)) cart.push({ id: c.id, k: c.k, q: +c.q > 0 ? Math.min(+c.q, 999999) : '', s: SCENES[c.id]?.[c.s] ? +c.s : -1, o: clean(by(c.id), c.o) });
   });
 } catch (_) {}
 
 const img = (n, alt = '') => `<img src="${SRC(n)}" alt="${esc(alt)}" loading="lazy">`;
 const pic = (p) => `<button type="button" class="s-pic${p.set ? ' s-trio' + (/grad|scene/.test(p.img[0]) ? ' s-wide' : '') : ''}" data-see="${p.id}" aria-label="${esc(p.name)} 자세히 보기">${(p.set ? p.img : p.img.slice(0, 1)).map((n) => img(n)).join('')}</button>`;
-const card = (p) => `<li class="s-g">${pic(p)}<h3><button type="button" data-see="${p.id}">${esc(p.name)}</button></h3><p class="s-say">${esc(p.say)}</p>
+const card = (p) => `<li class="s-g">${pic(p)}<button type="button" class="s-cmpb" data-cmp="${p.id}" aria-pressed="${cmp.includes(p.id)}" aria-label="${esc(p.name)} 비교">비교</button><h3><button type="button" data-see="${p.id}">${esc(p.name)}</button></h3><p class="s-say">${esc(p.say)}</p>
   <ul class="s-facts">${p.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-  <div class="s-act">${isWeb(p) ? `<button type="button" class="s-btn s-p" data-meet="${p.id}" aria-label="${esc(p.name)} 면담 신청">면담 신청</button>` : `<button type="button" class="s-btn s-p" data-add="${p.id}" aria-label="${esc(p.name)} 담기">담기</button>`}<button type="button" class="s-btn s-c" data-cmp="${p.id}" aria-pressed="${cmp.includes(p.id)}" aria-label="${esc(p.name)} 비교">비교</button></div></li>`;
+  <div class="s-act">${isWeb(p) ? `<button type="button" class="s-btn s-p" data-meet="${p.id}" aria-label="${esc(p.name)} 면담 신청">면담 신청</button>` : `<button type="button" class="s-btn s-p" data-add="${p.id}" aria-label="${esc(p.name)} 담기">담기</button>`}<button type="button" class="s-btn" data-see="${p.id}" aria-label="${esc(p.name)} 상황과 구성 고르기">고르기</button></div></li>`;
 const shelf = (h, t, say, list, look) => `<section class="s-shelf"><header><${h}>${esc(t)}</${h}>${say ? `<p>${esc(say)}</p>` : ''}${look ? `<a class="s-look" href="${look}" aria-label="${esc(t)} 둘러보기">둘러보기 →</a>` : ''}</header><ul class="s-goods">${list.map(card).join('')}</ul></section>`;
 /* 한 번에 담기: 첫 화면의 큰 진열과 상황 창이 같은 틀을 씁니다. */
 const kitOf = (id) => KITS.find((k) => k.id === id);
@@ -130,25 +216,59 @@ const qtyBox = (v, p, key) => p.unit ? `<div class="s-qty" data-q="${key}"><butt
 
 /* 상품 */
 let cur = null;
-function see(id) {
-  const p = by(id); cur = { p, k: 'rec', q: p.q || '' };
+/* at: 주문함에서 '구성 바꾸기'로 들어온 줄 번호 */
+function see(id, at = -1) {
+  const p = by(id), c = cart[at]; cur = c ? { p, k: c.k, q: c.q, s: c.s, o: { ...c.o }, at } : { p, k: 'rec', q: p.q || '', s: -1, o: {}, at };
+  const now = cur.s >= 0 ? cur.s : SCENES[id].findIndex((x) => x[2] === cur.k);
+  cur.s = now;
   $('#detail').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-det"><div class="s-gal"><img class="s-big" src="${SRC(p.img[0])}" alt="${esc(p.name)} 견본">${p.img.length > 1 ? `<div class="s-th">${p.img.map((n, i) => `<button type="button" data-pic="${n}" aria-pressed="${!i}" aria-label="견본 ${i + 1}">${img(n)}</button>`).join('')}</div>` : ''}</div>
   <div class="s-info"><h2>${esc(p.name)}</h2><p class="s-say">${esc(p.say)}</p>
-  <h3>${isWeb(p) ? '어느 쪽에 가까우세요?' : p.t.length > 1 ? '구성 고르기' : '크기'}</h3><div class="s-tiers">${p.t.map((t) => `<label><input type="radio" name="tier" value="${t.k}" ${t.k === 'rec' ? 'checked' : ''}><b>${t.name}<small>${esc(t.lead)}</small></b><span>${t.spec.map(esc).join(' · ')}</span></label>`).join('')}</div>
-  <div id="mini"></div><p class="s-diff" id="diff" aria-live="polite"></p>${p.demo ? '<a class="s-try" href="demo-travel">관리 화면 직접 써 보기 → <small>가상 여행사 견본</small></a>' : ''}${p.unit ? `<h3>수량</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
+  <div class="s-how" role="group" aria-label="고르는 방법"><button type="button" data-how="scene" aria-pressed="true">상황으로 고르기</button><button type="button" data-how="own" aria-pressed="false">직접 고르기</button></div>
+  <div class="s-tiers" id="scene" role="radiogroup" aria-label="어떤 자리에 쓰세요?">${SCENES[id].map((x, i) => `<label><input type="radio" name="scene" value="${i}" ${i === now ? 'checked' : ''}><b>${esc(x[0])}<small>${esc(x[1])}${x[2] === 'rec' && p.t.length > 1 ? ' · 추천' : ''}</small></b><span>${specOf(p, x[2], i).map(esc).join(' · ')}</span></label>`).join('')}</div>
+  <div class="s-own" id="own" hidden></div>
+  <div id="mini"></div><p class="s-diff" id="diff" aria-live="polite"></p>${p.demo ? '<a class="s-try" href="demo-travel">관리 화면 직접 써 보기 → <small>가상 여행사 견본</small></a>' : ''}${p.unit ? `<h3>${p.set ? '몇 벌' : '수량'}</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
   <p class="s-vow">${isWeb(p) ? '고른 것은 면담을 시작하는 밑그림이에요. 화면과 범위를 함께 정한 뒤 견적을 드려요.' : '구성과 수량이 정해지면 견적을 드려요.'}</p>
-  <div class="s-buy">${isWeb(p) ? '<button type="button" class="s-btn s-p" data-now>면담 신청</button><button type="button" class="s-btn" data-put>주문함에 담기</button>' : '<button type="button" class="s-btn s-p" data-put>주문함에 담기</button><button type="button" class="s-btn" data-now>견적 요청</button>'}</div>
+  <div class="s-buy">${at >= 0 ? '<button type="button" class="s-btn s-p" data-put>바꾼 대로 저장</button>' : isWeb(p) ? '<button type="button" class="s-btn s-p" data-now>면담 신청</button><button type="button" class="s-btn" data-put>주문함에 담기</button>' : '<button type="button" class="s-btn s-p" data-put>주문함에 담기</button><button type="button" class="s-btn" data-now>견적 요청</button>'}</div>
   <div class="s-split"><div><b>이것만 준비하세요</b><p>${esc(p.prep)}</p></div><div><b>나머지는 모비멘토가</b><p>${esc(DO[p.id] || DO[p.g])}</p></div></div>
   <dl class="s-more"><div><dt>어울리는 곳</dt><dd>${esc(p.fit)}</dd></div>${p.id === 'bind' ? '' : `<div><dt>그다음엔</dt><dd>${p.id === 'web-care' ? '면담 → 맡길 범위 정하기 → 견적 → 시작. 무엇을 누가 고칠지 먼저 정해요.' : p.g === 'web' ? '면담 → 범위 정하기 → 견적 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.' : '견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.'}</dd></div>`}</dl></div></div>`;
-  diff(); show('detail');
+  diff(); show('detail'); if (Object.keys(cur.o).length) how('own');
 }
 /* 고른 구성의 크기, 두께, 코팅을 작은 그림으로(guide.js). 한 벌짜리와 홈페이지는 해당 없음 */
-const diff = () => { const t = cur.p.t.find((x) => x.k === cur.k); $('#diff').textContent = t.diff; $('#mini').innerHTML = !isWeb(cur.p) && !cur.p.set && window.MovimentoGuide?.mini(t.spec) || ''; };
+const diff = () => {
+  const t = cur.p.t.find((x) => x.k === cur.k), v = values(cur.p, cur.k, cur.s, cur.o), mine = Object.keys(cur.o).length, spec = specOf(cur.p, cur.k, cur.s, cur.o), note = NOTE(v, +cur.q);
+  $('#diff').textContent = (mine ? '직접 고른 구성이에요. ' + (isWeb(cur.p) ? '면담에서 하나씩 확인해요.' : '만들 수 있는 조합인지 확인하고 견적을 드려요.') : t.diff) + (note ? ' ' + note : '');
+  $('#mini').innerHTML = !isWeb(cur.p) && !cur.p.set && window.MovimentoGuide?.mini(spec) || '';
+};
+/* 직접 고르기: 고른 상황의 구성에서 시작해 바꾸고 싶은 것만 바꿉니다. */
+function how(w) {
+  document.querySelectorAll('[data-how]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.how === w));
+  $('#scene').hidden = w !== 'scene'; $('#own').hidden = w !== 'own'; if (w !== 'own') return;
+  const v = values(cur.p, cur.k, cur.s, cur.o);
+  $('#own').innerHTML = '<p>고른 상황의 구성을 채워 두었어요. 바꾸고 싶은 것만 바꾸고, 모르는 것은 ‘아직 몰라요’로 두세요.</p>' + DIY[cur.p.id][0].map((a) => {
+    const x = v[a.key] ?? (a.type === 'many' ? [] : a.type === 'one' ? NOT : ''), n = 'ax-' + a.key, chip = (type, y, on) => `<label><input type="${type}" name="${n}" value="${esc(y)}" ${on ? 'checked' : ''}><span>${esc(y)}</span></label>`;
+    const box = a.type === 'many' ? a.opts.map((y) => chip('checkbox', y, x.includes(y))).join('') : a.type === 'count' ? `<input inputmode="numeric" name="${n}" value="${x || 0}" aria-label="${a.label} 장수"><i>장</i>` : a.type === 'text' ? `<input name="${n}" value="${esc(x)}" maxlength="80" placeholder="예: ${WISH[cur.p.g]}" aria-label="${a.label}">`
+      : a.opts.length > 5 ? `<select name="${n}" aria-label="${a.label}">${[...a.opts, NOT].map((y) => `<option ${y === x ? 'selected' : ''}>${esc(y)}</option>`).join('')}</select>` : [...a.opts, NOT].map((y) => chip('radio', y, y === x)).join('');
+    return `<fieldset class="s-ax s-${a.type}" data-ax="${a.key}" ${HIDE[a.key]?.(v, cur.p.id) ? 'hidden' : ''}><legend>${a.label}</legend><div>${box}</div></fieldset>`;
+  }).join('');
+}
+function own() {
+  const base = values(cur.p, cur.k, cur.s), o = {};
+  for (const a of DIY[cur.p.id][0]) {
+    const f = $(`[data-ax=${a.key}]`), i = f.querySelectorAll('input,select');
+    const x = a.type === 'many' ? [...i].filter((y) => y.checked).map((y) => y.value) : a.type === 'count' ? +(i[0].value = i[0].value.replace(/\D/g, '').slice(0, 5)) || 0 : a.type === 'text' ? i[0].value.trim() : i[0].tagName === 'SELECT' ? i[0].value : [...i].find((y) => y.checked)?.value || NOT;
+    if (String(x) !== String(base[a.key] ?? (a.type === 'one' ? NOT : ''))) o[a.key] = x;
+  }
+  cur.o = o; const v = values(cur.p, cur.k, cur.s, o);
+  for (const x in HIDE) { const f = $(`#own [data-ax=${x}]`); if (f) f.hidden = HIDE[x](v, cur.p.id); }
+  diff();
+}
 
 /* 담기 */
-function put(id, k = 'rec', q, quiet) {
-  const p = by(id), same = cart.find((c) => c.id === id && c.k === k);
-  if (same) { if (q) same.q = q; } else cart.push({ id, k, q: q ?? p.q ?? '' });
+function put(id, k = 'rec', q, quiet, s = -1, o = {}, at = -1) {
+  const p = by(id); o = clean(p, o);
+  if (cart[at]) { Object.assign(cart[at], { k, q: q ?? '', s, o }); marks(); return; }
+  const raw = (x) => JSON.stringify(x || {}), same = cart.find((c) => c.id === id && c.k === k && raw(c.o) === raw(o) && (c.s === s || c.s < 0 || s < 0));
+  if (same) { if (q) same.q = q; if (s >= 0) same.s = s; } else cart.push({ id, k, q: q ?? p.q ?? '', s, o });
   marks(); if (!quiet) toast(p, !!same);
 }
 function toast(p, was) {
@@ -167,8 +287,8 @@ function compare() {
 }
 
 /* 주문함 */
-const line = (c) => { const p = by(c.id), t = p.t.find((x) => x.k === c.k); return { p, t, spec: (p.t.length > 1 ? t.name + ' · ' : '') + t.spec.join(' · ') }; };
-const item = (x, i) => { const { p, spec } = line(x); return `<li>${img(p.img[0])}<div><b>${esc(p.name)}</b><p>${esc(spec)}</p></div><div class="s-row">${qtyBox(x.q, p, i) || '<span></span>'}<button type="button" class="s-del" data-del="${i}" aria-label="${esc(p.name)} 빼기">빼기</button></div></li>`; };
+const line = (c) => { const p = by(c.id), t = p.t.find((x) => x.k === c.k), mine = Object.keys(c.o || {}).length, name = mine ? '직접 고름' : p.t.length > 1 ? t.name : ''; return { p, t, mine, name, scene: SCENES[c.id]?.[c.s]?.[0] || '', spec: (name ? name + ' · ' : '') + specOf(p, c.k, c.s, c.o).join(' · ') }; };
+const item = (x, i) => { const { p, spec, scene } = line(x); return `<li>${img(p.img[0])}<div><b>${esc(p.name)}</b>${scene ? `<p class="s-scn">${esc(scene)}</p>` : ''}<p>${esc(spec)}</p>${full(p.id) ? `<button type="button" class="s-del" data-edit="${i}" aria-label="${esc(p.name)} 구성 바꾸기">구성 바꾸기</button>` : ''}</div><div class="s-row">${qtyBox(x.q, p, i) || '<span></span>'}<button type="button" class="s-del" data-del="${i}" aria-label="${esc(p.name)} 빼기">빼기</button></div></li>`; };
 /* 담은 것을 두 갈래로: 수량이 정해지면 견적을 드리는 것 / 면담이 먼저인 것 */
 const split = () => { const a = cart.map((c, i) => [c, i]); return { quote: a.filter(([c]) => !isWeb(by(c.id))), meet: a.filter(([c]) => isWeb(by(c.id))) }; };
 const field = (k, label, note, more) => `<label class="s-f">${label} <small>${note}</small><input data-f="${k}" value="${esc(form[k])}" ${more}></label>`;
@@ -194,7 +314,7 @@ function paper() {
   const { quote, meet } = split(), now = new Date(), row = (k, v) => (v.trim() ? `<div><dt>${k}</dt><dd>${esc(v.trim())}</dd></div>` : '');
   $('#paper').innerHTML = `<header><h1>제작 검토서</h1><table class="s-sign"><tbody><tr><th>담당</th><th>검토</th><th>승인</th></tr><tr><td></td><td></td><td></td></tr></tbody></table></header>
   <dl>${row('작성일', `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`)}${row('이름·기관', form.who)}${row('받을 날짜', dayText() || '상의해서 정함')}${row('예산', form.budget)}${meet.length ? row('면담 희망', form.meet) : ''}</dl>
-  <table><thead><tr><th>품목</th><th>구성</th><th>수량</th><th>견적</th></tr></thead><tbody>${[...quote, ...meet].map(([c]) => { const { p, spec } = line(c); return `<tr><td><b>${esc(p.name)}</b>${p.fit ? `<br>${esc(p.fit)}` : ''}</td><td>${esc(spec)}</td><td>${count(c, p) || '-'}</td><td>${isWeb(p) ? '면담 뒤' : '수량 확인 뒤'}</td></tr>`; }).join('')}</tbody></table>
+  <table><thead><tr><th>품목</th><th>구성</th><th>수량</th><th>견적</th></tr></thead><tbody>${[...quote, ...meet].map(([c]) => { const { p, spec, scene } = line(c); return `<tr><td><b>${esc(p.name)}</b>${scene || p.fit ? `<br>${esc(scene || p.fit)}` : ''}</td><td>${esc(spec)}</td><td>${count(c, p) || '-'}</td><td>${isWeb(p) ? '면담 뒤' : '수량 확인 뒤'}</td></tr>`; }).join('')}</tbody></table>
   <h2>우리가 준비할 것</h2><ul>${[...quote, ...meet].map(([c]) => by(c.id)).filter((p) => p.prep).map((p) => `<li><b>${esc(p.name)}</b>: ${esc(p.prep)}</li>`).join('') || '<li>모비멘토와 상의해서 정함</li>'}</ul>
   <h2>진행 순서</h2><p>${quote.length ? '인쇄물: 견적 확인 → 시안 확인 → 제작' : ''}${quote.length && meet.length ? '<br>' : ''}${meet.length ? '홈페이지: 면담 → 범위 정하기 → 견적 → 시안 확인 → 제작 또는 관리 시작' : ''}</p>
   <p class="s-not">이 문서는 내부 검토용이며 견적서가 아닙니다. 금액은 모비멘토가 보내 드리는 견적서로 확인해 주세요.</p>`;
@@ -204,7 +324,7 @@ function paper() {
 /* brief: 메일 주소줄은 길이 제한이 있어, 길면 정해진 구성의 세부 사양을 빼고 구성 이름만 적습니다(사양은 매장 구성표와 같음). */
 const letter = (brief) => {
   const { quote, meet } = split(), both = quote.length && meet.length, f = (k, v) => (v.trim() ? `\n${k}: ${v.trim()}` : '');
-  const rows = (L) => L.map(([c], n) => { const { p, t, spec } = line(c), many = p.unit ? ' / ' + (c.q ? c.q + p.unit : brief ? '수량 미정' : '수량은 상의해서 정함') : ''; return brief ? `${n + 1}. ${p.name}${many}${p.t.length > 1 ? ' / ' + t.name : ''}` : `${n + 1}. ${p.name}${many}\n   ${spec}`; }).join('\n');
+  const rows = (L) => L.map(([c], n) => { const { p, mine, name, scene, spec } = line(c), why = scene ? '\n   쓰는 자리: ' + scene : '', many = p.unit ? ' / ' + (c.q ? c.q + p.unit : brief ? '수량 미정' : '수량은 상의해서 정함') : ''; return brief ? `${n + 1}. ${p.name}${many}${name ? ' / ' + name : ''}${why}${mine ? '\n   ' + spec : ''}` : `${n + 1}. ${p.name}${many}${why}\n   ${spec}`; }).join('\n');
   return `[모비멘토 ${both ? '견적·면담 요청' : meet.length ? '면담 신청' : '견적 요청'}]\n\n` + (both ? `■ 견적 요청\n${rows(quote)}\n\n■ 면담 먼저\n${rows(meet)}` : rows(quote.length ? quote : meet))
     + '\n' + (meet.length ? f('면담하기 좋은 때', form.meet) + f('지금 쓰는 홈페이지', form.site) : '') + f('받을 날짜', dayText() || '상의해서 정함') + f('예산', form.budget) + f('전화', form.tel) + f('이름·기관', form.who);
 };
@@ -222,17 +342,19 @@ async function copy() {
   try { await navigator.clipboard.writeText(letter()); tell('복사했어요. ' + MAIL + ' 로 보내 주시면 접수됩니다.'); }
   catch (_) { tell('자동 복사가 되지 않았어요. ‘파일로 저장’을 써 주세요.'); }
 }
-/* 목록 링크: 상품, 구성, 수량만 주소 뒤에 붙입니다. 손님이 직접 적은 글과 연락처는 넣지 않습니다. */
+/* 목록 링크: 상품, 구성, 수량, 상황, 고른 선택지의 번호만 주소 뒤에 붙입니다. 손님이 직접 적은 글과 연락처는 넣지 않습니다. */
+const pack = (c) => { const ax = DIY[c.id]?.[0] || [], m = ax.flatMap((a, i) => { const x = c.o?.[a.key]; if (x === undefined || a.type === 'text') return []; return [i + '-' + (a.type === 'many' ? a.opts.reduce((n, y, j) => n + (x.includes(y) ? 1 << j : 0), 0) : a.type === 'count' ? x : x === NOT ? 'x' : a.opts.indexOf(x))]; }); return [c.id, c.k, c.q || 0, c.s + 1, ...(m.length ? [m.join('_')] : [])].join('.'); };
+const unpack = (id, m = '') => { const o = {}; m.split('_').forEach((y) => { const [i, n] = y.split('-'), a = DIY[id]?.[0][i]; if (!a || n === undefined) return; o[a.key] = a.type === 'many' ? a.opts.filter((_, j) => +n >> j & 1) : a.type === 'count' ? +n : n === 'x' ? NOT : a.opts[n]; }); return o; };
 async function link() {
-  const L = cart.filter((c) => by(c.id).g !== 'ask'), out = $('#linked');
+  const all = cart.filter((c) => by(c.id).g !== 'ask'), L = all.slice(0, 40), out = $('#linked');
   if (!L.length) { out.value = '직접 적으신 요청은 링크로 보낼 수 없어요. 아래 ‘내용 복사’를 써 주세요.'; return; }
-  try { await navigator.clipboard.writeText(location.origin + location.pathname + '#list=' + L.map((c) => [c.id, c.k, c.q || 0].join('.')).join(',')); out.value = '링크를 복사했어요. 메신저나 메일에 붙여 넣으세요.' + (L.length < cart.length ? ' 직접 적으신 요청은 빠졌어요.' : ''); }
+  try { await navigator.clipboard.writeText(location.origin + location.pathname + '#list=' + L.map(pack).join(',')); out.value = '링크를 복사했어요. 메신저나 메일에 붙여 넣으세요.' + (all.length > L.length ? ' 링크에는 앞의 40가지까지만 담겨요.' : '') + (all.length < cart.length || L.some((c) => c.o?.memo) ? ' 직접 적으신 글은 빠졌어요.' : ''); }
   catch (_) { out.value = '자동 복사가 되지 않았어요. 아래 ‘내용 복사’나 ‘파일 저장’을 써 주세요.'; }
 }
 function received() {
-  const m = /^#list=([\w.,-]{1,900})$/.exec(location.hash); if (!m) { if (location.hash.startsWith('#list=')) history.replaceState(null, '', location.pathname + location.search); return; }
+  const m = /^#list=([\w.,-]{1,4000})$/.exec(location.hash); if (!m) { if (location.hash.startsWith('#list=')) history.replaceState(null, '', location.pathname + location.search); return; }
   let n = 0;
-  m[1].split(',').slice(0, 40).forEach((s) => { const [id, k, q] = s.split('.'), p = by(id); if (!p || p.g === 'ask' || !p.t.some((t) => t.k === k)) return; put(id, k, p.unit && +q > 0 ? Math.min(+q, 999999) : '', true); n++; });
+  m[1].split(',').slice(0, 40).forEach((s) => { const [id, k, q, s1, m1] = s.split('.'), p = by(id); if (!p || p.g === 'ask' || !p.t.some((t) => t.k === k)) return; put(id, k, p.unit && +q > 0 ? Math.min(+q, 999999) : '', true, SCENES[id][s1 - 1] ? s1 - 1 : -1, unpack(id, m1)); n++; });
   history.replaceState(null, '', location.pathname + location.search);
   if (n) { shut(); bag(); $('#cart h2').insertAdjacentHTML('afterend', '<p class="s-got">전달받은 목록을 담았어요. 바꾸거나 빼도 보낸 분의 목록은 그대로예요.</p>'); }
 }
@@ -266,8 +388,10 @@ root.addEventListener('click', (e) => {
   else if ('x' in d) b.closest('dialog').close();
   else if ('toastx' in d) { $('#toast').hidden = true; bar(); }
   else if (d.pic) { $('.s-gal .s-big').src = SRC(d.pic); document.querySelectorAll('[data-pic]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
-  else if ('put' in d) { shut(); put(cur.p.id, cur.k, cur.q); }
-  else if ('now' in d) { shut(); put(cur.p.id, cur.k, cur.q, true); bag(); }
+  else if (d.how) how(d.how);
+  else if (d.edit) { shut(); see(cart[+d.edit].id, +d.edit); }
+  else if ('put' in d) { shut(); put(cur.p.id, cur.k, cur.q, cur.at >= 0, cur.s, cur.o, cur.at); if (cur.at >= 0) bag(); }
+  else if ('now' in d) { shut(); put(cur.p.id, cur.k, cur.q, true, cur.s, cur.o); bag(); }
   else if (d.step) { const box = b.parentElement, i = $('input', box), p = box.dataset.q === 'cur' ? cur.p : by(cart[+box.dataset.q].id), unit = p.min === 100 ? 100 : p.q >= 50 || (!p.q && p.unit !== '벌') ? 10 : 1, n = Math.max(0, (+i.value || 0) + unit * +d.step); i.value = n && p.min && n < p.min ? (+d.step > 0 ? p.min : '') : n || ''; i.dispatchEvent(new Event('input', { bubbles: true })); }
   else if (d.del) { cart.splice(+d.del, 1); marks(); bag(); }
   else if ('send' in d) mail();
@@ -281,8 +405,9 @@ root.addEventListener('input', (e) => {
   const t = e.target, q = t.closest('.s-qty');
   if (t.closest('.s-kit')) { if ('ppl' in t.dataset) t.value = t.value.replace(/\D/g, '').slice(0, 5); kitSync(t.closest('.s-kit')); }
   else if (t.id === 'find') { find = t.value.trim() ? t.value : ''; draw(); }
-  else if (q) { t.value = t.value.replace(/\D/g, '').slice(0, 6); const v = +t.value || ''; if (q.dataset.q === 'cur') cur.q = v; else cart[+q.dataset.q].q = v; keep(); }
-  else if (t.name === 'tier') { cur.k = t.value; diff(); }
+  else if (q) { t.value = t.value.replace(/\D/g, '').slice(0, 6); const v = +t.value || ''; if (q.dataset.q === 'cur') { cur.q = v; diff(); } else cart[+q.dataset.q].q = v; keep(); }
+  else if (t.name === 'scene') { cur.s = +t.value; cur.k = SCENES[cur.p.id][cur.s][2]; cur.o = {}; diff(); }
+  else if (t.closest('.s-ax')) own();
   else if (t.dataset.f) form[t.dataset.f] = t.value;
 });
 addEventListener('hashchange', () => { if (location.hash.startsWith('#list=')) return received(); if (fromHash() !== tab) go(fromHash(), false); });

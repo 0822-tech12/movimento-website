@@ -197,6 +197,32 @@ body.s-busy .mc-launch { display: none !important; }
 .s-kit > .s-btn { width: 100%; min-height: 52px; margin-top: 16px; font-size: 16.5px; }
 .s-kit > .s-btn:disabled { opacity: .5; cursor: default; }
 .s-dlg.s-small { width: min(560px, calc(100vw - 32px)); }
+/* 카드: 비교는 그림 위에 */
+.s-g { position: relative; }
+.s-cmpb { position: absolute; z-index: 1; top: 6px; right: 6px; min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: rgb(255 255 255 / .92); color: var(--wine); font-size: 14px; font-weight: 700; }
+.s-cmpb[aria-pressed=true] { background: var(--wine); color: #fff; }
+.s-cmpb[aria-pressed=true]::before { content: "✓ "; }
+/* 상품 창: 상황으로 / 직접 */
+.s-how { display: flex; margin: 16px 0 12px; padding: 4px; border-radius: 12px; background: var(--soft); }
+.s-how button { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: none; font-weight: 700; color: var(--mute); }
+.s-how button[aria-pressed=true] { background: #fff; color: var(--wine); box-shadow: 0 1px 4px rgb(60 40 25 / .16); }
+#scene b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+#scene b small { display: inline-block; margin: 0; padding: 0 8px; border-radius: 5px; background: var(--soft); color: var(--wine-d); font-size: 13px; font-weight: 600; line-height: 22px; }
+.s-own > p { margin-bottom: 4px; font-size: 14.5px; color: var(--mute); }
+.s-ax { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 4px 10px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); }
+.s-ax legend { float: left; padding: 0; font-weight: 700; font-size: 14.5px; }
+.s-ax > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.s-ax label { cursor: pointer; }
+.s-ax label input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.s-ax label span { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; font-size: 14.5px; }
+.s-ax label input:checked + span { border-color: var(--wine); background: #fdf8f5; color: var(--wine); font-weight: 700; }
+.s-ax label input:focus-visible + span { outline: 3px solid #c98a55; }
+.s-ax select, .s-ax > div > input { width: 100%; height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; font-size: 15px; }
+.s-ax.s-count > div > input { width: 92px; text-align: center; font-weight: 700; }
+.s-ax i { font-style: normal; }
+.s-bag li .s-scn { color: var(--wine); font-weight: 600; }
+/* 아주 좁은 휴대폰: 수량 줄을 그림 아래 전체 폭으로 */
+@media (max-width: 359px) { .s-bag li img { grid-row: 1; } .s-bag li .s-row { grid-column: 1 / -1; } }
 /* 상품 창: 나눠 맡는 일 */
 .s-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 16px; font-size: 14.5px; }
 .s-split div { padding: 12px 14px; border-radius: 11px; background: var(--bg); }
