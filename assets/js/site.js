@@ -140,13 +140,13 @@ const COMPANY = {
   setTimeout(() => document.querySelectorAll(".rv:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); }), 4000);
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
-  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=6" });
+  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=7" });
   /* 주문 안내 창(바로 견적·상황으로 찾기·차이 한눈에): 추천 조합이 있는 페이지는 HTML에서 먼저 불러옵니다 */
   if (!document.querySelector('script[src*="guide.js"]')) document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/guide.js?v=2" }));
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
   document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
   /* 구석의 손길(복사, 가름끈, 종이 출력 등): 실패해도 나머지에 영향 없음 */
-  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=3" }));
-  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=7" }));
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=4" }));
+  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=8" }));
   document.body.append(faq);
 })();

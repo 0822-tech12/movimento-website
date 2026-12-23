@@ -221,6 +221,8 @@ body.s-busy .mc-launch { display: none !important; }
 .s-ax.s-count > div > input { width: 92px; text-align: center; font-weight: 700; }
 .s-ax i { font-style: normal; }
 .s-bag li .s-scn { color: var(--wine); font-weight: 600; }
+.s-bag li .s-min { grid-column: 1 / -1; margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: var(--bg); color: var(--ink, #2a2021); font-size: 14px; }
+.s-bag li .s-min:empty { display: none; }
 /* 아주 좁은 휴대폰: 수량 줄을 그림 아래 전체 폭으로 */
 @media (max-width: 359px) { .s-bag li img { grid-row: 1; } .s-bag li .s-row { grid-column: 1 / -1; } }
 /* 상품 창: 나눠 맡는 일 */

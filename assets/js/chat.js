@@ -21,7 +21,7 @@
   const norm = (s) => String(s).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   /* 질문 속 분야를 알려 주는 말: 같은 분야의 답을 조금 더 앞에 둡니다. */
   const HINTS = { web: /홈페이지|사이트|웹/, books: /문집|교재|책|기록집/,
-    events: /행사|현수막|배너|플래카드|포스터|식순/, print: /명함|전단|리플|설문|다이어리|서식/ };
+    events: /행사|현수막|배너|플래카드|포스터|식순|초대장|상장|감사장/, print: /명함|전단|리플|설문|다이어리|서식|봉투|메뉴판|달력|스티커|쿠폰/ };
   const keys = FAQ.map((e) => ({ e, terms: [...new Set([e.q, ...e.terms].map(norm).filter(Boolean))] }));
   const grams = (s) => { const g = new Map(); for (let i = 0; i < s.length - 1; i++) { const k = s.slice(i, i + 2); g.set(k, (g.get(k) || 0) + 1); } return g; };
   const dice = (a, b) => {

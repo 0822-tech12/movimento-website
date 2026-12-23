@@ -9,7 +9,20 @@
       {id:"banner", name:"세로 배너", uses:["입간판","입구 배너","행사 배너","롤업 배너","스탠딩 배너","X배너"]},
       {id:"poster", name:"포스터", uses:["벽보","행사 안내 포스터"]},
       {id:"program", name:"식순지", uses:["식순표","순서지","행사 순서","프로그램 안내지"]},
-      {id:"screening", name:"여름 상영회 인쇄물 세트", uses:["상영회","행사 세트","행사 패키지","행사 인쇄물 세트"]}
+      {id:"screening", name:"행사 인쇄물 세트", uses:["상영회","행사 세트","행사 패키지","한 벌"]}
+    ]
+  };
+  // 매장에서 견본을 보며 고르는 품목. id는 매장(store.js)의 상품 id와 같습니다.
+  const storeGroup = {
+    id: "store", name: "매장에서 고르는 인쇄물",
+    items: [
+      {id:"envelope", name:"봉투", uses:["대봉투","소봉투","서류봉투","편지봉투"]},
+      {id:"sticker", name:"스티커", uses:["라벨","스티카","포장"]},
+      {id:"coupon", name:"쿠폰·적립 카드", uses:["할인권","교환권","도장"]},
+      {id:"menu", name:"메뉴판", uses:["차림표","가격표","카페","식당"]},
+      {id:"calendar", name:"달력", uses:["캘린더","탁상달력","벽걸이"]},
+      {id:"invite", name:"초대장", uses:["초청장","모시는 글"]},
+      {id:"award", name:"상장·감사장", uses:["표창장","수료증","임명장","위촉장"]}
     ]
   };
   const groupNotes = {
@@ -20,7 +33,8 @@
     cards: "개인 명함부터 회사·매장 명함까지.",
     diary: "로고를 새긴 6공 다이어리·노트·플래너. 2부부터.",
     "binding-only": "이미 인쇄한 종이를 한 권으로 묶어 드려요.",
-    events: "행사장에 걸고, 세우고, 나누어 줄 인쇄물을 고르세요."
+    events: "행사장에 걸고, 세우고, 나누어 줄 인쇄물을 고르세요.",
+    store: "견본을 보며 고르고, 여러 가지를 담아 한 번에 견적을 요청하세요."
   };
   const itemNotes = {
     perfect: "책등이 있는 문집과 교재",
@@ -47,7 +61,14 @@
     banner: "입구에서 행사 장소를 안내할 때",
     poster: "게시판과 벽면에 행사 소식을 붙일 때",
     program: "참석자에게 행사 순서를 나눠 줄 때",
-    screening: "현수막과 세로 배너, 식순지를 함께 준비할 때"
+    screening: "현수막과 세로 배너, 식순지를 함께 준비할 때",
+    envelope: "소봉투와 대봉투 · 10매부터",
+    sticker: "포장에 붙이는 원형·사각형 · 1장부터",
+    coupon: "지갑에 들어가는 크기 · 절취선 가능",
+    menu: "한 장이나 접는 모양, 코팅까지",
+    calendar: "보낸 사진으로 만드는 벽걸이·탁상",
+    invite: "내빈과 손님을 한 분씩 모실 때",
+    award: "받는 분 이름을 넣어 드릴 때"
   };
 
   function load() {
@@ -70,6 +91,7 @@
     return node;
   }
   function orderHref(group, item) {
+    if (group === "store") return "store#" + encodeURIComponent(item);
     if (group === "events") return "#order/events/" + encodeURIComponent(item);
     return group === "books" ? "#order/books/" + encodeURIComponent(item)
       : "#order/print/" + encodeURIComponent(group) + "/" + encodeURIComponent(item);
@@ -96,7 +118,7 @@
   async function mount(main) {
     main.innerHTML = `<article class="pc-directory wrap">
       <nav class="md-crumb" aria-label="현재 위치"><a href="#home">홈</a><span aria-hidden="true">/</span><span aria-current="page">인쇄 품목</span></nav>
-      <header class="pc-head"><div><h1>어떤 인쇄물이<br>필요하세요?</h1><p>문집, 명함, 리플릿, 다이어리, 행사 현수막까지.<br>필요한 품목을 골라 제작 사양을 정해 보세요.</p></div>
+      <header class="pc-head"><div><h1>어떤 인쇄물이<br>필요하세요?</h1><p>문집, 명함, 봉투, 리플릿, 행사 현수막까지.<br>필요한 품목을 골라 제작 사양을 정해 보세요.</p></div>
         <img src="assets/img/demo/print-set.webp" width="1536" height="1024" alt="전단, 접지 리플릿, 서식 등 다양한 인쇄 품목 견본"></header>
       <div class="pc-find" hidden><div><label for="pc-filter">품목·용도 찾기</label>
         <input id="pc-filter" type="search" autocomplete="off" placeholder="문집, 현수막, 식순지 등"></div>
@@ -117,7 +139,7 @@
       const input = find.querySelector("input");
       const count = find.querySelector("[data-pc-count]");
       const normalize = value => value.normalize("NFKC").toLowerCase().replace(/[\s·()\-]/g, "");
-      const groups = [...catalog.groups, eventGroup];
+      const groups = [...catalog.groups, eventGroup, storeGroup];
       function filter() {
         const words = input.value.trim().split(/\s+/).map(normalize).filter(Boolean);
         const query = words.join("");
