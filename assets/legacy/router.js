@@ -17,7 +17,7 @@
     ];
     return `<article class="qs">
       <header class="qs-head"><small>Quote</small><h1>무엇을<br>제작하시나요?</h1>
-        <p>만들 것을 골라 주세요. 용도에 맞는 추천 조합부터 보여 드립니다. 메일로 바로 보내면 되고, PDF는 필요 없습니다.</p></header>
+        <p>만들 것을 골라 주세요. 용도에 맞는 추천 조합부터 보여 드립니다. 메일로 바로 보내면 되고, PDF는 필요 없습니다. 여러 가지라면 <a class="underlink" href="store">매장에서 한 번에 담으세요.</a></p></header>
       <div class="qs-grid" id="qs-print">
         <section class="qs-card is-book" style="--vc:#6b2a35"><img src="assets/img/demo/book-anthology.webp" alt="문집 견본 이미지" width="1400" height="1400">
           <div><strong>문집·교재</strong><small>원고 편집부터 제본까지. 용도에 맞는 판형·용지·제본을 골라 견적 사양을 작성합니다.</small>

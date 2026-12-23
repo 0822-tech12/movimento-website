@@ -61,7 +61,7 @@ const COMPANY = {
   });
   addEventListener("pageshow", (e) => { if (e.persisted && side) box.dataset.on = side; });
   if (side === "look") document.addEventListener("click", (e) => {
-    if (e.target.closest?.('main a[href^="store#"], .lb a[href^="store#"]')) { try { sessionStorage.setItem("mv:look", location.pathname); } catch (_) {} }
+    if (e.target.closest?.('main a[href^="store#"], .lb a[href^="store#"], .gd a[href^="store"]')) { try { sessionStorage.setItem("mv:look", location.pathname); } catch (_) {} }
   });
 
   /* 키보드 사용자: 메뉴를 건너뛰고 본문으로 (주소는 바꾸지 않습니다) */
@@ -142,7 +142,7 @@ const COMPANY = {
   /* FAQ 채팅 안내 (assets/js/chat.js) */
   const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=7" });
   /* 주문 안내 창(바로 견적·상황으로 찾기·차이 한눈에): 추천 조합이 있는 페이지는 HTML에서 먼저 불러옵니다 */
-  if (!document.querySelector('script[src*="guide.js"]')) document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/guide.js?v=2" }));
+  if (!document.querySelector('script[src*="guide.js"]')) document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/guide.js?v=3" }));
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
   document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
   /* 구석의 손길(복사, 가름끈, 종이 출력 등): 실패해도 나머지에 영향 없음 */

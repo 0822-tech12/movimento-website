@@ -428,7 +428,9 @@ async function share() {
   try { await navigator.clipboard.writeText(location.origin + location.pathname + '#' + pack({ id: cur.p.id, k: cur.k, q: cur.q, s: cur.s, o: cur.o })); out.value = '복사했어요. 받은 분도 같은 구성으로 열려요.' + (cur.o.memo ? ' 직접 적으신 글은 빠졌어요.' : ''); }
   catch (_) { out.value = '자동 복사가 되지 않았어요. 주소창의 주소를 복사해 주세요.'; }
 }
-const arrive = () => { const w = wanted(); if (w) see(w.p.id, -1, w); return !!w; };
+const openKit = (k) => { $('#kit').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button>${kitBody(k, 'h2')}`; kitSync($('#kit .s-kit')); show('kit'); };
+/* #kit-grad 처럼 상황 주소로 들어오면 한 번에 담는 창부터 엽니다(안내 창에서 이어짐) */
+const arrive = () => { const k = kitOf(/^#kit-([a-z]+)$/.exec(location.hash)?.[1]); if (k) { place(home()); openKit(k); return true; } const w = wanted(); if (w) see(w.p.id, -1, w); return !!w; };
 function received() {
   const m = /^#list=([\w.,-]{1,4000})$/.exec(location.hash); if (!m) { if (location.hash.startsWith('#list=')) history.replaceState(null, '', location.pathname + location.search); return; }
   let n = 0;
@@ -455,7 +457,7 @@ root.addEventListener('click', (e) => {
   const d = b.dataset;
   if (d.tab) { go(d.tab); const t = $(`[data-tab=${tab}]`); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); }
   else if (d.see) see(d.see);
-  else if (d.openKit) { $('#kit').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button>${kitBody(kitOf(d.openKit), 'h2')}`; kitSync($('#kit .s-kit')); show('kit'); }
+  else if (d.openKit) openKit(kitOf(d.openKit));
   else if ('kitput' in d) { const box = b.closest('.s-kit'), n = +($('[data-ppl]', box)?.value || 0) || ''; box.querySelectorAll(':checked').forEach((x) => put(x.value, 'rec', 'n' in x.dataset ? n : undefined, true)); shut(); $('#toast').hidden = true; bar(); bag(); }
   else if (d.add) put(d.add);
   else if (d.meet) { put(d.meet, 'rec', '', true); bag(); }

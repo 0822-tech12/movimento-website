@@ -116,49 +116,53 @@
   const P = (group, item) => `order#order/print/${group}${item ? "/" + item : ""}`;
   const EV = "order#order/events", WEB = "web#request";
   const SITUATIONS = [
-    { id: "ceremony", label: "입학식·졸업식", hint: "학교·기관 행사", items: [
+    { id: "ceremony", to: "#kit-grad", label: "입학식·졸업식", hint: "학교·기관 행사", items: [
       ["무대 플래카드", "행사 이름이 사진마다 함께 남아요.", "기본", EV],
       ["식순지", "참석자가 순서를 따라오기 쉬워요.", "기본", EV],
       ["입구 세로 배너", "처음 오는 분이 길을 헤매지 않아요.", "있으면 좋아요", EV],
+      ["상장·감사장", "이름을 넣어 한 장씩 준비해요.", "있으면 좋아요", "store#award"],
       ["졸업 기념집", "사진과 글을 한 권으로 오래 간직해요.", "있으면 좋아요", B("memorial")]] },
-    { id: "anthology", label: "학급·동아리 문집", hint: "글·그림·사진 모음", items: [
+    { id: "anthology", to: "#kit-essay", label: "학급·동아리 문집", hint: "글·그림·사진 모음", items: [
       ["글 중심 문집", "시·산문이 편하게 읽히는 구성부터 시작해요.", "기본", B("essay")],
       ["사진이 많다면", "사진이 선명한 종이와 판형으로 바꿔요.", "고르기", B("photo")],
       ["표지 디자인·편집 맡기기", "원고만 있어도 견적서 '편집' 칸에서 고르면 돼요.", "있으면 좋아요", "order#order/books"]] },
-    { id: "festival", label: "축제·공연·전시 홍보", hint: "사람을 모아야 할 때", items: [
+    { id: "festival", to: "#kit-show", label: "축제·공연·전시 홍보", hint: "사람을 모아야 할 때", items: [
       ["포스터", "게시판·입구에 붙여 멀리서도 알아보게 해요.", "기본", EV],
       ["전단지", "손에 쥐여 주면 일정·약도까지 전할 수 있어요.", "있으면 좋아요", P("promo", "flyer")],
       ["세로 배너", "행사장 입구를 표시해요.", "있으면 좋아요", EV],
       ["프로그램북", "순서·출연자 소개를 한 권에 담아요.", "있으면 좋아요", B("booklet")]] },
-    { id: "seminar", label: "세미나·강연·워크숍", hint: "외부 참석자가 오는 자리", items: [
+    { id: "seminar", to: "#kit-seminar", label: "세미나·강연·워크숍", hint: "외부 참석자가 오는 자리", items: [
       ["현수막", "행사 이름과 주최를 분명히 보여 줘요.", "기본", EV],
       ["자료집", "발표 내용을 정리해 나눠 드려요.", "기본", B("report")],
       ["만족도 설문지", "끝나고 의견을 받아 다음 행사에 써요.", "있으면 좋아요", P("survey", "corner-staple")]] },
-    { id: "company", label: "회사·기관 소개", hint: "처음 만나는 사람에게", items: [
+    { id: "company", to: "", label: "회사·기관 소개", hint: "처음 만나는 사람에게", items: [
       ["홈페이지", "검색으로 찾아온 사람이 언제든 확인해요.", "기본", WEB],
       ["접지 리플렛", "만난 자리에서 건네고 두고 갈 수 있어요.", "기본", P("promo", "folded-leaflet")],
       ["명함", "연락처를 확실히 남겨요.", "있으면 좋아요", P("cards", "business-card")]] },
-    { id: "startup", label: "새로 사업을 시작", hint: "처음 준비할 것", items: [
+    { id: "startup", to: "#kit-open", label: "새로 사업을 시작", hint: "처음 준비할 것", items: [
       ["명함", "첫 만남에서 바로 필요해요.", "기본", P("cards", "business-card")],
       ["홈페이지", "믿고 연락할 수 있는 근거가 돼요.", "기본", WEB],
-      ["오픈 전단지", "가까운 곳에 처음 알리기 좋아요.", "있으면 좋아요", P("promo", "flyer")]] },
-    { id: "class", label: "수업 자료", hint: "교재·활동지", items: [
+      ["오픈 전단지", "가까운 곳에 처음 알리기 좋아요.", "있으면 좋아요", P("promo", "flyer")],
+      ["쿠폰·적립 카드", "다시 올 이유를 건네요.", "있으면 좋아요", "store#coupon"]] },
+    { id: "class", to: "", label: "수업 자료", hint: "교재·활동지", items: [
       ["필기하는 교재", "펼쳐 놓고 쓰기 편한 링 제본부터 권해요.", "기본", B("workbook")],
       ["낱장 활동지", "수업마다 한 장씩 나눠 줄 때 맞아요.", "있으면 좋아요", P("forms", "single-sheet")],
       ["떡제본 학습지", "한 장씩 뜯어 쓰는 묶음이에요.", "있으면 좋아요", P("forms", "pad-50")]] },
-    { id: "report", label: "사업 결과 제출", hint: "보고서·자료집", items: [
+    { id: "report", to: "#kit-result", label: "사업 결과 제출", hint: "보고서·자료집", items: [
       ["결과보고서", "제출하고 보관해도 단정한 구성부터 시작해요.", "기본", B("report")],
       ["대외 제출용이라면", "질감 있는 표지·컬러로 격을 높여요.", "고르기", B("report", "up")],
       ["사업 소개 리플렛", "성과를 한 장으로 요약해 나눠요.", "있으면 좋아요", P("promo", "folded-leaflet")]] },
-    { id: "survey", label: "설문·신청 받기", hint: "의견·참가 신청", items: [
+    { id: "survey", to: "#promo", label: "설문·신청 받기", hint: "의견·참가 신청", items: [
       ["설문지", "종이로 받으면 현장에서 바로 걷을 수 있어요.", "기본", P("survey")],
       ["홈페이지 신청 기능", "온라인으로 받으면 집계가 쉬워요.", "있으면 좋아요", WEB]] },
-    { id: "office", label: "업무용 서식·다이어리", hint: "반복해서 쓰는 것", items: [
+    { id: "office", to: "#office", label: "업무용 서식·다이어리", hint: "반복해서 쓰는 것", items: [
       ["낱장 서식", "신청서·확인서처럼 한 장으로 쓰는 서식이에요.", "기본", P("forms", "single-sheet")],
       ["떡제본 서식", "100매·50매로 묶어 한 장씩 뜯어 써요.", "있으면 좋아요", P("forms", "pad-100")],
+      ["봉투", "보내는 서류에 기관 이름을 담아요.", "있으면 좋아요", "store#envelope"],
       ["6공 다이어리·플래너", "기관 이름을 넣은 업무 수첩이에요.", "있으면 좋아요", P("diary", "six-ring")]] },
   ];
   const QUICK = [
+    ["매장 전체 보기", "여러 가지를 한 번에 담기", "store"],
     ["문집·교재", "원고를 책으로", "order#order/books"],
     ["졸업앨범·기념집", "소장·선물용 책", B("memorial")],
     ["전단지·리플렛", "홍보·소개 자료", P("promo")],
@@ -185,7 +189,7 @@
         <section data-gd-pane="go" role="tabpanel">
           <p class="gd-lead">만들 것이 정해졌다면 고르세요. 용도에 맞는 추천 조합부터 보여 드려요.</p>
           <ul class="gd-quick">${QUICK.map(([n, s, h]) => `<li><a href="${h}"><b>${esc(n)}</b><small>${esc(s)}</small><i aria-hidden="true">→</i></a></li>`).join("")}</ul>
-          <p class="gd-more">여러 가지를 한 번에 묻고 싶다면 <a href="contact">문의 요청서</a>에 적어 주세요. 잘 모르겠다면 <button type="button" class="gd-link" data-gd-tab="find">상황으로 찾기</button>부터 해 보세요.</p>
+          <p class="gd-more">잘 모르겠다면 <button type="button" class="gd-link" data-gd-tab="find">상황으로 찾기</button>부터 해 보세요. 글로 묻고 싶다면 <a href="contact">문의 요청서</a>에 적어 주세요.</p>
         </section>
         <section data-gd-pane="find" role="tabpanel" hidden>
           <p class="gd-lead">어떤 일을 준비하고 계세요? 고르면 보통 함께 준비하는 것을 알려 드려요.</p>
@@ -218,7 +222,7 @@
     const box = dlg.querySelector("[data-gd-result]");
     box.innerHTML = `<h3>${esc(s.label)}에는 보통 이렇게 준비해요</h3>
       <ol class="gd-items">${s.items.map(([n, why, need, href]) => `<li><span class="gd-need${need === "기본" ? " is-core" : ""}">${esc(need)}</span><b>${esc(n)}</b><small>${esc(why)}</small><a href="${href}">추천 조합 보기 →</a></li>`).join("")}</ol>
-      <p class="gd-more">여러 개를 한꺼번에 맡기고 싶다면 <a href="contact">문의 요청서</a>에 '${esc(s.label)}'이라고 적어 보내 주세요. 함께 묶어 견적을 드려요.</p>`;
+      <a class="btn" href="store${s.to}" style="margin-top:16px">${s.to.startsWith("#kit") ? "필요한 것만 한 번에 담기" : "매장에서 골라 담기"} →</a>`;
     box.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
   }
   let opener = null;
