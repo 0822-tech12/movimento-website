@@ -5,7 +5,7 @@
   "use strict";
   const D = window.MCHAT_DATA;
   if (!D || document.getElementById("mchat")) return;
-  const MAIL = D.mail, FAQ = D.faq, TOPICS = D.topics, KEY = "mchat:v1";
+  const MAIL = D.mail, FAQ = D.faq, TOPICS = D.topics, box = MV.keep("mchat:v1");
   const PAGE = document.body.dataset.page || "index";
   const PAGE_TOPIC = { books: "books", print: "print", events: "events", web: "web", about: "company" }[PAGE];
   const byId = Object.fromEntries(FAQ.map((e) => [e.id, e]));
@@ -15,46 +15,17 @@
   const PRICE_IDS = new Set(["price", "web-price"]);
   const FIELD_PRICE = { web: "web-price", books: "price-books", print: "price-print" };
   const FIELD_NAME = { web: "홈페이지 제작", books: "문집·교재", print: "인쇄·행사물" };
-  const CARRY = "mchat:carry"; /* 질문을 상담 입력란으로 넘길 때만 쓰는 탭 임시 저장. 넘기면 바로 지웁니다. */
+  const CARRY = MV.keep("mchat:carry"); /* 질문을 상담 입력란으로 넘길 때만 쓰는 탭 임시 저장. 넘기면 바로 지웁니다. */
 
   /* ── 질문 찾기 ── */
-  const norm = (s) => String(s).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   /* 질문 속 분야를 알려 주는 말: 같은 분야의 답을 조금 더 앞에 둡니다. */
   const HINTS = { web: /홈페이지|사이트|웹/, books: /문집|교재|책|기록집/,
     events: /행사|현수막|배너|플래카드|포스터|식순|초대장|상장|감사장/, print: /명함|전단|리플|설문|다이어리|서식|봉투|메뉴판|달력|스티커|쿠폰/ };
-  const keys = FAQ.map((e) => ({ e, terms: [...new Set([e.q, ...e.terms].map(norm).filter(Boolean))] }));
-  const grams = (s) => { const g = new Map(); for (let i = 0; i < s.length - 1; i++) { const k = s.slice(i, i + 2); g.set(k, (g.get(k) || 0) + 1); } return g; };
-  const dice = (a, b) => {
-    const A = grams(a), B = grams(b); let hit = 0, n = 0;
-    A.forEach((v, k) => { n += v; hit += Math.min(v, B.get(k) || 0); }); B.forEach((v) => { n += v; });
-    return n ? (2 * hit) / n : 0;
-  };
-  function match(text) {
-    const n = norm(text);
-    if (!n) return { hits: [], near: [] };
-    const hinted = Object.keys(HINTS).filter((t) => HINTS[t].test(n));
-    const hits = keys.map(({ e, terms }) => {
-      /* 겹치는 말(예: '인쇄'와 '인쇄물')은 긴 쪽 하나만 셉니다. */
-      const found = terms.filter((k) => n.includes(k));
-      const own = found.filter((k) => !found.some((o) => o !== k && o.includes(k)));
-      let score = own.reduce((s, k) => s + Math.min(k.length, 6), 0);
-      if (e.onlyWith && !hinted.includes(e.onlyWith)) return { e, score: 0 };
-      /* 가격·기간 같은 질문 점수는 분야가 맞을 때(또는 분야를 말하지 않았을 때)만 더합니다. */
-      if (score && e.boost && (e.topic === "quote" || !hinted.length || hinted.includes(e.topic))) score += e.boost;
-      if (score && hinted.includes(e.topic)) score += 2;
-      if (score && e.topic === PAGE_TOPIC) score += 1;
-      return { e, score };
-    }).filter((r) => r.score > 1).sort((a, b) => b.score - a.score);
-    /* 정확히 맞는 말이 없으면 글자 모양이 비슷한 질문을 후보로 보여 줍니다(오타·띄어쓰기 대비). */
-    const near = hits.length ? [] : keys.map(({ e, terms }) => ({ e, score: Math.max(...terms.map((k) => dice(n, k))) }))
-      .filter((r) => r.score >= 0.34).sort((a, b) => b.score - a.score).slice(0, 3);
-    return { hits, near };
-  }
+  const match = MV.answers(FAQ, { hints: HINTS, here: PAGE_TOPIC, common: ["quote"] });
 
   /* ── 상태 (같은 탭 안에서 페이지를 옮겨도 대화가 이어지도록) ── */
-  let state = { open: false, log: [], field: "" };
-  try { state = { ...state, ...JSON.parse(sessionStorage.getItem(KEY) || "{}") }; } catch (_) {}
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ open: state.open, log: state.log.slice(-40), field: state.field })); } catch (_) {} };
+  const state = { open: false, log: [], field: "", ...box.load() };
+  const save = () => box.save({ open: state.open, log: state.log.slice(-40), field: state.field });
   /* ── 화면 ── */
   const css = `
 #mchat{--mc:#6b2a35;--mcd:#2a1218;--mp:#fbf8f1;--ml:#ddd1c2;--mi:#2a2021;--mm:#74676a;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;color:var(--mi)}
@@ -208,8 +179,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
   /* 지금 대화의 분야: 질문 속 분야 말 > 지금 보는 페이지 > 채팅에서 고른 분야 */
   const pageField = () => (PAGE_TOPIC === "events" ? "print" : FIELD_PRICE[PAGE_TOPIC] ? PAGE_TOPIC : "");
   function fieldOf(text) {
-    const n = norm(text || "");
-    const hint = Object.keys(HINTS).find((t) => HINTS[t].test(n));
+    const hint = match.topics(text || "")[0];
     return (hint === "events" ? "print" : hint) || pageField() || state.field || "";
   }
   const draftOf = () => {
@@ -224,7 +194,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
     bot((reason ? reason + "\n" : "") + "사람이 확인하려면 문의를 남겨 주셔야 해요. 방법은 두 가지예요.\n① 요청서에 이어 쓰기: 방금 질문이 입력란에 옮겨지고, 고치거나 지울 수 있어요.\n② 메일로 보내기: 메일 앱에서 '보내기'까지 눌러야 접수돼요. 메일 앱이 열린 것만으로, 또는 복사한 것만으로는 접수되지 않아요.\n받는 메일 주소: " + MAIL);
     acts([
       ["요청서에 이어 쓰기", "cmd:carry"],
-      ["메일로 문의 작성", "mailto:" + MAIL + "?subject=" + encodeURIComponent(d.subject) + "&body=" + encodeURIComponent(d.body)],
+      ["메일로 문의 작성", MV.mailto(MAIL)(d.subject, d.body)],
       ["문의 내용 복사", "cmd:copyq", true],
       ["메일 주소 복사", "cmd:copy", true],
     ]);
@@ -245,7 +215,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
   /* 모르는 질문을 상담 입력란으로 옮깁니다(주소에 싣지 않고, 옮기면 바로 지웁니다). */
   function carry() {
     const f = pageField() || state.field, q = lastQuestion().slice(0, 200);
-    try { sessionStorage.setItem(CARRY, JSON.stringify({ q, field: FIELD_PRICE[f] ? f : "" })); } catch (_) {}
+    CARRY.save({ q, field: FIELD_PRICE[f] ? f : "" });
     const toWeb = f === "web", target = toWeb ? "web" : "contact";
     if (PAGE === target) { setOpen(false, true); dispatchEvent(new Event("mchat:carry")); }
     else location.href = toWeb ? "web#request" : "contact";
@@ -313,10 +283,8 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
     else if (cmd === "carry") carry();
     else if (cmd === "copyq") {
       const d = draftOf(), text = d.subject + "\n\n" + d.body;
-      if (navigator.clipboard) navigator.clipboard.writeText(text).then(
-        () => bot("문의 내용을 복사했어요. 아직 접수된 것은 아니에요. 메일 앱에 붙여넣어 보내 주셔야 접수돼요.\n받는 메일 주소: " + MAIL),
-        () => bot("복사하지 못했어요. '메일로 문의 작성'을 누르거나 주소(" + MAIL + ")로 직접 보내 주세요."));
-      else bot("이 브라우저에서는 복사할 수 없어요. '메일로 문의 작성'을 누르거나 주소(" + MAIL + ")로 직접 보내 주세요.");
+      MV.copy(text).then((ok) => bot(ok ? "문의 내용을 복사했어요. 아직 접수된 것은 아니에요. 메일 앱에 붙여넣어 보내 주셔야 접수돼요.\n받는 메일 주소: " + MAIL
+        : "복사하지 못했어요. '메일로 문의 작성'을 누르거나 주소(" + MAIL + ")로 직접 보내 주세요."));
     } else if (cmd.startsWith("field:")) {
       const f = cmd.slice(6);
       push({ t: "user", s: f === "unknown" ? "아직 모름" : FIELD_NAME[f], auto: true });
@@ -324,9 +292,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
     }
     else if (cmd === "menu") { bot("어떤 분야가 궁금하세요?"); acts(topicButtons()); }
     else if (cmd === "copy") {
-      const done = () => bot("메일 주소를 복사했어요: " + MAIL);
-      if (navigator.clipboard) navigator.clipboard.writeText(MAIL).then(done, () => bot("복사하지 못했어요. 주소를 직접 적어 주세요: " + MAIL));
-      else bot("메일 주소: " + MAIL);
+      MV.copy(MAIL).then((ok) => bot(ok ? "메일 주소를 복사했어요: " + MAIL : "복사하지 못했어요. 주소를 직접 적어 주세요: " + MAIL));
     } else if (cmd.startsWith("topic:")) {
       const id = cmd.slice(6), name = TOPICS.find((t) => t[0] === id)?.[1] || "";
       push({ t: "user", s: name, auto: true });
