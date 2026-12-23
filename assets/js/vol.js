@@ -33,9 +33,9 @@
 
   // 다른 권 보기
   const colors = { 1: "#2f5248", 2: "#6b2a35", 3: "#a85f4d", 4: "#9a7536", 5: "#4a3552" };
-  const others = Object.entries(VOL).filter(([k]) => k !== here);
+  const others = window.MOVIMENTO_ONLY_WEB ? [] : Object.entries(VOL).filter(([k]) => k !== here); // 홈페이지만 보여 주는 동안에는 다른 권이 없습니다
   const band = document.querySelector(".band");
-  if (band) {
+  if (band && others.length) {
     band.insertAdjacentHTML("beforebegin", `
       <section class="vnext" aria-label="${isVol ? "다른 권" : "분야별 안내"}">
         <h2 class="rv"><small>${isVol ? "OTHER VOLUMES" : "ALL VOLUMES"}</small>${isVol ? "다른 권도 펼쳐 보세요" : "분야별로 자세히 보세요"}</h2>

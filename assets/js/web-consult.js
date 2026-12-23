@@ -3,16 +3,16 @@
 (() => {
   const MAIL = "movi261216@gmail.com";
   const faq = [
-    { q: "어떤 홈페이지를 만들 수 있나요?", terms: ["어떤 홈페이지", "어떤 사이트", "제작 종류", "기관 홈페이지", "신규 제작", "사이트 개편"],
-      a: "기관·기업 홈페이지 신규 제작, 기존 홈페이지 개편, 운영·유지관리를 상담할 수 있습니다. 소개, 공지, 자료실, 문의 등 필요한 메뉴는 상담에서 정합니다." },
-    { q: "제작 견적은 어떻게 받나요?", terms: ["견적은 어떻게", "견적 문의", "견적 요청", "제작 비용", "가격", "얼마"],
-      a: "어떤 홈페이지가 필요한지, 방문자가 어떤 일을 할 수 있어야 하는지 알려 주세요. 확인한 범위를 바탕으로 개별 견적을 안내합니다.", href: "#request", label: "상담 요청서 작성" },
+    { q: "어떤 상품을 골라야 하나요?", terms: ["어떤 상품", "어떤 홈페이지", "어떤 사이트", "무엇을 골라", "뭘 골라", "상품 차이", "알리기", "다시 쓰는"],
+      a: "알릴 것이 한 가지이고 연락만 오면 되면 알리기, 소개하고 요청을 받아 처리해야 하면 기본, 예약·로그인·결제 가운데 하나라도 필요하면 다시 쓰는 홈페이지가 맞아요. 정하지 않고 상담을 시작하셔도 됩니다.", href: "#compare", label: "세 가지 견주어 보기" },
+    { q: "견적은 어떻게 받나요?", terms: ["견적은 어떻게", "견적 문의", "견적 요청", "제작 비용", "가격", "얼마"],
+      a: "고른 상품에 더하는 기능과 쪽수를 더해 정해져요. 손님이 무엇을 할 수 있어야 하는지 알려 주시면, 면담에서 범위를 확인한 뒤 견적서로 알려 드립니다.", href: "#cost", label: "비용이 나뉘는 방식 보기" },
     { q: "상담할 때 무엇을 준비하면 되나요?", terms: ["자료 준비", "무엇을 준비", "사진을 준비", "상담 준비", "원고 준비", "준비물"],
       a: "처음 문의할 때는 요청 유형, 원하는 변화, 회신 연락처 한 가지면 됩니다. 기존 사이트나 소개 자료가 있다면 담당자가 범위를 확인할 때 알려 주세요.", href: "#request", label: "상담 요청서 작성" },
     { q: "홈페이지 내용을 직접 바꿀 수 있나요?", terms: ["직접 수정", "내용을 직접", "직접 바꿀", "유지보수", "유지관리", "공지 수정"],
       a: "내용을 직접 편집할지, 자료를 보내 수정 요청할지 상담에서 정할 수 있습니다. 도메인과 백업 같은 기술 관리는 따로 범위를 정합니다." },
-    { q: "문집이나 인쇄물 견적도 볼 수 있나요?", terms: ["문집", "인쇄물", "인쇄 견적", "종이 종류", "제본", "플래카드"],
-      a: "제작 견적에서 품목과 사양을 고르면 사양이 메일 본문에 담깁니다. 메일 앱에서 보내기를 누르면 사양 확인 후 개별 견적을 회신합니다. PDF는 필요 없습니다.", href: "order#order/start", label: "인쇄물 사양 고르기" },
+    { q: "예약이나 결제도 넣을 수 있나요?", terms: ["예약", "결제", "로그인", "회원가입", "카드"],
+      a: "넣을 수 있어요. 예약, 로그인, 카드 결제는 다시 쓰는 홈페이지에 들어 있고, 기본에는 따로 골라 더합니다. 결제 업체 가입비와 수수료는 고객 이름으로 직접 내십니다.", href: "#plans", label: "상품 보기" },
   ];
   const norm = MV.norm;
   const find = (text) => {
@@ -59,7 +59,7 @@
   }
 
   /* 다른 화면에 다녀와도 적던 내용이 남도록, 이 탭을 닫을 때까지만 이 기기에 임시 보관합니다(서버 전송 없음). */
-  const box = MV.keep("mv:webform"), FIELDS = ["category", "goal", "note", "contact", "type", "org", "site", "date", "budget", "notes"];
+  const box = MV.keep("mv:webform"), FIELDS = ["product", "category", "goal", "note", "contact", "type", "kind", "org", "site", "date", "budget", "notes"];
   const save = () => {
     const d = { feat: [...f.querySelectorAll('[name="feat"]:checked')].map((c) => c.value), more: more.open };
     FIELDS.forEach((n) => { d[n] = f[n].value; });
@@ -138,6 +138,15 @@
   let last = null, sent = "";
   function invalidate() { draft.hidden = true; retry.hidden = true; last = null; }
 
+  /* 상품 카드의 '이 상품으로 상담하기': 고른 상품을 요청서에 옮겨 둡니다(한 번 고른 것은 끝까지 따라가게). 요청서로 가는 것은 링크가 합니다. */
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick]");
+    if (!b || ![...f.product.options].some((o) => o.value === b.dataset.pick)) return;
+    f.product.value = b.dataset.pick; invalidate(); save();
+    out.value = "‘" + b.dataset.pick + "’ 상품을 골라 두었어요. 요청서에서 바꾸실 수 있어요.";
+    setTimeout(() => (f.category.value ? f.contact : f.category).focus({ preventScroll: true }), 500);
+  });
+
   if (restore()) out.value = "이 탭에서 적던 내용을 다시 불러왔어요.";
   mail.addEventListener("click", () => { out.value = "메일 앱을 열었습니다. 메일 앱에서 '보내기'를 눌러야 접수됩니다."; });
   addEventListener("mchat:carry", applyCarry); applyCarry();
@@ -201,9 +210,11 @@
     const v = (x) => (x || "").trim();
     const lines = [
       "회신 연락처: " + contact,
+      f.product.value && "가까운 상품: " + f.product.value,
       f.goal.value && "원하는 변화: " + (f.goal.value === "write" ? "직접 적기" : f.goal.value),
       note && "내용: " + note,
       v(f.type.value) && "제작 유형: " + f.type.value,
+      v(f.kind.value) && "하시는 일: " + v(f.kind.value),
       v(f.org.value) && "기관·회사명: " + v(f.org.value),
       v(f.site.value) && "기존 홈페이지 주소: " + v(f.site.value),
       f.date.value && "희망 공개일: " + f.date.value,

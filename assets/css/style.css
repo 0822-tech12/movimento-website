@@ -48,6 +48,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .masthead nav a:not(.btn) { padding: 8px 0; border-bottom: 2px solid transparent; transition: border-color .25s; }
 .masthead nav a:not(.btn):hover, .masthead nav a[aria-current] { border-bottom-color: var(--wine); }
 .masthead nav .btn { padding: 9px 18px; font-size: 14px; }
+.masthead nav a small { display: none; }
 .nav-toggle { display: none; padding: 9px 16px; border: 1px solid var(--rule); border-radius: 4px; background: none; cursor: pointer; }
 
 /* 둘러보기 ↔ 매장 스위치 */
@@ -260,6 +261,8 @@ body:not([data-page="index"]) .wide { margin-top: 34px; border-radius: 20px; }
   }
   body.nav-open .masthead nav { display: flex; }
   .masthead nav a:not(.btn) { padding: 12px 0; }
+  .masthead nav a:not(.btn):has(small) { font-size: 16px; font-weight: 600; }
+  .masthead nav a:not(.btn) small { display: block; margin-top: 1px; font-size: 14px; font-weight: 400; color: #6a5c5f; }
   .masthead nav .btn { margin-top: 12px; }
 }
 @media (max-width: 900px) {

@@ -1,3 +1,16 @@
 # 예전 홈페이지 제작 안내 → 지금 페이지
 /web-production /web 301
 /web-production.html /web 301
+
+# 잠시 숨김(2026-12-24): 지금은 홈페이지 제작만 보여 줍니다. 문집·교재, 인쇄, 행사, 인쇄 견적, 매장 주소는 아래로 돌려보냅니다.
+# 화면 파일은 그대로 있습니다. 다시 보이게 하려면 아래 줄을 지우고 assets/js/site.js의 ONLY_WEB을 false로 바꿉니다.
+/books / 302
+/books.html / 302
+/print / 302
+/print.html / 302
+/events / 302
+/events.html / 302
+/order /contact 302
+/order.html /contact 302
+/store /web 302
+/store.html /web 302
