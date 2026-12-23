@@ -6,7 +6,7 @@ const COMPANY = {
   대표자: "강호진",
   사업자등록번호: "795-88-03985",
   주소: "인천광역시 부평구 동암산로 63-6, B층 102호(십정동)",
-  전화: "",
+  전화: "010-2419-0899",
   이메일: "movi261216@gmail.com",
   카카오톡: "",
 };
@@ -77,7 +77,7 @@ const COMPANY = {
     : `<a class="fab" href="${here === "web" ? "#request" : "web#request"}">홈페이지 상담</a>`;
   const val = (k) => COMPANY[k] ? COMPANY[k].replace(/</g, "&lt;") : "";
   const rows = [["펴낸 곳", "모비멘토 주식회사"], ["대표자", val("대표자")], ["사업자등록번호", val("사업자등록번호")],
-    ["주소", val("주소"), "주소를"], ["전화", val("전화"), "전화번호를"], ["이메일", val("이메일") && `<a href="mailto:${val("이메일")}">${val("이메일")}</a>`, "이메일을"], ["카카오톡", val("카카오톡")]];
+    ["주소", val("주소"), "주소를"], ["전화", val("전화") && `<a href="tel:${val("전화").replace(/\D/g, "")}">${val("전화")}</a>`, "전화번호를"], ["이메일", val("이메일") && `<a href="mailto:${val("이메일")}">${val("이메일")}</a>`, "이메일을"], ["카카오톡", val("카카오톡")]];
   document.body.insertAdjacentHTML("beforeend", `
     <footer class="colophon">
       <div class="colophon-in">
