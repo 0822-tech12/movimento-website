@@ -20,10 +20,9 @@
     setTimeout(() => { btn.textContent = btn.dataset.was; delete btn.dataset.was; btn.style.minWidth = ""; btn.classList.remove("is-done"); }, 1800);
   };
   const copy = async (btn, text, what, source) => {
-    try {
-      await navigator.clipboard.writeText(text);
+    if (await MV.copy(text)) {
       say(btn, "복사됨"); live.textContent = what + " 복사했습니다.";
-    } catch (_) {
+    } else {
       if (source) getSelection().selectAllChildren(source); // 복사가 막힌 브라우저에서는 글자를 선택해 둠
       say(btn, source ? "선택됨" : "복사 안 됨"); live.textContent = source ? what + " 선택해 두었습니다. 직접 복사해 주세요." : "복사하지 못했습니다.";
     }

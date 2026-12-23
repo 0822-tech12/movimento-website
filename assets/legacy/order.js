@@ -654,14 +654,8 @@
     const rows = lines.map(line => Array.isArray(line) ? line.label + ": " + line.join(" / ") : line);
     const full = head + rows.join("\n") + tail;
     const more = "\n…(길어서 일부만 담았습니다. 전체 내용은 '내용 복사'로 붙여넣어 주세요.)";
-    let core = rows.join("\n"), cut = false;
-    const make = () => "mailto:movi261216@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(head + core + (cut ? more : "") + tail);
-    while (make().length > 2000 && core.length > 40) {
-      const at = core.lastIndexOf("\n", Math.floor(core.length * .85));
-      core = core.slice(0, at > 0 ? at : Math.floor(core.length * .85));
-      cut = true;
-    }
-    return { href: make(), cut, full };
+    const { href, cut } = MV.fit(MV.mailto("movi261216@gmail.com"), subject, head + rows.join("\n"), { max: 2000, tail: more, end: tail });
+    return { href, cut, full };
   }
   function reviewButton(busy) {
     return `<button type="button" class="mo-outline" data-review-sheet aria-haspopup="dialog" ${busy ? "disabled" : ""}>제작 사양서 인쇄·PDF</button>`;
@@ -720,8 +714,7 @@
           location.href = draft.href;
         };
         dialog.querySelector("[data-copy-mail]").onclick = async () => {
-          try { await navigator.clipboard.writeText(draft.full); note.textContent = "내용을 복사했습니다. 아직 접수된 것은 아닙니다. 평소 쓰시는 메일에 붙여넣어 movi261216@gmail.com으로 보내 주세요."; }
-          catch { note.textContent = "자동 복사가 되지 않았습니다. 아래 내용을 선택해 복사해 주세요."; }
+          note.textContent = await MV.copy(draft.full) ? "내용을 복사했습니다. 아직 접수된 것은 아닙니다. 평소 쓰시는 메일에 붙여넣어 movi261216@gmail.com으로 보내 주세요." : "자동 복사가 되지 않았습니다. 아래 내용을 선택해 복사해 주세요.";
         };
       }
       dialog.addEventListener("close", () => {
@@ -801,10 +794,9 @@
       shell.querySelector("[data-open-order]").onclick = () => prepareLookup(d.record.id, d.key);
       shell.querySelector("[data-copy]").onclick = async () => {
         const feedback = shell.querySelector("[data-copy-status]");
-        try {
-          await navigator.clipboard.writeText("모비멘토 주문번호 " + d.record.id + "\n조회키 " + d.key);
+        if (await MV.copy("모비멘토 주문번호 " + d.record.id + "\n조회키 " + d.key)) {
           feedback.textContent = "주문번호와 조회키를 복사했습니다.";
-        } catch {
+        } else {
           const selection = getSelection(), range = document.createRange();
           range.selectNodeContents(shell.querySelector(".mo-credentials"));
           selection.removeAllRanges(); selection.addRange(range);

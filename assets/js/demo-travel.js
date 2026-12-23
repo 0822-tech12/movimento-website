@@ -127,7 +127,7 @@
     if (b.dataset.design) { design = b.dataset.design; render(); return; }
     if (b.hasAttribute("data-dm-consult")) {
       const name = "가상 제작 견본 · 여행사 (" + (design === "a" ? "시안 A 상품 둘러보기" : "시안 B 출발일 일정") + ")";
-      try { sessionStorage.setItem("mv:from", JSON.stringify({ sample: name })); } catch (_) {}
+      MV.keep("mv:from").save({ sample: name });
       return;
     }
     const act = b.dataset.dm, msg = check();

@@ -66,7 +66,7 @@
   /* 홈페이지 상담으로 갈 때는 본 견본 이름을 탭 임시 저장으로 넘깁니다(주소에 싣지 않음, 받으면 바로 지움). */
   const hand = (href, name) => {
     if (!/web#request$/.test(href)) return;
-    try { sessionStorage.setItem("mv:from", JSON.stringify({ sample: name })); } catch (_) {}
+    MV.keep("mv:from").save({ sample: name });
     if (document.getElementById("cform")) setTimeout(() => dispatchEvent(new Event("mv:from")), 0);
   };
   const visible = () => [...document.querySelectorAll(".samples .gal figure:not([hidden]) img")];

@@ -54,22 +54,19 @@ const COMPANY = {
   };
   const aim = () => { if (here !== "store") { const s = spot(); toStore.href = "store" + (s ? "#" + s : ""); } };
   ["pointerdown", "focus", "click"].forEach((ev) => toStore.addEventListener(ev, aim));
+  const look = MV.keep("mv:look");
   box.addEventListener("click", (e) => {
     const a = e.target.closest("a"); if (!a || !side || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (a === toStore && side === "look") { try { sessionStorage.setItem("mv:look", location.pathname); } catch (_) {} }
+    if (a === toStore && side === "look") { look.save(location.pathname); }
     box.dataset.on = a === toStore ? "store" : "look"; // 다음 화면이 뜨는 동안 손잡이가 먼저 움직입니다
   });
   addEventListener("pageshow", (e) => { if (e.persisted && side) box.dataset.on = side; });
   if (side === "look") document.addEventListener("click", (e) => {
-    if (e.target.closest?.('main a[href^="store#"], .lb a[href^="store#"], .gd a[href^="store"]')) { try { sessionStorage.setItem("mv:look", location.pathname); } catch (_) {} }
+    if (e.target.closest?.('main a[href^="store#"], .lb a[href^="store#"], .gd a[href^="store"]')) look.save(location.pathname);
   });
 
   /* 키보드 사용자: 메뉴를 건너뛰고 본문으로 (주소는 바꾸지 않습니다) */
-  document.querySelector(".skip").addEventListener("click", (e) => {
-    const m = document.querySelector("main");
-    e.preventDefault();
-    if (m) { m.tabIndex = -1; m.focus({ preventScroll: true }); m.scrollIntoView({ block: "start" }); }
-  });
+  MV.skip(document.querySelector(".skip"));
 
   /* 폰·태블릿 하단 버튼: 인쇄 분야 페이지에서는 견적, 그 밖에는 홈페이지 상담 */
   const fabLink = ["books", "print", "events"].includes(here)
@@ -105,39 +102,13 @@ const COMPANY = {
   }
 
   /* 입력 중에는(폰·태블릿) 고정 버튼이 입력칸과 초안 버튼을 가리지 않게 잠시 숨깁니다. */
-  const typing = (e) => { const t = e.target; return t && t.matches && t.matches("main input:not([type=checkbox]):not([type=radio]), main textarea, main select"); };
-  document.addEventListener("focusin", (e) => { if (typing(e)) document.body.classList.add("is-typing"); });
-  document.addEventListener("focusout", (e) => { if (typing(e)) document.body.classList.remove("is-typing"); });
+  MV.typing("main input:not([type=checkbox]):not([type=radio]), main textarea, main select");
 
-  const toggle = document.querySelector(".nav-toggle");
-  const set = (on) => {
-    document.body.classList.toggle("nav-open", on);
-    toggle.setAttribute("aria-expanded", on);
-    toggle.textContent = on ? "닫기" : "메뉴";
-  };
-  toggle.addEventListener("click", () => set(!document.body.classList.contains("nav-open")));
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) { set(false); toggle.focus(); } });
   /* 메뉴 바깥을 누르거나 창이 넓어지면 닫힙니다. */
-  document.querySelector(".nav-veil").addEventListener("click", () => set(false));
-  matchMedia("(min-width: 1181px)").addEventListener("change", (e) => e.matches && set(false));
+  MV.menu({ button: document.querySelector(".nav-toggle"), veil: document.querySelector(".nav-veil") });
 
   /* 한꺼번에 나타나는 것들은 위에서 아래로, 왼쪽에서 오른쪽으로 차례로 (움직임 줄이기 설정에서는 바로) */
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const seen = !("IntersectionObserver" in window) ? null : new IntersectionObserver((list) => list.filter((e) => e.isIntersecting)
-    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
-    .forEach((e, i) => {
-      seen.unobserve(e.target);
-      if (i && !calm) {
-        const d = Math.min(i, 6) * 70;
-        e.target.style.transitionDelay = d + "ms";
-        setTimeout(() => e.target.style.removeProperty("transition-delay"), d + 1600);
-      }
-      e.target.classList.add("in");
-    }), { rootMargin: "0px 0px -6% 0px" });
-  document.querySelectorAll(".rv").forEach((el) => (seen ? seen.observe(el) : el.classList.add("in")));
-  /* 안전장치: 화면 효과가 동작하지 않아도 내용이 투명하게 남지 않도록, 이미 화면에 닿았어야 할 것은 잠시 뒤 보이게 합니다.
-     (화면 아래쪽의 것까지 한꺼번에 보이게 하면 스크롤할 때의 나타나는 효과가 사라지므로 아래쪽은 그대로 둡니다.) */
-  setTimeout(() => document.querySelectorAll(".rv:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); }), 4000);
+  MV.reveal(".rv");
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
   const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=9" });
@@ -146,7 +117,7 @@ const COMPANY = {
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
   document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
   /* 구석의 손길(복사, 가름끈, 종이 출력 등): 실패해도 나머지에 영향 없음 */
-  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=4" }));
-  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=8" }));
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=5" }));
+  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=9" }));
   document.body.append(faq);
 })();

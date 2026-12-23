@@ -44,9 +44,9 @@
           r: "지난 행사의 사진·자료를 행사별로 쌓아 두는 기록 게시판을 둡니다. 담당자가 직접 올리면 관리 화면(B안) 범위예요." },
       ] },
   ];
-  const KEY = "mv:offers";
-  const decided = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "{}"); } catch (_) { return {}; } };
-  const decide = (id, v) => { try { const d = decided(); d[id] = v; sessionStorage.setItem(KEY, JSON.stringify(d)); } catch (_) {} };
+  const kept = MV.keep("mv:offers");
+  const decided = () => kept.load() || {};
+  const decide = (id, v) => kept.save({ ...decided(), [id]: v });
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let cur = null, ans = null;
 

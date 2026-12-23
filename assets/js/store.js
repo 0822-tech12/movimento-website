@@ -132,7 +132,7 @@ const DIY = { essay: D_BOOK, photo: D_BOOK, memorial: D_BOOK, workbook: D_BOOK, 
 };
 /* 함께 고를 수 없는 것과 알아 둘 것 */
 const HIDE = { end: (v) => v.binding === '중철', foil: (v, id) => D_BOOK === DIY[id] && (v.coat !== '무광' || /^(스프링|와이어링)/.test(v.binding)), face: (v, id) => id === 'sticker' && v.use === '물에 닿는 곳', area: (v, id) => id === 'envelope' && v.color !== '컬러' };
-const NOTE = (v, q, p) => (p.min && q && q < p.min ? `${p.name}${neun(p.name)} ${p.min}${p.unit}부터 만들 수 있어요.` : /^양장/.test(v.binding) && (!q || q < 500) ? '양장은 500부부터 만들 수 있어요.' : v.binding === '미싱' ? '미싱은 24~200쪽, 4의 배수로 만들어요.' : v.area === '봉투 전체' && (!q || q < 500) ? '봉투 전체에 색을 넣으려면 500매부터 만들 수 있어요.' : p.id === 'envelope' && v.color === '군청 한 색' && (!q || q < 200) ? '군청 한 색은 200매부터 만들 수 있어요.' : '');
+const NOTE = (v, q, p) => (p.min && q && q < p.min ? `${p.name}${MV.josa(p.name, '은', '는')} ${p.min}${p.unit}부터 만들 수 있어요.` : /^양장/.test(v.binding) && (!q || q < 500) ? '양장은 500부부터 만들 수 있어요.' : v.binding === '미싱' ? '미싱은 24~200쪽, 4의 배수로 만들어요.' : v.area === '봉투 전체' && (!q || q < 500) ? '봉투 전체에 색을 넣으려면 500매부터 만들 수 있어요.' : p.id === 'envelope' && v.color === '군청 한 색' && (!q || q < 200) ? '군청 한 색은 200매부터 만들 수 있어요.' : '');
 const noteOf = (c) => { const p = by(c.id); return p.unit && full(p.id) ? NOTE(values(p, c.k, c.s, c.o), +c.q, p) : ''; }; // 주문함에서 수량을 바꿀 때도 같은 안내
 const full = (id) => id in DIY;
 /* 바탕 구성 + 상황에서 다른 점 + 손님이 바꾼 것. raw면 지금은 숨는 칸의 값도 그대로 둡니다(다시 나타날 때 기본값이 골라져 있게). */
@@ -172,9 +172,8 @@ const KITS = [
 const FRONT = { kit: 'grad', title: '졸업식, 한 번에 준비하세요', img: 'grad', alt: '졸업을 축하하는 현수막이 걸린 무대 견본' }; // 철마다 바꾸는 자리: 홈페이지 바로 다음
 /* 손님이 준비하면(상품의 prep) 모비멘토가 맡는 일 */
 const DO = { web: '화면 구성과 디자인, 휴대폰 화면, 공개 전 점검', 'web-care': '정해 둔 범위 안에서 바뀐 내용 반영', book: '시안, 인쇄, 제본. 표지 디자인과 편집도 맡길 수 있어요', event: '문구 배치와 디자인, 시안, 인쇄. 여러 가지를 담으면 디자인을 맞춰요', promo: '문구 배치와 디자인, 시안, 인쇄', office: '시안, 인쇄, 마감', bind: '표지와 제본', calendar: '달마다 사진 배치와 디자인, 시안, 인쇄, 제본', envelope: '문구 배치와 디자인, 시안, 제작', sticker: '디자인, 시안, 제작', menu: '메뉴 배치와 디자인, 시안, 인쇄, 마감' };
-const DAY = '일월화수목금토';
 const isWeb = (p) => p.g === 'web'; // 홈페이지는 면담으로 범위를 정한 뒤에 견적을 드립니다
-const MAIL = 'movi261216@gmail.com', KEEP = 'mv:cart', LATER = 'mv:saved', FROM = 'mv:look';
+const MAIL = 'movi261216@gmail.com', TAIL = '\n…(길어서 일부만 담았습니다. ‘내용 복사’로 전체를 붙여 넣어 주세요.)';
 /* 분류마다 이어지는 둘러보기 화면. 스위치를 누르면 보던 분야 그대로 옮겨 갑니다. */
 const LOOK = { all: './', book: 'books', event: 'events', promo: 'print#promo', office: 'print#cards', web: 'web' };
 /* 주소 뒤의 말: #book 은 매대, #essay 는 상품, #workbook/원링 은 하나를 골라 둔 상품, #essay.rec.30.2 는 손님이 보낸 구성 */
@@ -191,21 +190,18 @@ const first = tab;
 
 /* 담은 것은 이 탭에 두고, 상품과 구성만 다음에 이어 보도록 이 브라우저에 30일 둡니다(서버 전송 없음). 연락처, 이름, 손님이 직접 적은 글은 30일 쪽에 남기지 않습니다. */
 const askFor = (name) => { const id = 'ask-' + name; if (!by(id)) P.push({ id, g: 'ask', name, img: ['print-set'], t: [{ k: 'rec', name: '', spec: ['만들 수 있는지 확인 요청'] }], unit: '개', also: [] }); return id; };
-const slim = (c) => { const { memo, ...o } = c.o || {}; return { id: c.id, k: c.k, q: c.q, s: c.s, o }; }, sign = (c) => c.id + c.k + JSON.stringify(slim(c).o);
+const noMemo = (c) => { const { memo, ...o } = c.o || {}; return o; }, sign = (c) => c.id + c.k + JSON.stringify(noMemo(c)), many = (p, q) => (p.unit && +q > 0 ? Math.min(+q, 999999) : '');
+const box = MV.cart({ key: 'mv:cart', later: 'mv:saved', days: 30, max: 40,
+  revive(c) {
+    if (c.id.startsWith('ask-')) askFor(c.id.slice(4, 44));
+    const p = by(c.id); return p?.t.some((t) => t.k === c.k) ? { id: c.id, k: c.k, q: many(p, c.q), s: SCENES[c.id]?.[c.s] ? +c.s : -1, o: clean(p, c.o) } : null;
+  },
+  slim: (c) => (by(c.id).g === 'ask' ? null : { id: c.id, k: c.k, q: c.q, s: c.s, o: noMemo(c) }), same: (a, b) => sign(a) === sign(b), code: (c) => pack(c),
+  decode(x) { const [id, k, q, s, m] = x.split('.'), p = by(id); return p && p.g !== 'ask' && p.t.some((t) => t.k === k) ? { id, k, q: many(p, q), s: SCENES[id][s - 1] ? s - 1 : -1, o: unpack(id, m) } : null; },
+});
 let prev = []; // 지난번에 담아 두고 아직 이어 담지 않은 것
-const keep = () => {
-  prev = prev.filter((x) => !cart.some((c) => sign(c) === sign(x)));
-  const L = [...cart.filter((c) => by(c.id).g !== 'ask').map(slim), ...prev].slice(0, 40);
-  try { sessionStorage.setItem(KEEP, JSON.stringify(cart)); } catch (_) {}
-  try { if (L.length) localStorage.setItem(LATER, JSON.stringify({ t: Date.now(), L })); else localStorage.removeItem(LATER); } catch (_) {}
-};
-const take = (old, to) => { if (Array.isArray(old)) old.forEach((c) => {
-  if (!c || typeof c.id !== 'string') return;
-  if (c.id.startsWith('ask-')) askFor(c.id.slice(4, 44));
-  if (by(c.id)?.t.some((t) => t.k === c.k)) to.push({ id: c.id, k: c.k, q: +c.q > 0 ? Math.min(+c.q, 999999) : '', s: SCENES[c.id]?.[c.s] ? +c.s : -1, o: clean(by(c.id), c.o) });
-}); };
-try { take(JSON.parse(sessionStorage.getItem(KEEP) || '[]'), cart); } catch (_) {}
-try { const d = JSON.parse(localStorage.getItem(LATER) || '{}'); if (Date.now() - d.t < 30 * 864e5) take(d.L, prev); } catch (_) {}
+const keep = () => { prev = box.save(cart, prev); };
+({ items: cart, prev } = box.load());
 
 const img = (n, alt = '') => `<img src="${SRC(n)}" alt="${esc(alt)}" loading="lazy">`;
 const pic = (p) => `<button type="button" class="s-pic${p.set ? ' s-trio' + (/grad|scene/.test(p.img[0]) ? ' s-wide' : '') : ''}" data-see="${p.id}" aria-label="${esc(p.name)} 자세히 보기">${(p.set ? p.img : p.img.slice(0, 1)).map((n) => img(n)).join('')}</button>`;
@@ -226,28 +222,21 @@ function kitSync(box) {
 }
 const kitChips = (list, label) => `<nav class="s-for" aria-label="${label}"><b>${label}</b><div>${list.map((k) => `<button type="button" data-open-kit="${k.id}">${esc(k.name)}</button>`).join('')}</div></nav>`;
 const feature = () => `<section class="s-shelf s-feat"><img src="${SRC(FRONT.img)}" alt="${esc(FRONT.alt)}">${kitBody(kitOf(FRONT.kit), 'h2', FRONT.title)}</section>`;
-const flat = (s) => s.toLowerCase().replace(/[\s·]/g, '');
-/* 찾기: '명함 100장 제작'처럼 수량과 군말이 섞여도 물건 이름으로 찾고, 다 맞는 것이 없으면 하나라도 맞는 것을 보여 줍니다. */
-const FILL = /^(\d+(장|매|부|권|명|개|벌|쪽|페이지)?|제작|만들기|만들어|주문|인쇄|인쇄물|견적|가격|비용)$/;
+/* 찾기: 다 맞는 것이 없으면 하나라도 맞는 것을 보여 줍니다. */
 function search(q) {
-  const all = q.trim().split(/\s+/).map(flat).filter(Boolean), core = all.filter((w) => !FILL.test(w)), ws = core.length ? core : all;
-  const text = (p) => flat([p.name, p.say, p.fit, p.facts.join(), WORDS[p.id], HEAD[p.g][0], isWeb(p) ? '' : '인쇄물'].join()), kitText = (k) => flat(k.name + k.w), goods = P.filter((p) => p.g !== 'ask');
-  const pick = (L, f, how) => L.filter((x) => { const t = f(x); return ws[how]((w) => (how === 'every' && f === text || w.length > 1) && t.includes(w)); });
-  const kits = pick(KITS, kitText, 'every'); let hit = pick(goods, text, 'every');
+  const s = MV.search(q), text = (p) => [p.name, p.say, p.fit, p.facts.join(), WORDS[p.id], HEAD[p.g][0], isWeb(p) ? '' : '인쇄물'].join(), goods = P.filter((p) => p.g !== 'ask');
+  const kits = s.every(KITS, (k) => k.name + k.w); let hit = s.every(goods, text);
   if (!hit.length && kits.length) hit = goods.filter((p) => kits.some((k) => k.items.some(([id]) => id === p.id)));
-  if (!hit.length && ws.length > 1) hit = pick(goods, text, 'some');
-  const named = (p) => ws.some((w) => flat(p.name).includes(w)); // 이름이 맞는 것을 앞에
-  return { kits, hit: [...hit.filter(named), ...hit.filter((p) => !named(p))] };
+  if (!hit.length && s.words.length > 1) hit = s.some(goods, text);
+  return { kits, hit: s.first(hit, (p) => p.name) };
 }
-/* 받침에 맞는 말: 봉투는, 달력은 */
-const neun = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c < 0 || c > 11171 ? '은(는)' : c % 28 ? '은' : '는'; };
 
 function draw() {
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button type="button" data-tab="${k}" aria-pressed="${!find && tab === k}">${n}</button>`).join('');
   let h;
   if (find) {
     const { kits, hit } = search(find);
-    h = (kits.length ? kitChips(kits, '한 번에 준비하기') : '') + (hit.length ? shelf('h1', `‘${find.trim()}’에 필요한 것 ${hit.length}가지`, '', hit) : `<div class="s-none"><h1>‘${esc(find.trim())}’${neun(find.trim())} 매대에 없어요</h1><p>비슷한 것을 만들 수 있는지 확인해 드릴게요.</p><p style="margin-top:14px"><button type="button" class="s-btn s-p" data-ask>이 말로 물어보기</button></p></div>`);
+    h = (kits.length ? kitChips(kits, '한 번에 준비하기') : '') + (hit.length ? shelf('h1', `‘${find.trim()}’에 필요한 것 ${hit.length}가지`, '', hit) : `<div class="s-none"><h1>‘${esc(find.trim())}’${MV.josa(find.trim(), '은', '는')} 매대에 없어요</h1><p>비슷한 것을 만들 수 있는지 확인해 드릴게요.</p><p style="margin-top:14px"><button type="button" class="s-btn s-p" data-ask>이 말로 물어보기</button></p></div>`);
   } else if (tab === 'all') h = kitChips(KITS, '무엇을 준비하세요?') + TABS.slice(1).map(([k], i) => shelf(i ? 'h2' : 'h1', ...HEAD[k], P.filter((p) => p.g === k), LOOK[k]) + (i ? '' : feature())).join(''); // 맨 앞은 홈페이지, 그다음이 철마다 바꾸는 줄
   else h = shelf('h1', ...HEAD[tab], P.filter((p) => p.g === tab), LOOK[tab]);
   if (!find && prev.length) h = `<div class="s-prev"><p><b>담아 두신 것이 ${prev.length}가지 있어요</b> ${esc(prev.slice(0, 2).map((c) => by(c.id).name).join(', '))}${prev.length > 2 ? ` 외 ${prev.length - 2}가지` : ''}</p><button type="button" class="s-btn s-p" data-prev="go">이어서 보기</button><button type="button" class="s-btn" data-prev="no">지우기</button></div>` + h;
@@ -260,15 +249,14 @@ function bar() {
   document.body.classList.toggle('s-busy', !b.hidden || !$('#toast').hidden);
   b.innerHTML = cmp.map((id) => img(by(id).img[0], by(id).name)).join('') + `<button type="button" class="s-btn" data-open="compare" ${cmp.length < 2 ? 'disabled' : ''}>${cmp.length < 2 ? '하나 더 고르세요' : cmp.length + '개 비교하기'}</button><button type="button" class="s-x" data-cmpx aria-label="비교 비우기">✕</button>`;
 }
-/* 창을 열 때 방문 기록을 한 칸 만들어, 휴대폰의 '뒤로'가 매장을 떠나지 않고 창만 닫게 합니다. 다른 화면에서 상품으로 바로 온 때는 만들지 않아, 뒤로 가면 보던 화면입니다. */
-let ready = false, going = false; // going: 만든 기록을 되돌리는 중
+/* 창은 모듈이 맡고, 여기서는 상품 창의 주소만 챙깁니다. 닫으면 주소도 보던 매대로 돌아옵니다. */
 const place = (hash) => history.replaceState(history.state, '', location.pathname + location.search + hash), home = () => (tab === 'all' ? '' : '#' + tab);
-function mark(id) {
-  if (id !== 'detail' && wanted()) place(home());
-  history.scrollRestoration = 'manual'; history.pushState({ mv: 1 }, ''); history.scrollRestoration = 'auto'; // 되돌아올 때 화면이 움직이지 않게
-}
-const show = (id) => { const d = $('#' + id); if (!d.open) d.showModal(); d.scrollTop = 0; if (ready && !going && !history.state?.mv) mark(id); };
-const shut = () => root.querySelectorAll('dialog[open]').forEach((d) => d.close());
+const W = MV.windows(root, {
+  before: (d) => { if (d.id !== 'detail' && wanted()) place(home()); }, closed: () => { if (!$('#detail').open && wanted()) place(home()); },
+  stay: () => !!wanted(), // 다른 상품 주소로 바뀐 것이면 hashchange 가 창을 바꿉니다
+  reopened: (d) => { if (d.id === 'detail' && cur.at < 0) place('#' + cur.p.id); },
+});
+const show = (id) => W.show($('#' + id)), { shut } = W;
 const qtyBox = (v, p, key) => p.unit ? `<div class="s-qty" data-q="${key}"><button type="button" data-step="-1" aria-label="줄이기">−</button><input inputmode="numeric" value="${v || ''}" placeholder="아직 몰라요" aria-label="${esc(p.name)} 수량"><button type="button" data-step="1" aria-label="늘리기">+</button><span>${p.unit}</span></div>` : '';
 
 /* 수량을 한 번에 넣는 단추. 상품마다 다른 것만 적고 나머지는 책 기준입니다. */
@@ -382,7 +370,7 @@ function bag() {
   $('#cart').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-bag"><h2>주문함${cart.length ? ' ' + cart.length + '가지' : ''}</h2>` + (cart.length ? `${group('견적 요청', '수량이 정해지면 견적을 드려요.', quote)}${group('면담 먼저', '면담으로 화면과 범위를 정한 뒤 견적을 드려요.', meet)}
   ${meet.length ? field('meet', '면담하기 좋은 날과 시간', '선택', 'placeholder="예: 다음 주 화·목 오후" autocomplete="off"') : ''}
   ${old ? field('site', '지금 쓰는 홈페이지 주소', '선택', 'inputmode="url" autocomplete="url"') : ''}
-  ${field('date', '언제까지 필요하세요?', '모르면 비워 두세요', `type="date" min="${today()}"`)}
+  ${field('date', '언제까지 필요하세요?', '모르면 비워 두세요', `type="date" min="${MV.today()}"`)}
   ${meet.length ? tel : ''}
   <details class="s-more2" ${more ? 'open' : ''}><summary>더 알려 주기 <small>${meet.length ? '' : '전화, '}예산, 이름 · 선택</small></summary>${meet.length ? '' : tel}
   ${field('budget', '생각하신 예산', '선택', 'placeholder="적어 주시면 그 안에서 맞춰 볼게요" autocomplete="off"')}
@@ -392,14 +380,12 @@ function bag() {
   <div id="ask2" hidden><h3 tabindex="-1">${TOUCH ? '메일 앱에서 ‘보내기’를 눌러 주세요' : '어느 메일로 보낼까요?'}</h3><p>${TOUCH ? '그래야 접수돼요. 메일 앱이 열리지 않으면 골라 주세요.' : '메일에서 ‘보내기’까지 눌러야 접수돼요.'}</p><div class="s-ways"><button type="button" class="s-btn" data-by="naver">네이버 메일</button><button type="button" class="s-btn" data-by="gmail">Gmail</button><button type="button" class="s-btn" data-by="app">메일 앱</button></div><div class="s-steps" role="list" hidden><div role="listitem">본문에 붙여 넣으세요. 내용은 복사해 두었어요. <a class="s-btn" href="https://mail.naver.com" target="_blank" rel="noopener">네이버 메일 열기</a></div><div role="listitem">받는 사람에 주소를 넣고 보내세요. <button type="button" class="s-btn" data-addr>주소 복사</button><small>${MAIL}</small></div></div><output></output><p class="s-self"><button type="button" data-copy>내용 복사</button><button type="button" data-file>파일 저장</button></p></div></div>` : `<div class="s-empty"><p>아직 담은 것이 없어요.</p><p style="margin-top:14px"><button type="button" class="s-btn" data-x>매대로 가기</button></p></div>`) + '</div>';
   show('cart');
 }
-const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); };
-const dayText = () => { const d = form.date && new Date(form.date + 'T00:00'); return d ? `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAY[d.getDay()]})` : ''; };
 const count = (c, p) => (p.unit ? (c.q ? c.q + p.unit : '수량 미정') : '');
 /* 윗사람에게 보여 줄 한 장: 담은 것, 받을 날짜, 예산, 준비할 것, 진행 순서. 견적서는 아닙니다. */
 function paper() {
   const { quote, meet } = split(), now = new Date(), row = (k, v) => (v.trim() ? `<div><dt>${k}</dt><dd>${esc(v.trim())}</dd></div>` : '');
   $('#paper').innerHTML = `<header><h1>제작 검토서</h1><table class="s-sign"><tbody><tr><th>담당</th><th>검토</th><th>승인</th></tr><tr><td></td><td></td><td></td></tr></tbody></table></header>
-  <dl>${row('작성일', `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`)}${row('이름·기관', form.who)}${row('받을 날짜', dayText() || '상의해서 정함')}${row('예산', form.budget)}${meet.length ? row('면담 희망', form.meet) : ''}</dl>
+  <dl>${row('작성일', `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`)}${row('이름·기관', form.who)}${row('받을 날짜', MV.dayText(form.date) || '상의해서 정함')}${row('예산', form.budget)}${meet.length ? row('면담 희망', form.meet) : ''}</dl>
   <table><thead><tr><th>품목</th><th>구성</th><th>수량</th><th>견적</th></tr></thead><tbody>${[...quote, ...meet].map(([c]) => { const { p, spec, scene } = line(c); return `<tr><td><b>${esc(p.name)}</b>${scene || p.fit ? `<br>${esc(scene || p.fit)}` : ''}</td><td>${esc(spec)}</td><td>${count(c, p) || '-'}</td><td>${isWeb(p) ? '면담 뒤' : '수량 확인 뒤'}</td></tr>`; }).join('')}</tbody></table>
   <h2>우리가 준비할 것</h2><ul>${[...quote, ...meet].map(([c]) => by(c.id)).filter((p) => p.prep).map((p) => `<li><b>${esc(p.name)}</b>: ${esc(p.prep)}</li>`).join('') || '<li>모비멘토와 상의해서 정함</li>'}</ul>
   <h2>진행 순서</h2><p>${quote.length ? '인쇄물: 견적 확인 → 시안 확인 → 제작' : ''}${quote.length && meet.length ? '<br>' : ''}${meet.length ? '홈페이지: 면담 → 범위 정하기 → 견적 → 시안 확인 → 제작 또는 관리 시작' : ''}</p>
@@ -412,44 +398,32 @@ const letter = (brief, again = !brief) => {
   const { quote, meet } = split(), both = quote.length && meet.length, f = (k, v) => (v.trim() ? `\n${k}: ${v.trim()}` : '');
   const rows = (L) => L.map(([c], n) => { const { p, mine, name, scene, spec } = line(c), why = scene ? '\n   쓰는 자리: ' + scene : '', many = p.unit ? ' / ' + (c.q ? c.q + p.unit : brief ? '수량 미정' : '수량은 상의해서 정함') : ''; return brief ? `${n + 1}. ${p.name}${many}${name ? ' / ' + name : ''}${why}${mine ? '\n   ' + spec : ''}` : `${n + 1}. ${p.name}${many}${why}\n   ${spec}`; }).join('\n');
   return `[모비멘토 ${both ? '견적·면담 요청' : meet.length ? '면담 신청' : '견적 요청'}]\n\n` + (both ? `■ 견적 요청\n${rows(quote)}\n\n■ 면담 먼저\n${rows(meet)}` : rows(quote.length ? quote : meet))
-    + '\n' + (meet.length ? f('면담하기 좋은 때', form.meet) + f('지금 쓰는 홈페이지', form.site) : '') + f('받을 날짜', dayText() || '상의해서 정함') + f('예산', form.budget) + f('전화', form.tel) + f('이름·기관', form.who) + (again && listed().length ? '\n\n같은 구성 다시 열기(다음 주문 때도 쓸 수 있어요)\n' + listUrl() : '');
+    + '\n' + (meet.length ? f('면담하기 좋은 때', form.meet) + f('지금 쓰는 홈페이지', form.site) : '') + f('받을 날짜', MV.dayText(form.date) || '상의해서 정함') + f('예산', form.budget) + f('전화', form.tel) + f('이름·기관', form.who) + (again && listed().length ? '\n\n같은 구성 다시 열기(다음 주문 때도 쓸 수 있어요)\n' + listUrl() : '');
 };
-const listed = () => cart.filter((c) => by(c.id).g !== 'ask').slice(0, 40), listUrl = () => location.origin + location.pathname + '#list=' + listed().map(pack).join(',');
+const listed = () => cart.filter((c) => by(c.id).g !== 'ask').slice(0, 40), listUrl = () => box.url(listed());
 const TOUCH = matchMedia('(pointer: coarse)').matches; // 휴대폰은 메일 앱을 바로 열고, 컴퓨터는 어느 메일을 쓰는지 먼저 묻습니다
 const tell = (t) => { $('#cart .s-send output').value = t; };
 function send() { $('#ask1').hidden = true; $('#ask2').hidden = false; $('#ask2 h3').focus(); if (TOUCH) mail(); }
-/* 새 창을 열기 전에 끝나도록 바로 복사합니다. */
-function clip(t) {
-  const x = Object.assign(document.createElement('textarea'), { value: t, readOnly: true }); x.style.cssText = 'position:fixed;top:0;opacity:0'; $('#cart').append(x); x.select();
-  let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} x.remove(); return ok;
-}
 function by3(w) {
   $('.s-steps').hidden = true; tell('');
   if (w === 'app') return mail();
-  if (!clip(letter())) return tell('자동 복사가 되지 않았어요. ‘파일 저장’을 써 주세요.');
+  if (!MV.copyNow(letter())) return tell('자동 복사가 되지 않았어요. ‘파일 저장’을 써 주세요.');
   if (w === 'naver') { $('.s-steps').hidden = false; $('.s-steps a').focus(); return; }
-  const { sub, body } = draft((s, b) => 'https://mail.google.com/mail/?view=cm&fs=1&to=' + MAIL + '&su=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b), 7000);
-  open('https://mail.google.com/mail/?view=cm&fs=1&to=' + MAIL + '&su=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+  open(draft(MV.gmail(MAIL), 7000).href, '_blank', 'noopener');
   tell('Gmail 쓰기 창을 열었어요. 비어 있으면 붙여 넣으세요. 내용은 복사해 두었어요.');
 }
 /* 메일 주소줄은 길이 제한이 있어, 길면 짧은 판으로, 그래도 길면 잘라서 담습니다. */
 function draft(url, max) {
-  const { quote, meet } = split(), sub = (!meet.length ? '[견적 요청] ' : quote.length ? '[견적·면담 요청] ' : '[면담 신청] ') + by(cart[0].id).name + (cart.length > 1 ? ` 외 ${cart.length - 1}가지` : ''), tail = '\n…(길어서 일부만 담았습니다. ‘내용 복사’로 전체를 붙여 넣어 주세요.)';
-  let body = letter(), cut = false;
-  const mk = () => url(sub, body + (cut ? tail : ''));
-  if (mk().length > max) body = letter(false, false);
-  if (mk().length > max) body = letter(true);
-  while (mk().length > max && body.length > 40) { body = body.slice(0, Math.floor(body.length * .9)); cut = true; }
-  return { sub, body: body + (cut ? tail : ''), cut };
+  const { quote, meet } = split(), sub = (!meet.length ? '[견적 요청] ' : quote.length ? '[견적·면담 요청] ' : '[면담 신청] ') + by(cart[0].id).name + (cart.length > 1 ? ` 외 ${cart.length - 1}가지` : '');
+  return MV.fit(url, sub, [letter(), letter(false, false), letter(true)], { max, tail: TAIL });
 }
 function mail() {
-  const url = (s, b) => 'mailto:' + MAIL + '?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b), { sub, body, cut } = draft(url, 1800);
+  const { href, cut } = draft(MV.mailto(MAIL), 1800);
   tell(cut ? '담은 것이 많아 메일에는 일부만 들어갔어요. ‘내용 복사’로 전체를 붙여 넣어 주세요.' : '메일 앱을 엽니다. 열리지 않으면 내용을 복사해 ' + MAIL + ' 로 보내 주세요.');
-  location.href = url(sub, body);
+  location.href = href;
 }
 async function copy() {
-  try { await navigator.clipboard.writeText(letter()); tell('복사했어요. ' + MAIL + ' 로 보내 주시면 접수됩니다.'); }
-  catch (_) { tell('자동 복사가 되지 않았어요. ‘파일 저장’을 써 주세요.'); }
+  tell(await MV.copy(letter()) ? '복사했어요. ' + MAIL + ' 로 보내 주시면 접수됩니다.' : '자동 복사가 되지 않았어요. ‘파일 저장’을 써 주세요.');
 }
 /* 목록 링크: 상품, 구성, 수량, 상황, 고른 선택지의 번호만 주소 뒤에 붙입니다. 손님이 직접 적은 글과 연락처는 넣지 않습니다. */
 const pack = (c) => { const ax = DIY[c.id]?.[0] || [], m = ax.flatMap((a, i) => { const x = c.o?.[a.key]; if (x === undefined || a.type === 'text') return []; return [i + '-' + (a.type === 'many' ? a.opts.reduce((n, y, j) => n + (x.includes(y) ? 1 << j : 0), 0) : a.type === 'count' ? x : x === NOT ? 'x' : a.opts.indexOf(x))]; }); return [c.id, c.k, c.q || 0, c.s + 1, ...(m.length ? [m.join('_')] : [])].join('.'); };
@@ -457,28 +431,22 @@ function unpack(id, m = '') { const o = {}; m.split('_').forEach((y) => { const 
 async function link() {
   const all = cart.filter((c) => by(c.id).g !== 'ask'), L = listed(), out = $('#linked');
   if (!L.length) { out.value = '직접 적으신 요청은 링크로 보낼 수 없어요. ‘보내기’를 누른 뒤 ‘내용 복사’를 써 주세요.'; return; }
-  try { await navigator.clipboard.writeText(listUrl()); out.value = '링크를 복사했어요. 메신저나 메일에 붙여 넣으세요.' + (all.length > L.length ? ' 링크에는 앞의 40가지까지만 담겨요.' : '') + (all.length < cart.length || L.some((c) => c.o?.memo) ? ' 직접 적으신 글은 빠졌어요.' : ''); }
-  catch (_) { out.value = '자동 복사가 되지 않았어요. ‘보내기’를 누른 뒤 ‘파일 저장’을 써 주세요.'; }
+  out.value = await MV.copy(listUrl()) ? '링크를 복사했어요. 메신저나 메일에 붙여 넣으세요.' + (all.length > L.length ? ' 링크에는 앞의 40가지까지만 담겨요.' : '') + (all.length < cart.length || L.some((c) => c.o?.memo) ? ' 직접 적으신 글은 빠졌어요.' : '') : '자동 복사가 되지 않았어요. ‘보내기’를 누른 뒤 ‘파일 저장’을 써 주세요.';
 }
 /* 상품 창에서 고른 그대로 한 사람에게 보내기 */
 async function share() {
   const out = $('#shared');
-  try { await navigator.clipboard.writeText(location.origin + location.pathname + '#' + pack({ id: cur.p.id, k: cur.k, q: cur.q, s: cur.s, o: cur.o })); out.value = '복사했어요. 받은 분도 같은 구성으로 열려요.' + (cur.o.memo ? ' 직접 적으신 글은 빠졌어요.' : ''); }
-  catch (_) { out.value = '자동 복사가 되지 않았어요. 주소창의 주소를 복사해 주세요.'; }
+  out.value = await MV.copy(location.origin + location.pathname + '#' + pack({ id: cur.p.id, k: cur.k, q: cur.q, s: cur.s, o: cur.o })) ? '복사했어요. 받은 분도 같은 구성으로 열려요.' + (cur.o.memo ? ' 직접 적으신 글은 빠졌어요.' : '') : '자동 복사가 되지 않았어요. 주소창의 주소를 복사해 주세요.';
 }
 const openKit = (k) => { $('#kit').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button>${kitBody(k, 'h2')}`; kitSync($('#kit .s-kit')); show('kit'); };
 /* #kit-grad 처럼 상황 주소로 들어오면 한 번에 담는 창부터 엽니다(안내 창에서 이어짐) */
 const arrive = () => { const k = kitOf(/^#kit-([a-z]+)$/.exec(location.hash)?.[1]); if (k) { place(home()); openKit(k); return true; } const w = wanted(); if (w) see(w.p.id, -1, w); return !!w; };
 function received() {
-  const m = /^#list=([\w.,-]{1,4000})$/.exec(location.hash); if (!m) { if (location.hash.startsWith('#list=')) history.replaceState(null, '', location.pathname + location.search); return; }
-  let n = 0;
-  m[1].split(',').slice(0, 40).forEach((s) => { const [id, k, q, s1, m1] = s.split('.'), p = by(id); if (!p || p.g === 'ask' || !p.t.some((t) => t.k === k)) return; put(id, k, p.unit && +q > 0 ? Math.min(+q, 999999) : '', true, SCENES[id][s1 - 1] ? s1 - 1 : -1, unpack(id, m1)); n++; });
-  history.replaceState(null, '', location.pathname + location.search);
-  if (n) { shut(); bag(); $('#cart h2').insertAdjacentHTML('afterend', '<p class="s-got">전달받은 목록을 담았어요. 바꾸거나 빼도 보낸 분의 목록은 그대로예요.</p>'); }
+  const got = box.read() || []; got.forEach((c) => put(c.id, c.k, c.q, true, c.s, c.o));
+  if (got.length) { shut(); bag(); $('#cart h2').insertAdjacentHTML('afterend', '<p class="s-got">전달받은 목록을 담았어요. 바꾸거나 빼도 보낸 분의 목록은 그대로예요.</p>'); }
 }
 function file() {
-  const u = URL.createObjectURL(new Blob(['\ufeff' + letter()], { type: 'text/plain' }));
-  Object.assign(document.createElement('a'), { href: u, download: '모비멘토_견적요청.txt' }).click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+  MV.file('모비멘토_견적요청.txt', letter());
   tell('파일로 저장했어요. 메일에 붙여 보내 주세요.');
 }
 
@@ -491,7 +459,7 @@ function go(k, push = true) {
 }
 root.addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b) { if (e.target.matches('dialog')) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close(); } return; }
+  if (!b) return;
   const d = b.dataset;
   if (d.tab) { go(d.tab); const t = $(`[data-tab=${tab}]`); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); }
   else if (d.see) see(d.see);
@@ -517,7 +485,7 @@ root.addEventListener('click', (e) => {
   else if (d.del) { cart.splice(+d.del, 1); marks(); bag(); }
   else if ('send' in d) send();
   else if (d.by) by3(d.by);
-  else if ('addr' in d) { if (clip(MAIL)) b.textContent = '주소 복사했어요'; }
+  else if ('addr' in d) { if (MV.copyNow(MAIL)) b.textContent = '주소 복사했어요'; }
   else if ('copy' in d) copy();
   else if ('file' in d) file();
   else if ('paper' in d) paper();
@@ -535,27 +503,15 @@ root.addEventListener('input', (e) => {
   else if (t.closest('.s-ax')) own();
   else if (t.dataset.f) form[t.dataset.f] = t.value;
 });
-addEventListener('hashchange', (e) => { if (location.hash.startsWith('#list=')) return received(); if (new URL(e.newURL).hash === home()) return; shut(); if (fromHash() !== tab) go(fromHash(), false); ready = false; arrive(); ready = true; });
-/* 상품 창을 닫으면 주소도 보던 매대로, 열 때 만든 기록 한 칸도 되돌립니다. */
-root.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', () => {
-  if (!$('#detail').open && wanted()) place(home());
-  if (history.state?.mv && !going && !$('dialog[open]', root)) { going = true; history.back(); }
-}));
-addEventListener('popstate', () => {
-  if (history.state?.mv) return;
-  history.scrollRestoration = 'auto';
-  const late = going && $('dialog[open]', root); going = false; // 되돌리는 사이에 새로 연 창은 그대로 둡니다
-  if (!late) { if (!wanted()) shut(); return; } // 다른 상품 주소로 바뀐 것이면 hashchange 가 창을 바꿉니다
-  mark(late.id); if (late.id === 'detail' && cur.at < 0) place('#' + cur.p.id);
-});
+addEventListener('hashchange', (e) => { if (location.hash.startsWith('#list=')) return received(); if (new URL(e.newURL).hash === home()) return; shut(); if (fromHash() !== tab) go(fromHash(), false); W.quiet(arrive); });
 
 /* 둘러보기에서 넘어왔고 분류를 바꾸지 않았다면, 보던 화면의 보던 자리로 그대로 돌아갑니다. */
 $('[data-look]')?.addEventListener('click', (e) => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || tab !== first) return;
-  let from = ''; try { from = sessionStorage.getItem(FROM) || ''; } catch (_) {}
+  const from = MV.keep('mv:look').load();
   if (from && document.referrer && new URL(document.referrer).pathname === from && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); }
 });
 marks(); draw(); if (!arrive()) received();
-ready = true;
+W.start();
 addEventListener('load', () => { if (cur && $('#detail').open) diff(); }); // 그림 풀이(guide.js)가 나중에 오면 채우기
 })();
