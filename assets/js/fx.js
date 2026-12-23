@@ -30,7 +30,7 @@
     "print-leaflet", "event-program", "scene-event", "book-record", "web-school", "print-survey", "event-poster-concert", "book-workbook", "event-placard",
     "web-bakery", "print-set", "scene-books", "web-corp"];
   const space = $(".dive-space"), STEP = 300;
-  const cards = names.map((name, i) => {
+  const cards = !space ? [] : names.map((name, i) => { // 이 장면이 없는 화면에서는 건너뜁니다
     const img = document.createElement("img");
     img.src = `assets/img/demo/s/${name}.webp`;
     img.alt = "";
@@ -83,9 +83,11 @@
       stageText.style.transform = `translateY(${y * 0.28}px)`;
       stageText.style.opacity = 1 - clamp01(y / (innerHeight * 0.75));
     }
-    const dr = dive.getBoundingClientRect();
-    const diveSeen = dr.bottom > 0 && dr.top < innerHeight, dp = diveAt(progress(dive), dt / 1000, diveSeen);
-    if (diveSeen) drawDive(dp);
+    if (dive) {
+      const dr = dive.getBoundingClientRect();
+      const diveSeen = dr.bottom > 0 && dr.top < innerHeight, dp = diveAt(progress(dive), dt / 1000, diveSeen);
+      if (diveSeen) drawDive(dp);
+    }
     const sr = surge.getBoundingClientRect();
     if (sr.bottom > 0 && sr.top < innerHeight) {
       const skew = Math.max(-5, Math.min(5, speed * -0.12));

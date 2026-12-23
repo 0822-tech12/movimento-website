@@ -2,16 +2,16 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s) => document.querySelector(s);
 
-  /* 작업물 벽: 네 줄, 줄마다 다른 그림과 속도 */
+  /* 작업물 벽: 네 줄, 줄마다 다른 순서와 속도 (홈페이지 견본만) */
   const columns = [
-    [52, ["demo/s/web-learning.webp", "demo/s/book-anthology.webp", "demo/s/scene-event.webp", "demo/s/book-anniversary.webp", "demo/s/print-flyer.webp"]],
-    [66, ["demo/s/web-bakery.webp", "demo/s/event-poster-film.webp", "demo/s/web-corp.webp", "demo/s/print-leaflet.webp", "demo/s/book-record.webp"]],
-    [58, ["demo/s/web-center.webp", "demo/s/book-spread.webp", "demo/s/print-set.webp", "demo/s/event-banner.webp", "demo/s/book-workbook.webp"]],
-    [74, ["demo/s/web-school.webp", "demo/s/book-poetry.webp", "demo/s/event-poster-concert.webp", "demo/s/scene-print.webp", "demo/s/scene-books.webp"]],
+    [52, ["learning", "corp", "bakery", "school", "admin", "center"]],
+    [66, ["bakery", "center", "school", "learning", "corp", "admin"]],
+    [58, ["center", "admin", "learning", "corp", "bakery", "school"]],
+    [74, ["school", "learning", "admin", "bakery", "center", "corp"]],
   ];
   const wall = $(".wall");
   wall.innerHTML = columns.map(([sec, files]) => {
-    const once = files.map((f) => `<img src="assets/img/${f}" alt="">`).join("");
+    const once = files.map((f) => `<img src="assets/img/demo/s/web-${f}.webp" alt="">`).join("");
     return `<div class="strip" style="--t:${sec}s">${once}${once}</div>`;
   }).join("");
 
@@ -24,7 +24,7 @@
 
   /* 문장을 어절로 나누기 */
   const text = $(".say-text");
-  const keys = ["책으로", "종이", "화면을", "모비멘토는"]; /* 순서 유지 */
+  const keys = (text.dataset.keys || "").split(" ").filter(Boolean); /* 힘주어 보일 어절의 첫머리: HTML의 data-keys */
   text.innerHTML = text.textContent.trim().split(/\s+/)
     .map((w) => `<span${keys.some((k) => w.startsWith(k)) ? ' class="key"' : ""}>${w}</span>`).join(" ");
   const words = [...text.children];

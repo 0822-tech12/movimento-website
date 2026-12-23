@@ -215,3 +215,21 @@ html.lenis { scroll-behavior: auto !important; }
   .finale-btn { margin-top: 12px; padding: 6px 6px 6px 22px; gap: 16px; }
   .finale-btn i { width: 40px; height: 40px; }
 }
+
+/* ===== 마지막 장면: 책 대신 화면(태블릿). 앞면은 작은 홈페이지 ===== */
+.tome.is-screen { --d: calc(var(--w) * .06); }
+.is-screen .front, .is-screen .back { border-radius: calc(var(--w) * .07); }
+.is-screen .front { display: block; padding: calc(var(--w) * .04); text-align: left; background: #14080b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 0 0 3px rgba(0, 0, 0, .6); }
+.is-screen .front::before { content: none; }
+.scr { display: flex; flex-direction: column; height: 100%; border-radius: calc(var(--w) * .04); overflow: hidden; background: #f7f2e9; }
+.scr-top { display: flex; align-items: center; gap: calc(var(--w) * .014); padding: calc(var(--w) * .03) calc(var(--w) * .045); background: #ece4d6; }
+.scr-top i { width: calc(var(--w) * .024); aspect-ratio: 1; border-radius: 50%; background: #c9b9a4; }
+.scr-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--w) * .05); text-align: center; background: linear-gradient(145deg, #7d3240, #50161f 70%); }
+.scr-rows { display: grid; gap: calc(var(--w) * .03); padding: calc(var(--w) * .065) calc(var(--w) * .075) 0; }
+.scr-rows i { height: calc(var(--w) * .03); border-radius: 99px; background: #e2d8c8; }
+.scr-rows i:nth-child(2) { width: 82%; }
+.scr-rows i:nth-child(3) { width: 58%; }
+.scr-btn { margin: calc(var(--w) * .06) calc(var(--w) * .075) calc(var(--w) * .075); padding: calc(var(--w) * .036); border-radius: 99px; background: #6b2a35; color: #fff; font-size: calc(var(--w) * .048); font-weight: 700; line-height: 1.2; text-align: center; }
+.is-screen .back { background: linear-gradient(145deg, #2b1519, #12070a); }
+.is-screen .spine, .is-screen .edge { height: calc(var(--h) - var(--w) * .14); background: linear-gradient(90deg, #0d0506, #3a1d22 50%, #0d0506); }
+.is-screen .head, .is-screen .tail { width: calc(var(--w) * .86); background: linear-gradient(0deg, #0d0506, #3a1d22 50%, #0d0506); }

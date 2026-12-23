@@ -3,7 +3,7 @@
 
   /* 관성 스크롤 (라이브러리를 못 불러오면 기본 스크롤로 동작) */
   if (window.Lenis) {
-    const pinned = [".say", ".dive", ".reel", ".gate", ".finale"].map((s) => document.querySelector(s));
+    const pinned = [".say", ".dive", ".reel", ".gate", ".finale"].map((s) => document.querySelector(s)).filter(Boolean);
     /* 휠을 확 굴려도 우르르 지나가지 않게: 앞서 쌓인 거리가 길수록 새로 굴린 만큼을 덜 더함.
        화면에 고정된 연출 구간에서는 조금 더 차분하게. 반대로 굴리면 쌓인 거리를 버리고 바로 돌아섬. */
     const calmWheel = (d) => {
@@ -24,7 +24,7 @@
   const HEAD = 72;
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const ease = (v) => v * v * (3 - 2 * v);
-  const sections = [".say", ".dive", ".reel", ".gate", ".finale"].map((s) => document.querySelector(s));
+  const sections = [".say", ".dive", ".reel", ".gate", ".finale"].map((s) => document.querySelector(s)).filter(Boolean);
   const finale = document.querySelector(".finale");
   const tome = document.querySelector(".tome"), pin = document.querySelector(".finale-pin");
   const glow = document.querySelector(".finale-glow"), btn = document.querySelector(".finale-btn");
