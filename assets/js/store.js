@@ -40,11 +40,11 @@ const P = [
   { id: 'flyer', g: 'promo', name: '전단지', img: ['print-flyer', 'print-set'], say: '앞면은 눈길, 뒷면은 일정과 약도', t: T(D.print.flyer, 'handout'), unit: '매', facts: ['A5·A4', '양면 컬러'], fit: '모집, 개업, 행사 알림', prep: '알릴 내용과 로고', tip: '많이 나눠 줄 때', also: ['poster', 'leaflet'] },
   { id: 'leaflet', g: 'promo', name: '접지 리플렛', img: ['print-leaflet', 'print-set'], say: '접어서 건네면, 펼치며 읽는 소개 자료', t: T(D.print['folded-leaflet'], 'intro'), unit: '매', facts: ['A4 3단', '양면 컬러'], fit: '기관·사업 소개, 시설 안내', prep: '소개 글, 사진, 약도', tip: '설명할 내용이 많을 때', also: ['card', 'web-company'] },
   { id: 'coupon', g: 'promo', name: '쿠폰·적립 카드', img: ['coupon'], say: '다음에 또 올 이유를 손에 쥐여 주는 한 장', t: one('지갑에 들어가는 기본 크기', ['90 × 50 mm', '스노우 250g', '양면'], '떼어 내고 확인하는 쿠폰이면 절취선을 넣을 수 있어요.'), unit: '매', facts: ['지갑에 쏙', '절취선 가능'], fit: '매장, 행사 부스, 개업 안내', prep: '혜택 내용, 쓰는 기간, 로고', tip: '다시 오게 할 때', also: ['flyer', 'menu'] },
-  { id: 'sticker', g: 'promo', name: '스티커', img: ['sticker'], say: '봉투와 상자에 붙이면 그대로 우리 포장', t: one('포장에 붙이는 기본 모양', ['원형', '보통(6cm쯤)', '종이·상자에 붙임', '무광'], '모양과 크기, 붙일 곳을 알려 주시면 맞는 재질을 찾아 드려요.'), unit: '장', ask: 1, facts: ['모양 자유', '확인 후 견적'], fit: '포장, 매장, 행사 기념품', prep: '로고나 그림 파일', tip: '포장을 마무리할 때', also: ['coupon', 'envelope'] },
+  { id: 'sticker', g: 'promo', name: '스티커', img: ['sticker'], say: '봉투와 상자에 붙이면 그대로 우리 포장', t: one('포장에 붙이는 기본 모양', ['원형', '보통(6cm쯤)', '종이·상자에 붙임', '무광'], '실내에서 쓰는 스티커예요. 물이 닿는 곳이면 잘 젖지 않는 재질로 만들어 드려요.'), unit: '장', min: 1, facts: ['1장부터', '모양 자유'], fit: '포장, 매장, 행사 기념품', prep: '로고나 그림 파일', tip: '포장을 마무리할 때', also: ['coupon', 'envelope'] },
   { id: 'survey', g: 'promo', name: '설문지', img: ['print-survey'], say: '적기 편하고 뒷면이 덜 비치는 종이로', t: T(D.print.survey, 'collect'), unit: '부', facts: ['A4', '철하기 선택'], fit: '만족도 조사, 현장 설문', prep: '질문 문항 파일', tip: '손으로 쓰고 걷을 때', also: ['program', 'pad'] },
 
   { id: 'card', g: 'office', name: '명함', img: ['card'], say: '건넬 때 손끝에 남는 빳빳한 종이', t: T(D.print['business-card'], 'work'), unit: '매', q: 100, min: 100, facts: ['100매부터', '금박 가능'], fit: '회사, 매장, 개인', prep: '이름, 직함, 연락처, 로고', tip: '사람을 만나는 일이라면', also: ['leaflet', 'web-company'] },
-  { id: 'envelope', g: 'office', name: '봉투', img: ['envelope'], say: '받는 순간, 누가 보냈는지 바로 알게', t: one('편지와 청구서를 넣는 기본 구성', ['소봉투(편지·청구서)', '한 가지 색'], 'A4 서류를 접지 않고 넣으려면 대봉투를 고르세요.'), unit: '매', ask: 1, facts: ['소봉투·대봉투', '확인 후 견적'], fit: '회사, 학교, 기관 발송', prep: '로고, 주소, 연락처', tip: '우편으로 보낼 것이 있다면', also: ['card', 'pad'] },
+  { id: 'envelope', g: 'office', name: '봉투', img: ['envelope'], say: '받는 순간, 누가 보냈는지 바로 알게', t: one('편지와 청구서를 넣는 기본 구성', ['소봉투(편지·청구서)', '검정 한 색', '앞면 인쇄'], 'A4 서류를 접지 않고 넣으려면 대봉투를 고르세요. 500매부터는 한 장 값이 크게 줄고, 봉투 전체에 색을 넣을 수 있어요.'), unit: '매', min: 10, facts: ['10매부터', '소봉투·대봉투'], fit: '회사, 학교, 기관 발송', prep: '로고, 주소, 연락처', tip: '우편으로 보낼 것이 있다면', also: ['card', 'pad'] },
   { id: 'menu', g: 'office', name: '메뉴판', img: ['menu'], say: '앉자마자 무엇을 고를지 보이게', t: one('테이블에 놓는 기본 구성', ['A4', '한 장', '스노우 300g', '양면', '무광 코팅'], '손이 자주 닿으니 빳빳한 종이에 코팅을 권해요. 메뉴가 많으면 접어서 펼치는 모양도 돼요.'), unit: '장', facts: ['A4·A3', '코팅 가능'], fit: '카페, 식당, 간식 판매', prep: '메뉴 이름과 가격, 사진', tip: '손님이 골라야 할 때', also: ['coupon', 'sticker'] },
   { id: 'calendar', g: 'office', name: '달력', img: ['calendar'], say: '한 해 내내 벽과 책상에 남는 인사', t: one('벽에 거는 기본 구성', ['벽걸이', 'A4', '1월', '보낸 사진으로', '와이어링 제본'], '열두 달을 넘겨 보도록 위쪽을 와이어로 묶어요. 기념일이나 일정을 미리 넣을 수도 있어요.'), unit: '부', facts: ['벽걸이·탁상', '사진 넣기'], fit: '거래처 선물, 학교·기관 배포', prep: '달마다 넣을 사진과 기념일', tip: '일 년 동안 기억되고 싶다면', also: ['diary', 'envelope'] },
   { id: 'diary', g: 'office', name: '6공 다이어리·노트', img: ['diary'], say: '표지 42종에 우리 로고를 새겨서', t: T(D.print['six-ring'], 'gift'), unit: '부', q: 2, min: 2, facts: ['2부부터', '표지 42종'], fit: '기념품, 사내 배포, 선물', prep: '로고 파일', tip: '선물로 나눠 줄 때', also: ['card', 'memorial'] },
@@ -118,7 +118,7 @@ const DIY = { essay: D_BOOK, photo: D_BOOK, memorial: D_BOOK, workbook: D_BOOK, 
   award: [[A('size', '크기', ['A4', 'B5']), A('paper', '종이', ['랑데뷰 210g', '랑데뷰 240g', '스노우 250g']), A('line', '테두리', ['금색 무늬', '단정한 선', '없음']), A('name', '이름', ['한 장씩 다르게', '비워 두고 직접 쓰기']), A('foil', '박', ['없음', '금박']), MEMO], () => ({ size: 'A4', paper: '랑데뷰 240g', line: '금색 무늬', name: '한 장씩 다르게', foil: '없음' })],
   coupon: [[A('size', '크기', ['90 × 50 mm', '150 × 70 mm']), A('paper', '종이', ['스노우 200g', '스노우 250g', '랑데뷰 210g']), A('sides', '인쇄면', SIDES), A('cut', '절취선', ['없음', '한 줄']), MEMO], () => ({ size: '90 × 50 mm', paper: '스노우 250g', sides: '양면', cut: '없음' })],
   sticker: [[A('shape', '모양', ['원형', '사각형', '그림 테두리대로']), A('size', '크기', ['작게(4cm쯤)', '보통(6cm쯤)', '크게(9cm쯤)']), A('use', '붙일 곳', ['종이·상자', '유리·플라스틱', '물에 닿는 곳']), A('face', '표면', ['무광', '유광']), MEMO], () => ({ shape: '원형', size: '보통(6cm쯤)', use: '종이·상자', face: '무광' })],
-  envelope: [[A('kind', '종류', ['소봉투(편지·청구서)', '대봉투(A4 서류)']), A('color', '인쇄', ['한 가지 색', '컬러']), MEMO], () => ({ kind: '소봉투(편지·청구서)', color: '한 가지 색' })],
+  envelope: [[A('kind', '종류', ['소봉투(편지·청구서)', '대봉투(A4 서류)']), A('color', '인쇄', ['검정 한 색', '컬러', '군청 한 색']), A('area', '색 넣을 곳', ['앞면에 로고와 글자', '봉투 전체']), MEMO], () => ({ kind: '소봉투(편지·청구서)', color: '검정 한 색', area: '앞면에 로고와 글자' })],
   menu: [[A('size', '펼친 크기', ['A4', 'A3', 'A5']), A('fold', '모양', ['한 장', '반 접지', '3단 접지']), A('paper', '종이', ['스노우 150g', '스노우 250g', '스노우 300g', '랑데뷰 240g']), A('sides', '인쇄면', SIDES), A('coat', '코팅', COAT), MEMO], () => ({ size: 'A4', fold: '한 장', paper: '스노우 300g', sides: '양면', coat: '무광' })],
   calendar: [[A('kind', '종류', ['벽걸이', '탁상']), A('size', '크기', ['A4', 'A3', 'B5', 'A5']), A('start', '시작하는 달', ['1월', '3월']), A('art', '그림', ['보낸 사진으로', '디자인도 맡기기']), MEMO], () => ({ kind: '벽걸이', size: 'A4', start: '1월', art: '보낸 사진으로' })],
   flyer: [[A('size', '크기', ['A5', 'A4', 'B5', 'A3']), A('paper', '종이', PROMO), A('sides', '인쇄면', SIDES), A('color', '인쇄', COLOR), A('coat', '코팅', COAT), MEMO], sheetOf],
@@ -131,13 +131,13 @@ const DIY = { essay: D_BOOK, photo: D_BOOK, memorial: D_BOOK, workbook: D_BOOK, 
   bind: [[A('binding', '제본', ['원링', '트윈링', '미싱']), A('cover', '표지', ['스노우지 250g', '스노우지 300g', '아트지 200g', '아트지 250g', '아트지 300g', '랑데뷰 240g']), A('coat', '표지 코팅', ['없음', '무광', '유광']), MEMO], (t) => ({ binding: t.v.binding.split(' ')[0], cover: t.v.coverPaper, coat: bare(t.v.coating) })],
 };
 /* 함께 고를 수 없는 것과 알아 둘 것 */
-const HIDE = { end: (v) => v.binding === '중철', foil: (v, id) => D_BOOK === DIY[id] && (v.coat !== '무광' || /^(스프링|와이어링)/.test(v.binding)) };
-const NOTE = (v, q, p) => (p.min && q && q < p.min ? `${p.name}${neun(p.name)} ${p.min}${p.unit}부터 만들 수 있어요.` : /^양장/.test(v.binding) && (!q || q < 500) ? '양장은 500부부터 만들 수 있어요.' : v.binding === '미싱' ? '미싱은 24~200쪽, 4의 배수로 만들어요.' : '');
+const HIDE = { end: (v) => v.binding === '중철', foil: (v, id) => D_BOOK === DIY[id] && (v.coat !== '무광' || /^(스프링|와이어링)/.test(v.binding)), face: (v, id) => id === 'sticker' && v.use === '물에 닿는 곳', area: (v, id) => id === 'envelope' && v.color !== '컬러' };
+const NOTE = (v, q, p) => (p.min && q && q < p.min ? `${p.name}${neun(p.name)} ${p.min}${p.unit}부터 만들 수 있어요.` : /^양장/.test(v.binding) && (!q || q < 500) ? '양장은 500부부터 만들 수 있어요.' : v.binding === '미싱' ? '미싱은 24~200쪽, 4의 배수로 만들어요.' : v.area === '봉투 전체' && (!q || q < 500) ? '봉투 전체에 색을 넣으려면 500매부터 만들 수 있어요.' : p.id === 'envelope' && v.color === '군청 한 색' && (!q || q < 200) ? '군청 한 색은 200매부터 만들 수 있어요.' : '');
 const full = (id) => id in DIY;
-/* 바탕 구성 + 상황에서 다른 점 + 손님이 바꾼 것 */
-function values(p, k, s, o = {}) {
+/* 바탕 구성 + 상황에서 다른 점 + 손님이 바꾼 것. raw면 지금은 숨는 칸의 값도 그대로 둡니다(다시 나타날 때 기본값이 골라져 있게). */
+function values(p, k, s, o = {}, raw) {
   const v = { ...DIY[p.id][1](p.t.find((t) => t.k === k)), ...(SCENES[p.id][s]?.[3] || {}), ...o };
-  for (const x in HIDE) if (x in v && HIDE[x](v, p.id)) v[x] = '없음';
+  if (!raw) for (const x in HIDE) if (x in v && HIDE[x](v, p.id)) v[x] = '없음';
   return v;
 }
 const words = (p, v) => DIY[p.id][0].flatMap((a) => { const x = v[a.key]; if (a.type === 'many') return x?.length ? [a.label + ': ' + x.join(', ')] : []; if (a.type === 'count') return x ? [a.label + ' ' + x + '장'] : []; if (a.type === 'text') return x ? [a.label + ': ' + x] : []; if (HIDE[a.key]?.(v, p.id)) return []; return x === NOT || !x ? [a.label + ' 상의'] : x === '없음' && a.key !== 'coat' ? [] : [a.label + ' ' + x]; });
@@ -170,7 +170,7 @@ const KITS = [
 ];
 const FRONT = { kit: 'grad', title: '졸업식, 한 번에 준비하세요', img: 'grad', alt: '졸업을 축하하는 현수막이 걸린 무대 견본' }; // 철마다 바꾸는 자리: 홈페이지 바로 다음
 /* 손님이 준비하면(상품의 prep) 모비멘토가 맡는 일 */
-const DO = { web: '화면 구성과 디자인, 휴대폰 화면, 공개 전 점검', 'web-care': '정해 둔 범위 안에서 바뀐 내용 반영', book: '시안, 인쇄, 제본. 표지 디자인과 편집도 맡길 수 있어요', event: '문구 배치와 디자인, 시안, 인쇄. 여러 가지를 담으면 디자인을 맞춰요', promo: '문구 배치와 디자인, 시안, 인쇄', office: '시안, 인쇄, 마감', bind: '표지와 제본', calendar: '달마다 사진 배치와 디자인, 시안, 인쇄, 제본', envelope: '제작 확인, 문구 배치와 디자인, 시안, 제작', sticker: '제작 확인, 디자인, 시안, 제작', menu: '메뉴 배치와 디자인, 시안, 인쇄, 마감' };
+const DO = { web: '화면 구성과 디자인, 휴대폰 화면, 공개 전 점검', 'web-care': '정해 둔 범위 안에서 바뀐 내용 반영', book: '시안, 인쇄, 제본. 표지 디자인과 편집도 맡길 수 있어요', event: '문구 배치와 디자인, 시안, 인쇄. 여러 가지를 담으면 디자인을 맞춰요', promo: '문구 배치와 디자인, 시안, 인쇄', office: '시안, 인쇄, 마감', bind: '표지와 제본', calendar: '달마다 사진 배치와 디자인, 시안, 인쇄, 제본', envelope: '문구 배치와 디자인, 시안, 제작', sticker: '디자인, 시안, 제작', menu: '메뉴 배치와 디자인, 시안, 인쇄, 마감' };
 const DAY = '일월화수목금토';
 const isWeb = (p) => p.g === 'web'; // 홈페이지는 면담으로 범위를 정한 뒤에 견적을 드립니다
 const MAIL = 'movi261216@gmail.com', KEEP = 'mv:cart', FROM = 'mv:look';
@@ -276,7 +276,7 @@ function see(id, at = -1, pre = {}) {
   <div class="s-tiers" id="scene" role="radiogroup" aria-label="어떤 자리에 쓰세요?">${SCENES[id].map((x, i) => `<label><input type="radio" name="scene" value="${i}" ${i === now ? 'checked' : ''}><b>${esc(x[0])}<small>${esc(x[1])}${x[2] === 'rec' && p.t.length > 1 ? ' · 추천' : ''}</small></b><span>${specOf(p, x[2], i).map(esc).join(' · ')}</span></label>`).join('')}</div>
   <div class="s-own" id="own" hidden></div>
   <div id="adds"></div><div id="mini"></div><p class="s-diff" id="diff" aria-live="polite"></p>${p.demo ? '<a class="s-try" href="demo-travel">관리 화면 직접 써 보기 → <small>가상 여행사 견본</small></a>' : ''}${p.unit ? `<h3>${p.set ? '몇 벌' : '수량'}</h3>${qtyBox(cur.q, p, 'cur')}` : ''}
-  <p class="s-vow">${isWeb(p) ? '고른 것은 면담을 시작하는 밑그림이에요. 화면과 범위를 함께 정한 뒤 견적을 드려요.' : p.ask ? '크기와 수량을 보고 만들 수 있는지 먼저 확인한 뒤 견적을 드려요.' : '구성과 수량이 정해지면 견적을 드려요.'}</p>
+  <p class="s-vow">${isWeb(p) ? '고른 것은 면담을 시작하는 밑그림이에요. 화면과 범위를 함께 정한 뒤 견적을 드려요.' : '구성과 수량이 정해지면 견적을 드려요.'}</p>
   <div class="s-buy">${at >= 0 ? '<button type="button" class="s-btn s-p" data-put>바꾼 대로 저장</button>' : isWeb(p) ? '<button type="button" class="s-btn s-p" data-now>면담 신청</button><button type="button" class="s-btn" data-put>주문함에 담기</button>' : '<button type="button" class="s-btn s-p" data-put>주문함에 담기</button><button type="button" class="s-btn" data-now>견적 요청</button>'}</div>
   <div class="s-split"><div><b>이것만 준비하세요</b><p>${esc(p.prep)}</p></div><div><b>나머지는 모비멘토가</b><p>${esc(DO[p.id] || DO[p.g])}</p></div></div>
   <dl class="s-more"><div><dt>어울리는 곳</dt><dd>${esc(p.fit)}</dd></div>${p.id === 'bind' ? '' : `<div><dt>그다음엔</dt><dd>${p.id === 'web-care' ? '면담 → 맡길 범위 정하기 → 견적 → 시작. 무엇을 누가 고칠지 먼저 정해요.' : p.g === 'web' ? '면담 → 범위 정하기 → 견적 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.' : '견적 확인 → 시안 확인 → 제작. 시안을 보고 정한 뒤에 만들어요.'}</dd></div>`}</dl><p class="s-shr"><button type="button" class="s-shb" data-share>이 구성 링크 복사</button> <output id="shared"></output></p></div></div>`;
@@ -312,7 +312,7 @@ function toggleAdd(key) {
 function how(w) {
   document.querySelectorAll('[data-how]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.how === w));
   $('#scene').hidden = w !== 'scene'; $('#own').hidden = w !== 'own'; if (w !== 'own') return;
-  const v = values(cur.p, cur.k, cur.s, cur.o);
+  const v = values(cur.p, cur.k, cur.s, cur.o, 1);
   $('#own').innerHTML = '<p>고른 상황의 구성을 채워 두었어요. 바꾸고 싶은 것만 바꾸고, 모르는 것은 ‘아직 몰라요’로 두세요.</p>' + DIY[cur.p.id][0].map((a) => {
     const x = v[a.key] ?? (a.type === 'many' ? [] : a.type === 'one' ? NOT : ''), n = 'ax-' + a.key, chip = (type, y, on) => `<label><input type="${type}" name="${n}" value="${esc(y)}" ${on ? 'checked' : ''}><span>${esc(y)}</span></label>`;
     const box = a.type === 'many' ? a.opts.map((y) => chip('checkbox', y, x.includes(y))).join('') : a.type === 'count' ? `<input inputmode="numeric" name="${n}" value="${x || 0}" aria-label="${a.label} 장수"><i>장</i>` : a.type === 'text' ? `<input name="${n}" value="${esc(x)}" maxlength="80" placeholder="예: ${WISH[cur.p.g]}" aria-label="${a.label}">`
@@ -321,7 +321,7 @@ function how(w) {
   }).join('');
 }
 function own() {
-  const base = values(cur.p, cur.k, cur.s), o = {};
+  const base = values(cur.p, cur.k, cur.s, {}, 1), o = {};
   for (const a of DIY[cur.p.id][0]) {
     const f = $(`[data-ax=${a.key}]`), i = f.querySelectorAll('input,select');
     const x = a.type === 'many' ? [...i].filter((y) => y.checked).map((y) => y.value) : a.type === 'count' ? +(i[0].value = i[0].value.replace(/\D/g, '').slice(0, 5)) || 0 : a.type === 'text' ? i[0].value.trim() : i[0].tagName === 'SELECT' ? i[0].value : [...i].find((y) => y.checked)?.value || NOT;
@@ -350,7 +350,7 @@ function hideToast() { const t = $('#toast'); if (t.matches(':hover,:focus-withi
 /* 비교 */
 function compare() {
   const L = cmp.map(by), rec = (p) => p.t.find((t) => t.k === 'rec');
-  const rows = [['이럴 때', (p) => p.tip, 'tip'], ['어울리는 곳', (p) => p.fit], ['추천 구성', (p) => rec(p).spec.join('\n')], ['더 좋게', (p) => p.t.find((t) => t.k === 'up')?.lead || '크기를 자유롭게'], ...(L.some((p) => p.unit) ? [['수량', (p) => p.min ? p.min + p.unit + '부터' : p.unit ? '원하는 만큼 적어 주세요' : '면담으로 정해요']] : []), ['견적', (p) => (isWeb(p) ? '면담으로 범위를 정한 뒤' : p.ask ? '만들 수 있는지 확인한 뒤' : '수량이 정해지면')], ['준비할 것', (p) => p.prep]];
+  const rows = [['이럴 때', (p) => p.tip, 'tip'], ['어울리는 곳', (p) => p.fit], ['추천 구성', (p) => rec(p).spec.join('\n')], ['더 좋게', (p) => p.t.find((t) => t.k === 'up')?.lead || '크기를 자유롭게'], ...(L.some((p) => p.unit) ? [['수량', (p) => p.min ? p.min + p.unit + '부터' : p.unit ? '원하는 만큼 적어 주세요' : '면담으로 정해요']] : []), ['견적', (p) => (isWeb(p) ? '면담으로 범위를 정한 뒤' : '수량이 정해지면')], ['준비할 것', (p) => p.prep]];
   $('#compare').innerHTML = `<button type="button" class="s-close" data-x aria-label="닫기">✕</button><div class="s-cmp"><h2>나란히 비교</h2><div class="s-roll" tabindex="0" role="region" aria-label="비교표"><table style="--n:${L.length}"><thead><tr><th><span class="s-hid">항목</span></th>${L.map((p) => `<th scope="col">${img(p.img[0])}<b>${esc(p.name)}</b></th>`).join('')}</tr></thead><tbody>${rows.map(([n, f, c]) => `<tr class="${c ? 's-' + c : ''}"><th scope="row">${n}</th>${L.map((p) => `<td>${esc(f(p)).replace(/\n/g, '<br>')}</td>`).join('')}</tr>`).join('')}<tr><th scope="row"><span class="s-hid">고르기</span></th>${L.map((p) => `<td><button type="button" class="s-btn s-p" data-pick="${p.id}">이걸로 고르기</button></td>`).join('')}</tr></tbody></table></div></div>`;
   show('compare');
 }
