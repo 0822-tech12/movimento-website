@@ -25,7 +25,7 @@ body[data-page="store"] { background: #fbf8f2; }
 .s-foot button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--wine); font-weight: 600; cursor: pointer; }
 .st button { cursor: pointer; }
 .s-ways { display: flex; gap: 8px; margin-top: 8px; }
-.s-send .s-ways .s-btn { flex: 1; min-height: 44px; padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
+.s-send .s-ways .s-btn { flex: 1; width: auto; min-height: 44px; padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
 .s-send output { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--wine); text-align: center; }
 .s-send output:empty { display: none; }
 /* 읽은 만큼 자라는 책갈피는 분류 줄과 겹치므로 매장에서는 쉽니다. */
@@ -232,8 +232,15 @@ body.s-busy .mc-launch { display: none !important; }
 .s-split b { color: var(--wine); }
 .s-split p { margin-top: 3px; }
 /* 주문함: 함께 정하기 */
-.s-with { margin-top: 22px; padding: 14px 16px 16px; border-radius: 12px; background: var(--bg); }
-.s-with h3 { font-size: 15.5px; }
+.s-more2 { margin-top: 12px; padding: 0 16px; border-radius: 12px; background: var(--bg); }
+.s-more2[open] { padding-bottom: 16px; }
+.s-more2 summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 48px; font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; }
+.s-more2 summary::-webkit-details-marker { display: none; }
+.s-more2 summary::after { content: "+"; margin-left: auto; color: var(--wine); font-size: 22px; font-weight: 400; }
+.s-more2[open] summary::after { content: "−"; }
+.s-more2 summary small { color: var(--mute); font-weight: 400; font-size: 13.5px; }
+.s-more2 .s-f:first-of-type { margin-top: 2px !important; }
+.s-kind + .s-f, .s-kind + .s-more2 { margin-top: 18px; }
 .s-with p { margin-top: 2px; font-size: 14px; color: var(--mute); }
 .s-with .s-btn { flex: 1; padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
 .s-with output { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--wine); }
@@ -276,3 +283,20 @@ body.s-busy .mc-launch { display: none !important; }
 /* 상품 창 맨 아래: 고른 구성 보내기 */
 .s-shr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 18px; font-size: 14px; }
 .s-shb { min-height: 44px; padding: 0; border: 0; background: none; color: var(--wine); font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* 수량을 한 번에 넣는 단추 */
+.s-info h3 small { color: var(--mute); font-weight: 400; font-size: 13.5px; }
+.s-fast { display: flex; gap: 6px; max-width: 340px; margin-top: 8px; }
+.s-fast button { flex: 1; min-height: 44px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; font-size: 15px; font-weight: 600; }
+.s-fast button[aria-pressed=true] { border-color: var(--wine); background: #fdf8f5; color: var(--wine); }
+@media (max-width: 720px) { .s-gal .s-big { aspect-ratio: 16/9; } #scene label:not(:has(:checked)) span { display: none; } }
+/* 보내기: 어느 메일로 */
+#ask2 h3 { font-size: 17px; text-align: center; outline: 0; }
+#ask2 h3 + p { margin-top: 2px; }
+.s-steps { display: grid; gap: 10px; margin: 12px 0 0; counter-reset: s; font-size: 14.5px; }
+.s-steps > div { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 2px 8px; counter-increment: s; }
+.s-steps > div::before { content: counter(s); width: 22px; border-radius: 50%; background: var(--wine); color: #fff; font-size: 13px; font-weight: 700; line-height: 22px; text-align: center; }
+.s-steps .s-btn { display: flex; align-items: center; justify-content: center; width: 128px; min-height: 44px; padding: 0 8px; font-size: 14px; }
+.s-steps small { grid-column: 2 / -1; color: var(--mute); font-size: 13.5px; user-select: all; }
+.s-send .s-self { display: flex; justify-content: center; gap: 20px; margin-top: 4px; }
+.s-self button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mute); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
