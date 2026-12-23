@@ -245,6 +245,9 @@ body.s-busy .mc-launch { display: none !important; }
 .s-with .s-btn { flex: 1; padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
 .s-with output { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--wine); }
 .s-with output:empty { display: none; }
+.s-prev { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: var(--soft); }
+.s-prev p { flex: 1 1 220px; font-size: 15px; }
+.s-prev .s-btn { min-height: 44px; padding: 0 16px; font-size: 15px; }
 .s-got { margin-top: 10px; padding: 10px 14px; border-radius: 9px; background: var(--soft); font-size: 14.5px; }
 @media (max-width: 720px) {
   .s-for { display: block; padding-top: 14px; }

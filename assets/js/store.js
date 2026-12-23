@@ -174,7 +174,7 @@ const FRONT = { kit: 'grad', title: '졸업식, 한 번에 준비하세요', img
 const DO = { web: '화면 구성과 디자인, 휴대폰 화면, 공개 전 점검', 'web-care': '정해 둔 범위 안에서 바뀐 내용 반영', book: '시안, 인쇄, 제본. 표지 디자인과 편집도 맡길 수 있어요', event: '문구 배치와 디자인, 시안, 인쇄. 여러 가지를 담으면 디자인을 맞춰요', promo: '문구 배치와 디자인, 시안, 인쇄', office: '시안, 인쇄, 마감', bind: '표지와 제본', calendar: '달마다 사진 배치와 디자인, 시안, 인쇄, 제본', envelope: '문구 배치와 디자인, 시안, 제작', sticker: '디자인, 시안, 제작', menu: '메뉴 배치와 디자인, 시안, 인쇄, 마감' };
 const DAY = '일월화수목금토';
 const isWeb = (p) => p.g === 'web'; // 홈페이지는 면담으로 범위를 정한 뒤에 견적을 드립니다
-const MAIL = 'movi261216@gmail.com', KEEP = 'mv:cart', FROM = 'mv:look';
+const MAIL = 'movi261216@gmail.com', KEEP = 'mv:cart', LATER = 'mv:saved', FROM = 'mv:look';
 /* 분류마다 이어지는 둘러보기 화면. 스위치를 누르면 보던 분야 그대로 옮겨 갑니다. */
 const LOOK = { all: './', book: 'books', event: 'events', promo: 'print#promo', office: 'print#cards', web: 'web' };
 /* 주소 뒤의 말: #book 은 매대, #essay 는 상품, #workbook/원링 은 하나를 골라 둔 상품, #essay.rec.30.2 는 손님이 보낸 구성 */
@@ -189,17 +189,23 @@ const fromHash = () => { const h = location.hash.slice(1); return TABS.some(([k]
 let tab = fromHash(), find = '', cmp = [], cart = [], form = { date: '', who: '', tel: '', budget: '', meet: '', site: '' }, toastT = 0;
 const first = tab;
 
-/* 담은 것은 이 탭을 닫을 때까지만 이 기기에 둡니다(서버 전송 없음). 연락처와 이름은 남기지 않습니다. */
+/* 담은 것은 이 탭에 두고, 상품과 구성만 다음에 이어 보도록 이 브라우저에 30일 둡니다(서버 전송 없음). 연락처, 이름, 손님이 직접 적은 글은 30일 쪽에 남기지 않습니다. */
 const askFor = (name) => { const id = 'ask-' + name; if (!by(id)) P.push({ id, g: 'ask', name, img: ['print-set'], t: [{ k: 'rec', name: '', spec: ['만들 수 있는지 확인 요청'] }], unit: '개', also: [] }); return id; };
-const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify(cart)); } catch (_) {} };
-try {
-  const old = JSON.parse(sessionStorage.getItem(KEEP) || '[]');
-  if (Array.isArray(old)) old.forEach((c) => {
-    if (!c || typeof c.id !== 'string') return;
-    if (c.id.startsWith('ask-')) askFor(c.id.slice(4, 44));
-    if (by(c.id)?.t.some((t) => t.k === c.k)) cart.push({ id: c.id, k: c.k, q: +c.q > 0 ? Math.min(+c.q, 999999) : '', s: SCENES[c.id]?.[c.s] ? +c.s : -1, o: clean(by(c.id), c.o) });
-  });
-} catch (_) {}
+const slim = (c) => { const { memo, ...o } = c.o || {}; return { id: c.id, k: c.k, q: c.q, s: c.s, o }; }, sign = (c) => c.id + c.k + JSON.stringify(slim(c).o);
+let prev = []; // 지난번에 담아 두고 아직 이어 담지 않은 것
+const keep = () => {
+  prev = prev.filter((x) => !cart.some((c) => sign(c) === sign(x)));
+  const L = [...cart.filter((c) => by(c.id).g !== 'ask').map(slim), ...prev].slice(0, 40);
+  try { sessionStorage.setItem(KEEP, JSON.stringify(cart)); } catch (_) {}
+  try { if (L.length) localStorage.setItem(LATER, JSON.stringify({ t: Date.now(), L })); else localStorage.removeItem(LATER); } catch (_) {}
+};
+const take = (old, to) => { if (Array.isArray(old)) old.forEach((c) => {
+  if (!c || typeof c.id !== 'string') return;
+  if (c.id.startsWith('ask-')) askFor(c.id.slice(4, 44));
+  if (by(c.id)?.t.some((t) => t.k === c.k)) to.push({ id: c.id, k: c.k, q: +c.q > 0 ? Math.min(+c.q, 999999) : '', s: SCENES[c.id]?.[c.s] ? +c.s : -1, o: clean(by(c.id), c.o) });
+}); };
+try { take(JSON.parse(sessionStorage.getItem(KEEP) || '[]'), cart); } catch (_) {}
+try { const d = JSON.parse(localStorage.getItem(LATER) || '{}'); if (Date.now() - d.t < 30 * 864e5) take(d.L, prev); } catch (_) {}
 
 const img = (n, alt = '') => `<img src="${SRC(n)}" alt="${esc(alt)}" loading="lazy">`;
 const pic = (p) => `<button type="button" class="s-pic${p.set ? ' s-trio' + (/grad|scene/.test(p.img[0]) ? ' s-wide' : '') : ''}" data-see="${p.id}" aria-label="${esc(p.name)} 자세히 보기">${(p.set ? p.img : p.img.slice(0, 1)).map((n) => img(n)).join('')}</button>`;
@@ -244,6 +250,7 @@ function draw() {
     h = (kits.length ? kitChips(kits, '한 번에 준비하기') : '') + (hit.length ? shelf('h1', `‘${find.trim()}’에 필요한 것 ${hit.length}가지`, '', hit) : `<div class="s-none"><h1>‘${esc(find.trim())}’${neun(find.trim())} 매대에 없어요</h1><p>비슷한 것을 만들 수 있는지 확인해 드릴게요.</p><p style="margin-top:14px"><button type="button" class="s-btn s-p" data-ask>이 말로 물어보기</button></p></div>`);
   } else if (tab === 'all') h = kitChips(KITS, '무엇을 준비하세요?') + TABS.slice(1).map(([k], i) => shelf(i ? 'h2' : 'h1', ...HEAD[k], P.filter((p) => p.g === k), LOOK[k]) + (i ? '' : feature())).join(''); // 맨 앞은 홈페이지, 그다음이 철마다 바꾸는 줄
   else h = shelf('h1', ...HEAD[tab], P.filter((p) => p.g === tab), LOOK[tab]);
+  if (!find && prev.length) h = `<div class="s-prev"><p><b>담아 두신 것이 ${prev.length}가지 있어요</b> ${esc(prev.slice(0, 2).map((c) => by(c.id).name).join(', '))}${prev.length > 2 ? ` 외 ${prev.length - 2}가지` : ''}</p><button type="button" class="s-btn s-p" data-prev="go">이어서 보기</button><button type="button" class="s-btn" data-prev="no">지우기</button></div>` + h;
   $('#shop').innerHTML = h; root.querySelectorAll('#shop .s-kit').forEach(kitSync);
   const look = $('[data-look]'); if (look) look.href = LOOK[tab];
 }
@@ -401,12 +408,13 @@ function paper() {
   print();
 }
 /* brief: 메일 주소줄은 길이 제한이 있어, 길면 정해진 구성의 세부 사양을 빼고 구성 이름만 적습니다(사양은 매장 구성표와 같음). */
-const letter = (brief) => {
+const letter = (brief, again = !brief) => {
   const { quote, meet } = split(), both = quote.length && meet.length, f = (k, v) => (v.trim() ? `\n${k}: ${v.trim()}` : '');
   const rows = (L) => L.map(([c], n) => { const { p, mine, name, scene, spec } = line(c), why = scene ? '\n   쓰는 자리: ' + scene : '', many = p.unit ? ' / ' + (c.q ? c.q + p.unit : brief ? '수량 미정' : '수량은 상의해서 정함') : ''; return brief ? `${n + 1}. ${p.name}${many}${name ? ' / ' + name : ''}${why}${mine ? '\n   ' + spec : ''}` : `${n + 1}. ${p.name}${many}${why}\n   ${spec}`; }).join('\n');
   return `[모비멘토 ${both ? '견적·면담 요청' : meet.length ? '면담 신청' : '견적 요청'}]\n\n` + (both ? `■ 견적 요청\n${rows(quote)}\n\n■ 면담 먼저\n${rows(meet)}` : rows(quote.length ? quote : meet))
-    + '\n' + (meet.length ? f('면담하기 좋은 때', form.meet) + f('지금 쓰는 홈페이지', form.site) : '') + f('받을 날짜', dayText() || '상의해서 정함') + f('예산', form.budget) + f('전화', form.tel) + f('이름·기관', form.who);
+    + '\n' + (meet.length ? f('면담하기 좋은 때', form.meet) + f('지금 쓰는 홈페이지', form.site) : '') + f('받을 날짜', dayText() || '상의해서 정함') + f('예산', form.budget) + f('전화', form.tel) + f('이름·기관', form.who) + (again && listed().length ? '\n\n같은 구성 다시 열기(다음 주문 때도 쓸 수 있어요)\n' + listUrl() : '');
 };
+const listed = () => cart.filter((c) => by(c.id).g !== 'ask').slice(0, 40), listUrl = () => location.origin + location.pathname + '#list=' + listed().map(pack).join(',');
 const TOUCH = matchMedia('(pointer: coarse)').matches; // 휴대폰은 메일 앱을 바로 열고, 컴퓨터는 어느 메일을 쓰는지 먼저 묻습니다
 const tell = (t) => { $('#cart .s-send output').value = t; };
 function send() { $('#ask1').hidden = true; $('#ask2').hidden = false; $('#ask2 h3').focus(); if (TOUCH) mail(); }
@@ -429,6 +437,7 @@ function draft(url, max) {
   const { quote, meet } = split(), sub = (!meet.length ? '[견적 요청] ' : quote.length ? '[견적·면담 요청] ' : '[면담 신청] ') + by(cart[0].id).name + (cart.length > 1 ? ` 외 ${cart.length - 1}가지` : ''), tail = '\n…(길어서 일부만 담았습니다. ‘내용 복사’로 전체를 붙여 넣어 주세요.)';
   let body = letter(), cut = false;
   const mk = () => url(sub, body + (cut ? tail : ''));
+  if (mk().length > max) body = letter(false, false);
   if (mk().length > max) body = letter(true);
   while (mk().length > max && body.length > 40) { body = body.slice(0, Math.floor(body.length * .9)); cut = true; }
   return { sub, body: body + (cut ? tail : ''), cut };
@@ -446,9 +455,9 @@ async function copy() {
 const pack = (c) => { const ax = DIY[c.id]?.[0] || [], m = ax.flatMap((a, i) => { const x = c.o?.[a.key]; if (x === undefined || a.type === 'text') return []; return [i + '-' + (a.type === 'many' ? a.opts.reduce((n, y, j) => n + (x.includes(y) ? 1 << j : 0), 0) : a.type === 'count' ? x : x === NOT ? 'x' : a.opts.indexOf(x))]; }); return [c.id, c.k, c.q || 0, c.s + 1, ...(m.length ? [m.join('_')] : [])].join('.'); };
 function unpack(id, m = '') { const o = {}; m.split('_').forEach((y) => { const [i, n] = y.split('-'), a = DIY[id]?.[0][i]; if (!a || n === undefined) return; o[a.key] = a.type === 'many' ? a.opts.filter((_, j) => +n >> j & 1) : a.type === 'count' ? +n : n === 'x' ? NOT : a.opts[n]; }); return o; }
 async function link() {
-  const all = cart.filter((c) => by(c.id).g !== 'ask'), L = all.slice(0, 40), out = $('#linked');
+  const all = cart.filter((c) => by(c.id).g !== 'ask'), L = listed(), out = $('#linked');
   if (!L.length) { out.value = '직접 적으신 요청은 링크로 보낼 수 없어요. ‘보내기’를 누른 뒤 ‘내용 복사’를 써 주세요.'; return; }
-  try { await navigator.clipboard.writeText(location.origin + location.pathname + '#list=' + L.map(pack).join(',')); out.value = '링크를 복사했어요. 메신저나 메일에 붙여 넣으세요.' + (all.length > L.length ? ' 링크에는 앞의 40가지까지만 담겨요.' : '') + (all.length < cart.length || L.some((c) => c.o?.memo) ? ' 직접 적으신 글은 빠졌어요.' : ''); }
+  try { await navigator.clipboard.writeText(listUrl()); out.value = '링크를 복사했어요. 메신저나 메일에 붙여 넣으세요.' + (all.length > L.length ? ' 링크에는 앞의 40가지까지만 담겨요.' : '') + (all.length < cart.length || L.some((c) => c.o?.memo) ? ' 직접 적으신 글은 빠졌어요.' : ''); }
   catch (_) { out.value = '자동 복사가 되지 않았어요. ‘보내기’를 누른 뒤 ‘파일 저장’을 써 주세요.'; }
 }
 /* 상품 창에서 고른 그대로 한 사람에게 보내기 */
@@ -489,6 +498,7 @@ root.addEventListener('click', (e) => {
   else if (d.openKit) openKit(kitOf(d.openKit));
   else if ('kitput' in d) { const box = b.closest('.s-kit'), n = +($('[data-ppl]', box)?.value || 0) || ''; box.querySelectorAll(':checked').forEach((x) => put(x.value, 'rec', 'n' in x.dataset ? n : undefined, true)); shut(); $('#toast').hidden = true; bar(); bag(); }
   else if (d.add) put(d.add);
+  else if (d.prev) { const L = prev; prev = []; if (d.prev === 'go') L.forEach((c) => put(c.id, c.k, c.q, true, c.s, c.o)); marks(); draw(); if (d.prev === 'go') bag(); else $('[data-tab]').focus({ preventScroll: true }); }
   else if (d.meet) { put(d.meet, 'rec', '', true); bag(); }
   else if (d.cmp) { cmp = cmp.includes(d.cmp) ? cmp.filter((x) => x !== d.cmp) : [...cmp, d.cmp].slice(-3); $('#toast').hidden = true; marks(); }
   else if ('cmpx' in d) { cmp = []; marks(); }
@@ -545,7 +555,7 @@ $('[data-look]')?.addEventListener('click', (e) => {
   let from = ''; try { from = sessionStorage.getItem(FROM) || ''; } catch (_) {}
   if (from && document.referrer && new URL(document.referrer).pathname === from && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); }
 });
-draw(); marks(); if (!arrive()) received();
+marks(); draw(); if (!arrive()) received();
 ready = true;
 addEventListener('load', () => { if (cur && $('#detail').open) diff(); }); // 그림 풀이(guide.js)가 나중에 오면 채우기
 })();
