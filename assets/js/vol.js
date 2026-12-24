@@ -117,7 +117,9 @@
     const goA = e.target.closest(".lb-go");
     if (goA) {
       hand(goA.getAttribute("href"), nameOf(list[cur]));
-      document.documentElement.classList.remove("lb-open"); return;
+      document.documentElement.classList.remove("lb-open");
+      if (document.getElementById("cform")) { opener = null; close(); } // 같은 화면의 요청서로 갈 때는 확대 창을 닫습니다(초점은 요청서가 가져갑니다)
+      return;
     }
     close();
   });

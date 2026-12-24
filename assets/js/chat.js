@@ -14,7 +14,7 @@
   /* 가격 질문은 분야에 따라 답이 달라서, 분야를 알 때만 바로 답하고 모르면 한 번만 묻습니다.
      답 목록에 분야별 가격 답(price-books)이 없으면, 곧 홈페이지만 안내하는 동안에는 묻지 않고 바로 답합니다. */
   const MANY = !!byId["price-books"];
-  const PRICE_IDS = new Set(MANY ? ["price", "web-price"] : []);
+  const PRICE_IDS = new Set(MANY ? ["price", "web-price"] : []), KIND = MANY ? "분야" : "주제";
   const FIELD_PRICE = { web: "web-price", books: "price-books", print: "price-print" };
   const FIELD_NAME = { web: "홈페이지 제작", books: "문집·교재", print: "인쇄·행사물" };
   const CARRY = MV.keep("mchat:carry"); /* 질문을 상담 입력란으로 넘길 때만 쓰는 탭 임시 저장. 넘기면 바로 지웁니다. */
@@ -166,7 +166,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
   function welcome() {
     bot("안녕하세요, 모비멘토 자동 안내입니다.\n궁금한 내용을 직접 입력하거나 아래에서 골라 주세요. 답하기 어려운 질문은 담당자에게 연결해 드려요.");
     const starters = (D.starters[PAGE] || D.starters.index).map((id) => qBtn(id)).filter(Boolean);
-    if (starters.length) { acts(starters); acts([["다른 분야 보기", "cmd:menu", true]]); }
+    if (starters.length) { acts(starters); acts([["다른 " + KIND + " 보기", "cmd:menu", true]]); }
     else acts(topicButtons());
     push({ t: "note", s: "주민등록번호·카드번호 같은 개인정보는 입력하지 마세요." });
   }
@@ -292,7 +292,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
       push({ t: "user", s: f === "unknown" ? "아직 모름" : FIELD_NAME[f], auto: true });
       if (f === "unknown") priceUnknown(); else { state.field = f; save(); answer(byId[FIELD_PRICE[f]]); }
     }
-    else if (cmd === "menu") { bot("어떤 분야가 궁금하세요?"); acts(topicButtons()); }
+    else if (cmd === "menu") { bot("어떤 " + KIND + "가 궁금하세요?"); acts(topicButtons()); }
     else if (cmd === "copy") {
       MV.copy(MAIL).then((ok) => bot(ok ? "메일 주소를 복사했어요: " + MAIL : "복사하지 못했어요. 주소를 직접 적어 주세요: " + MAIL));
     } else if (cmd.startsWith("topic:")) {
@@ -300,7 +300,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
       push({ t: "user", s: name, auto: true });
       const list = FAQ.filter((e) => e.topic === id);
       bot("어떤 내용이 궁금하세요?");
-      acts([...list.map((e) => [e.q, "cmd:faq:" + e.id]), ["다른 분야 보기", "cmd:menu", true]]);
+      acts([...list.map((e) => [e.q, "cmd:faq:" + e.id]), ["다른 " + KIND + " 보기", "cmd:menu", true]]);
     } else if (cmd.startsWith("faq:")) {
       const e = byId[cmd.slice(4)];
       if (e) { push({ t: "user", s: e.q, auto: true }); if (PRICE_IDS.has(e.id)) priceFlow(e.q); else answer(e); }

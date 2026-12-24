@@ -65,7 +65,7 @@ body[data-page="demo"] .sub-hero.dm-hero { padding-top: clamp(40px, 5vw, 80px); 
 .dm-price { font-family: var(--serif); font-size: 19px; font-weight: 800; color: var(--dd); }
 .dm-fake { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: var(--dc); color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
 .dm-st { justify-self: start; padding: 1px 8px; border-radius: 99px; background: #e3ebe5; color: #2f5248; font-size: 12.5px; font-weight: 700; }
-.dm-st[data-st="마감 임박"] { background: #f5ead6; color: #8a6422; }
+.dm-st[data-st="마감 임박"] { background: #f5ead6; color: #7d5a1b; }
 .dm-st[data-st="마감"] { background: #eee; color: #777; }
 .dm-chg { outline: 2px solid #c2913b; outline-offset: 2px; border-radius: 4px; background: #fffaf0; }
 .dm-chg s { color: var(--muted); font-weight: 400; font-size: .8em; margin-right: 4px; }

@@ -146,7 +146,7 @@
     const norm = (s) => s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
     const texts = all.map((d) => norm(d.textContent.replace("이 답 주소 복사", "")));
     const box = make("div", { className: "dt-find", role: "search" });
-    const input = make("input", { type: "search", id: "faq-find", placeholder: "예) 수량, 납기, 현수막", autocomplete: "off", maxLength: 40 });
+    const input = make("input", { type: "search", id: "faq-find", placeholder: window.MOVIMENTO_ONLY_WEB ? "예) 비용, 예약, 도메인" : "예) 수량, 납기, 현수막", autocomplete: "off", maxLength: 40 });
     const label = make("label", { htmlFor: "faq-find", textContent: "질문에서 찾기" });
     const out = make("output", {});
     const key = make("kbd", { textContent: "/", title: "/ 키를 누르면 바로 찾기" });
@@ -157,7 +157,8 @@
     const empty = make("p", { className: "dt-none", hidden: true }, "찾는 말이 들어 있는 질문이 없습니다. ", make("a", { href: "contact", textContent: "문의 요청서로 물어보기 →" }));
     nav.after(empty);
     /* 고객이 쓰는 말과 답에 적힌 말이 다를 때 이어 줌 */
-    const SAME = { "납기": ["걸리", "일정"], "기간": ["걸리", "일정"], "교정": ["시안"], "가격": ["견적", "비용"], "단가": ["견적", "비용"], "비용": ["견적", "가격"], "택배": ["배송"], "입금": ["결제"], "카드": ["결제"], "부수": ["수량", "소량"], "플래카드": ["현수막"], "전화번호": ["연락처"], "홈피": ["홈페이지"], "샘플": ["견본"], "예시": ["견본"], "최소": ["소량", "부터"], "몇부": ["소량", "수량"], "급해요": ["걸리"], "급한": ["걸리"], "언제": ["걸리"], "위치": ["어디에있", "어디에 있"], "찾아가": ["주소는", "방문"], "리플릿": ["리플렛"], "팜플렛": ["리플렛"], "팸플릿": ["리플렛"], "스프링노트": ["스프링"] };
+    const SAME = { "납기": ["걸리", "일정"], "기간": ["걸리", "일정"], "교정": ["시안"], "가격": ["견적", "비용"], "단가": ["견적", "비용"], "비용": ["견적", "가격"], "택배": ["배송"], "입금": ["결제"], "카드": ["결제"], "부수": ["수량", "소량"], "플래카드": ["현수막"], "전화번호": ["연락처"], "홈피": ["홈페이지"], "샘플": ["견본"], "예시": ["견본"], "최소": ["소량", "부터"], "몇부": ["소량", "수량"], "급해요": ["걸리"], "급한": ["걸리"], "언제": ["걸리"], "위치": ["어디에있", "어디에 있"], "찾아가": ["주소는", "방문"], "리플릿": ["리플렛"], "팜플렛": ["리플렛"], "팸플릿": ["리플렛"], "스프링노트": ["스프링"],
+      "유지보수": ["관리"], "호스팅": ["서버"], "모바일": ["휴대폰"], "핸드폰": ["휴대폰"], "스마트폰": ["휴대폰"], "반응형": ["휴대폰"], "포트폴리오": ["견본"], "카톡": ["카카오톡"], "환불": ["취소", "철회"], "회원": ["로그인"], "seo": ["검색"] };
     const has = (text, w) => text.includes(w) || (SAME[w] || []).some((x) => text.includes(x));
     const filter = () => {
       const words = input.value.trim().split(/\s+/).map(norm).filter(Boolean);

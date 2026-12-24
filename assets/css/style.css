@@ -202,7 +202,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: clamp(32px, 4.5vw, 60px); background: #fff; border: 1px solid var(--rule); box-shadow: 10px 10px 0 var(--wine);
   display: flex; justify-content: space-between; align-items: center; gap: 26px; flex-wrap: wrap;
 }
-.band h2 { font-size: clamp(23px, 2.6vw, 38px); }
+.band h2 { font-size: clamp(23px, 2.6vw, 38px); margin-right: auto; }
 .empty { padding: 80px 20px; text-align: center; background: var(--leaf); border: 1px solid var(--rule); color: var(--muted); }
 
 /* 서브 페이지 밀도 */
@@ -384,7 +384,7 @@ body.nav-open .fab, body.nav-open .mc-launch, body.mchat-open .fab { display: no
 @media (scripting: none) { .rv { opacity: 1 !important; filter: none !important; transform: none !important; } }@media (max-width: 560px) { .quick a.quick-print { flex: 0 0 auto; white-space: nowrap; margin-right: 100%; } }
 /* 폰·태블릿에서는 실제 상담 입력란이 먼저 보이도록, 질문 찾기 상자는 그 아래로 */
 @media (max-width: 960px) { .vp .consult-grid .cform { order: -1; } }
-section.samples { scroll-margin-top: 84px; }
+section.samples { scroll-margin-top: -12px; } /* 어두운 구역이 머리글 바로 아래에 붙게 (화면 여백 84 - 12 = 머리글 72) */
 
 /* 손가락으로 쓰는 화면(태블릿 포함): 글 줄에 놓인 이동 링크도 누르기 넉넉하게 */
 @media (pointer: coarse) {
