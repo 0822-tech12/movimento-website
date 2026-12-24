@@ -1,4 +1,4 @@
-/* 구석의 손길: 책과 인쇄를 만드는 회사답게, 잘 안 보이는 곳까지 다듬은 것들.
+/* 구석의 손길: 잘 안 보이는 곳까지 다듬은 것들.
    하나가 실패해도 나머지와 사이트 동작에는 영향이 없도록 하나씩 따로 실행합니다. 서버로 보내는 것은 없습니다. */
 (() => {
   const page = document.body.dataset.page, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -28,7 +28,7 @@
     }
   };
 
-  /* 1. 바닥: 이메일·주소를 한 번에 복사, 맨 앞 장으로 */
+  /* 1. 바닥: 이메일·주소를 한 번에 복사, 맨 위로 */
   run(() => {
     document.querySelectorAll(".colophon dd[data-copy]").forEach((dd) => {
       const text = dd.textContent.trim(), what = dd.dataset.copy;
@@ -39,17 +39,18 @@
       dd.append(box, " ", b);
     });
     const last = document.querySelector(".colophon > p");
-    const up = make("button", { type: "button", className: "dt-up", textContent: "맨 앞 장으로 ↑" });
+    const up = make("button", { type: "button", className: "dt-up", textContent: "맨 위로 ↑" });
     up.addEventListener("click", () => { scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); document.querySelector(".masthead .logo")?.focus({ preventScroll: true }); });
     last?.append(up);
   });
 
-  /* 2. 가름끈: 홈에 있던 책갈피를 긴 페이지에도. 읽은 만큼 내려옴 */
+  /* 2. 읽은 만큼 차오르는 가는 선: 긴 화면에서 머리글 바로 아래에 */
   run(() => {
-    if (calm || ["index", "order"].includes(page) || document.querySelector(".ribbon")) return;
-    const r = make("div", { className: "ribbon dt-ribbon" });
+    const head = document.querySelector(".masthead");
+    if (calm || !head || page === "order") return;
+    const r = make("i", { className: "dt-read" });
     r.setAttribute("aria-hidden", "true");
-    document.body.append(r);
+    head.append(r);
     const draw = () => {
       const room = document.documentElement.scrollHeight - innerHeight;
       r.hidden = room < innerHeight * 1.2;
@@ -118,7 +119,7 @@
       if (ok && (!best || d < best.d)) best = { d, href, name };
     }
     spot.append(make("p", { className: "lost-typed" }, "적힌 주소 ", make("code", { textContent: path.length > 40 ? path.slice(0, 40) + "…" : path })));
-    if (best) spot.append(make("a", { className: "lost-guess", href: best.href }, make("small", { textContent: "혹시 이 쪽을 찾으셨나요?" }), make("b", { textContent: best.name + " →" })));
+    if (best) spot.append(make("a", { className: "lost-guess", href: best.href }, make("small", { textContent: "혹시 이 화면을 찾으셨나요?" }), make("b", { textContent: best.name + " →" })));
     spot.hidden = false;
   });
 

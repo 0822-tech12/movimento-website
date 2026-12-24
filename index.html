@@ -21,7 +21,6 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 236 251'%3E%3Cpath fill='%236b2a35' d='M0 0h72v251H0zM87 0h149v166H87z'/%3E%3Cpath fill='%23a46b76' d='M87 181h149v70H87z'/%3E%3C/svg%3E">
-<script src="assets/js/intro.js"></script>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/home.css">
 <link rel="stylesheet" href="assets/css/fx.css">
@@ -33,8 +32,6 @@
 <link rel="manifest" href="site.webmanifest">
 </head>
 <body data-page="index">
-
-<div class="curtain" aria-hidden="true"><i class="lw"></i><i class="lw"><span class="stamp"><i></i></span></i><i class="lr"></i></div>
 
 <main>
   <section class="stage">
@@ -72,7 +69,7 @@
       </div>
       <figcaption id="pair-cap">관리 화면에서 일정과 요금을 고치면, 고객이 보는 화면에 바로 반영됩니다. 실제 고객 사이트가 아닌 제작 예시이며, 직접 고치는 화면은 ‘다시 쓰는 홈페이지’에 들어 있습니다.</figcaption>
     </figure>
-    <div class="cue" aria-hidden="true"><i></i>아래로 넘기기</div>
+    <div class="cue" aria-hidden="true"><i></i>아래로 내려 보기</div>
   </section>
 
   <section class="reel" id="service">
@@ -81,31 +78,39 @@
         <div class="reel-head">
           <span>CHOOSE</span>
           <h2>필요한 만큼만,<br>세 가지</h2>
-          <p>손님이 홈페이지에서 무엇을 하는지에 따라<br>고릅니다. 옆으로 펼쳐집니다.</p>
+          <p>손님이 홈페이지에서 무엇을 하는지에 따라<br>고릅니다.<span class="reel-side"> 옆으로 이어집니다.</span></p>
         </div>
-        <a class="vol cv3" href="web#p-one" style="--c:#a85f4d">
-          <span class="vol-no">01</span>
-          <div class="vol-art"><img src="assets/img/demo/s/web-center.webp" alt=""><img src="assets/img/demo/s/web-bakery.webp" alt=""><img src="assets/img/demo/s/web-corp.webp" alt=""></div>
-          <h3>알리기</h3><p>가게, 행사, 1인 사업자. 한 쪽에 모두 담아 연락이 오게 합니다.</p>
-          <ul><li>한 쪽 화면</li><li>전화·카카오톡</li><li>지도</li><li>검색 등록</li></ul>
+        <a class="vol" href="web#p-one">
+          <div class="vol-art"><img class="is-tall" src="assets/img/demo/s/web-bakery.webp" srcset="assets/img/demo/s/web-bakery.webp 720w, assets/img/demo/web-bakery.webp 1400w" sizes="(max-width: 600px) 46vw, (max-width: 900px) 92vw, 520px" alt="" loading="lazy" decoding="async"></div>
+          <div class="vol-in">
+            <span class="vol-no">01</span>
+            <h3>알리기</h3><p>가게, 행사, 1인 사업자. 한 쪽에 모두 담아 연락이 오게 합니다.</p>
+            <ul><li>한 쪽 화면</li><li>전화·카카오톡</li><li>지도</li><li>검색 등록</li></ul>
+          </div>
         </a>
-        <a class="vol cv1" href="web#p-basic" style="--c:#2f5248">
-          <span class="vol-no">02</span>
-          <div class="vol-art"><img src="assets/img/demo/s/web-corp.webp" alt=""><img src="assets/img/demo/s/web-school.webp" alt=""><img src="assets/img/demo/s/web-center.webp" alt=""></div>
-          <h3>기본</h3><p>소개하고 요청을 받아 처리하는 회사와 기관. 문의가 한곳에 모입니다.</p>
-          <ul><li>10쪽</li><li>공지·사진첩</li><li>문의함·달력</li><li>카카오톡 알림</li></ul>
+        <a class="vol" href="web#p-basic">
+          <div class="vol-art"><img src="assets/img/demo/s/web-school.webp" srcset="assets/img/demo/s/web-school.webp 720w, assets/img/demo/web-school.webp 1400w" sizes="(max-width: 600px) 46vw, (max-width: 900px) 92vw, 520px" alt="" loading="lazy" decoding="async"></div>
+          <div class="vol-in">
+            <span class="vol-no">02</span>
+            <h3>기본</h3><p>소개하고 요청을 받아 처리하는 회사와 기관. 문의가 한곳에 모입니다.</p>
+            <ul><li>10쪽</li><li>공지·사진첩</li><li>문의함·달력</li><li>카카오톡 알림</li></ul>
+          </div>
         </a>
-        <a class="vol cv2" href="web#p-full" style="--c:#6b2a35">
-          <span class="vol-no">03 · 주력 상품</span>
-          <div class="vol-art"><img src="assets/img/demo/s/web-admin.webp" alt=""><img src="assets/img/demo/s/web-learning.webp" alt=""><img src="assets/img/demo/s/web-bakery.webp" alt=""></div>
-          <h3>다시 쓰는 홈페이지</h3><p>손님이 예약하고, 결제하고, 다시 찾아오는 곳. 글과 사진은 직접 바꿉니다.</p>
-          <ul><li>15쪽</li><li>예약·결제</li><li>로그인</li><li>직접 바꾸기</li></ul>
+        <a class="vol" href="web#p-full">
+          <div class="vol-art"><img src="assets/img/demo/s/web-learning.webp" srcset="assets/img/demo/s/web-learning.webp 720w, assets/img/demo/web-learning.webp 1400w" sizes="(max-width: 600px) 46vw, (max-width: 900px) 92vw, 520px" alt="" loading="lazy" decoding="async"></div>
+          <div class="vol-in">
+            <span class="vol-no">03 · 주력 상품</span>
+            <h3>다시 쓰는 홈페이지</h3><p>손님이 예약하고, 결제하고, 다시 찾아오는 곳. 글과 사진은 직접 바꿉니다.</p>
+            <ul><li>15쪽</li><li>예약·결제</li><li>로그인</li><li>직접 바꾸기</li></ul>
+          </div>
         </a>
-        <a class="vol cv4" href="web#after" style="--c:#9a7536">
-          <span class="vol-no">AFTER</span>
-          <div class="vol-art"><img src="assets/img/demo/s/web-school.webp" alt=""><img src="assets/img/demo/s/web-admin.webp" alt=""><img src="assets/img/demo/s/web-learning.webp" alt=""></div>
-          <h3>연 뒤 관리</h3><p>직접 고치거나, 함께 관리하거나, 맡기거나. 방식은 중간에 바꿀 수 있습니다.</p>
-          <ul><li>직접 수정</li><li>함께 관리</li><li>맡기기</li></ul>
+        <a class="vol" href="web#after">
+          <div class="vol-art"><img src="assets/img/demo/s/web-admin.webp" srcset="assets/img/demo/s/web-admin.webp 720w, assets/img/demo/web-admin.webp 1400w" sizes="(max-width: 600px) 46vw, (max-width: 900px) 92vw, 520px" alt="" loading="lazy" decoding="async"></div>
+          <div class="vol-in">
+            <span class="vol-no">AFTER</span>
+            <h3>연 뒤 관리</h3><p>직접 고치거나, 함께 관리하거나, 맡기거나. 방식은 중간에 바꿀 수 있습니다.</p>
+            <ul><li>직접 수정</li><li>함께 관리</li><li>맡기기</li></ul>
+          </div>
         </a>
       </div>
       <div class="reel-bar" aria-hidden="true"><i></i></div>
@@ -127,16 +132,16 @@
     <div class="gate-pin">
       <div class="gate-in">
         <span>SAMPLES</span>
-        <h2>펼치면 보이는 화면들</h2>
+        <h2>이런 화면을 만듭니다</h2>
         <div class="gate-grid">
           <img src="assets/img/demo/s/web-school.webp" alt="학교 홈페이지 견본"><img src="assets/img/demo/s/web-center.webp" alt="문화센터 홈페이지 견본"><img src="assets/img/demo/s/web-bakery.webp" alt="매장 홈페이지 견본 (휴대폰)"><img src="assets/img/demo/s/web-learning.webp" alt="배움터 홈페이지 견본"><img src="assets/img/demo/s/web-corp.webp" alt="기업 홈페이지 견본">
         </div>
         <a class="btn light" href="portfolio">견본 모두 보기</a>
         <small>실제 고객 사이트가 아닌 가상 제작 견본입니다.</small>
       </div>
-      <div class="pane pa lw" aria-hidden="true"></div>
-      <div class="pane pb lw" aria-hidden="true"><span class="stamp"><i></i></span></div>
-      <div class="pane pc lr" aria-hidden="true"></div>
+      <div class="pane pa" aria-hidden="true"></div>
+      <div class="pane pb" aria-hidden="true"><span class="stamp"><i></i></span></div>
+      <div class="pane pc" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -186,7 +191,7 @@
         <a class="finale-btn" href="web#request"><b>홈페이지 상담 시작하기</b><i>→</i></a>
       </div>
       <div class="tome-wrap" aria-hidden="true">
-        <div class="tome is-screen">
+        <div class="tome">
           <div class="face front"><div class="scr"><div class="scr-top"><i></i><i></i><i></i></div><div class="scr-hero"><small>MOVIMENTO</small><strong>당신의<br>홈페이지</strong><u></u></div><div class="scr-rows"><i></i><i></i><i></i></div><span class="scr-btn">예약하기</span></div></div>
           <div class="face back"></div>
           <div class="face spine"></div>

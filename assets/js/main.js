@@ -31,7 +31,7 @@
 
   if (calm) { words.forEach((w) => w.classList.add("lit")); return; }
 
-  /* 스크롤 진행률 → 문장 / 가로 이동 / 표지 열림 */
+  /* 스크롤 진행률 → 문장 / 가로 이동 / 로고 문 열림 */
   const say = $(".say"), reel = $(".reel"), track = $(".reel-track"), bar = $(".reel-bar"), gate = $(".gate");
   const narrow = matchMedia("(max-width: 900px)");
   const top = 72;
@@ -99,7 +99,7 @@
   addEventListener("scroll", wake, { passive: true });
 
   /* 키보드(Tab)로 장면 속 링크에 닿으면, 그 링크가 실제로 보이는 지점까지 페이지를 옮김.
-     브라우저가 가로 장면을 안에서 따로 밀어 책이 화면 밖으로 밀려나던 것도 되돌림. */
+     브라우저가 가로 장면을 안에서 따로 밀어 카드가 화면 밖으로 밀려나던 것도 되돌림. */
   const finale = $(".finale"), reelPin = $(".reel-pin");
   reelPin.addEventListener("scroll", () => { reelPin.scrollLeft = 0; });
   document.addEventListener("focusin", (e) => {

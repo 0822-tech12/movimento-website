@@ -63,7 +63,7 @@ window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
   const over = (el) => { const r = el?.getBoundingClientRect(); return !!r && r.top < innerHeight / 2 && r.bottom > innerHeight / 2; };
   const spot = () => {
     if (here === "print") return [["binding", "book"], ["cards", "office"], ["forms", "office"]].find(([id]) => over(document.getElementById(id)))?.[1] || "promo";
-    if (here === "index") { // 옆으로 넘어가는 '네 권의 작업실'에서는 가운데 와 있는 권
+    if (here === "index") { // 옆으로 넘어가는 상품 카드에서는 가운데 와 있는 카드
       if (!over(document.querySelector(".reel"))) return "";
       const vol = [...document.querySelectorAll(".reel .vol")].find((v) => { const r = v.getBoundingClientRect(); return r.left < innerWidth / 2 && r.right > innerWidth / 2 && r.top < innerHeight && r.bottom > 0; });
       return vol ? TAB[vol.getAttribute("href")] || "" : "";
@@ -111,11 +111,14 @@ window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
     const foot = document.querySelector(".colophon");
     const form = document.getElementById("request");
     const finale = document.querySelector(".finale"); // 홈 마지막 장면: 같은 일을 하는 큰 버튼이 있음
+    const heroActs = document.querySelector(".stage .acts"); // 홈 첫 화면: 같은 일을 하는 버튼이 지나간 뒤에 띄움(작은 폰에서 그 버튼을 가리지 않게)
+    const pageBottom = (el) => { let y = el.offsetHeight; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
     const tick = () => {
       /* 상담 입력란이 화면에 보이거나 메뉴·채팅이 열려 있으면 숨깁니다. */
       const formShown = form && form.getBoundingClientRect().top < innerHeight && form.getBoundingClientRect().bottom > 0;
       const finaleShown = finale && finale.getBoundingClientRect().top < innerHeight * 0.5 && finale.getBoundingClientRect().bottom > 0;
-      fab.classList.toggle("on", scrollY > 160 && foot.getBoundingClientRect().top > innerHeight - 40 && !formShown && !finaleShown);
+      const past = heroActs ? scrollY > pageBottom(heroActs) - 72 : scrollY > 160;
+      fab.classList.toggle("on", past && foot.getBoundingClientRect().top > innerHeight - 40 && !formShown && !finaleShown);
     };
     addEventListener("scroll", tick, { passive: true }); tick();
   }
@@ -135,8 +138,8 @@ window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
   if (!ONLY_WEB && !document.querySelector('script[src*="guide.js"]')) document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/guide.js?v=3" }));
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
   document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
-  /* 구석의 손길(복사, 가름끈, 종이 출력 등): 실패해도 나머지에 영향 없음 */
-  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=6" }));
+  /* 구석의 손길(복사, 읽은 만큼 차는 선, 종이 출력 등): 실패해도 나머지에 영향 없음 */
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=7" }));
   faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=10" }));
   document.body.append(faq);
 })();

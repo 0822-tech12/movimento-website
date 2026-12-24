@@ -83,7 +83,6 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes rf-status { from { opacity: 0; transform: translateY(6px); } }
 @keyframes rf-nudge { 25% { transform: translateX(-3px); } 55% { transform: translateX(3px); } 85% { transform: translateX(-1px); } }
 @keyframes rf-glow { from { box-shadow: 0 0 0 0 rgb(var(--wine-rgb) / .35); } 60% { box-shadow: 0 0 0 10px rgb(var(--wine-rgb) / 0); } to { box-shadow: 0 0 0 0 rgb(var(--wine-rgb) / 0); } }
-@keyframes rf-foil { from { background-position: 100% 0, 0 0; } to { background-position: 0% 0, 0 0; } }
 @keyframes rf-img { from { opacity: 0; filter: blur(6px); } }
 @keyframes rf-lb { from { opacity: 0; transform: translateY(14px) scale(.965); } }
 @keyframes rf-lb-out { to { opacity: 0; } }
@@ -96,25 +95,12 @@ h1, h2, h3 { text-wrap: balance; }
       background .4s, color .4s, translate .5s, box-shadow .5s, border-color .4s;
   }
   .rv.in { opacity: 1; transform: none; filter: none; }
-  .ven.rv.in { filter: drop-shadow(0 4px 22px rgba(0, 0, 0, .45)); }
 
-  /* 하위 페이지 머리의 큰 금빛 글씨: 한 번, 빛이 스치고 지나감 */
-  .ven {
-    background-image: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .8) 50%, transparent 58%),
-      linear-gradient(105deg, #f7e9c8 8%, #d9b673 36%, #fff3d4 54%, #c79f58 80%);
-    background-size: 260% 100%, 100% 100%; background-repeat: no-repeat;
-    animation: rf-foil 3.4s .7s var(--ease-soft) both;
-  }
-
-  /* 홈 첫 화면: 막이 걷히는 순서에 맞춰 나머지 글도 차례로 */
-  .stage .kicker { animation: rf-rise .9s 2.15s var(--ease-out) backwards; }
-  .stage .lead { animation: rf-rise .9s 2.4s var(--ease-out) backwards; }
-  .stage .acts { animation: rf-rise .9s 2.55s var(--ease-out) backwards; }
-  .stage .quick { animation: rf-rise .9s 2.7s var(--ease-out) backwards; }
-  .no-intro .stage .kicker { animation-delay: .2s; }
-  .no-intro .stage .lead { animation-delay: .4s; }
-  .no-intro .stage .acts { animation-delay: .5s; }
-  .no-intro .stage .quick { animation-delay: .6s; }
+  /* 홈 첫 화면: 큰 제목에 이어 나머지 글도 차례로 */
+  .stage .kicker { animation: rf-rise .9s .2s var(--ease-out) backwards; }
+  .stage .lead { animation: rf-rise .9s .4s var(--ease-out) backwards; }
+  .stage .acts { animation: rf-rise .9s .5s var(--ease-out) backwards; }
+  .stage .quick { animation: rf-rise .9s .6s var(--ease-out) backwards; }
 
   /* 메뉴: 아래로 펼쳐지고 항목이 차례로 */
   @media (max-width: 1180px) {

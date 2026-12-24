@@ -6,9 +6,8 @@
 .stage h1 .ch {
   display: inline-block; transform-origin: 50% 100%;
   animation: ch-up 1s cubic-bezier(.2, 1.25, .3, 1) both;
-  animation-delay: calc(1.35s + var(--n) * 55ms);
+  animation-delay: calc(.05s + var(--n) * 32ms);
 }
-.no-intro .stage h1 .ch { animation-delay: calc(.05s + var(--n) * 32ms); }
 @keyframes ch-up {
   from { opacity: 0; transform: translateY(.7em) rotateX(-100deg); filter: blur(8px); }
 }
@@ -48,15 +47,6 @@
    글자 속을 배경색으로 채우고(paint-order) 윤곽선은 바깥쪽 절반만 보이게 한다. */
 .surge-row.hollow { color: var(--wine); -webkit-text-stroke: 3px #e2aab3; paint-order: stroke fill; }
 
-/* 책 카드 입체 기울기 */
-.vol { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out, box-shadow .35s; }
-.vol::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .28), transparent 55%);
-}
-.vol:hover { translate: none; box-shadow: inset 16px 0 0 rgba(0, 0, 0, .18), 0 38px 70px rgba(50, 20, 24, .38); }
-.vol:hover::after { opacity: 1; }
-
 /* 마우스를 따라 쏟아지는 견본 */
 .trail {
   position: absolute; z-index: 1; width: clamp(110px, 11vw, 180px); aspect-ratio: 3/4; object-fit: cover; pointer-events: none;
@@ -65,18 +55,9 @@
 .call-in { position: relative; z-index: 3; }
 .tape { z-index: 2; }
 
-/* 책갈피 진행 표시 */
-.ribbon {
-  position: fixed; z-index: 40; top: 72px; right: 14px; width: 12px; pointer-events: none;
-  height: calc(28px + var(--read, 0) * (100svh - 130px)); background: var(--wine);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
-}
-
 @media (max-width: 900px) {
   .dive { height: 420vh; }
-  .ribbon { right: 5px; width: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dive, .ribbon { display: none; }
+  .dive { display: none; }
 }

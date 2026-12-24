@@ -63,11 +63,20 @@
     });
   }
 
-  /* 3. 책갈피 + 첫 화면 밀려남 + 초대형 글자 */
-  const ribbon = document.body.appendChild(Object.assign(document.createElement("div"), { className: "ribbon" }));
-  const stageText = $(".stage-text"), surge = $(".surge"), rows = [...document.querySelectorAll(".surge-row")];
+  /* 3. 첫 화면 밀려남 + 초대형 글자 */
+  const stageText = $(".stage-text"), cue = $(".cue"), surge = $(".surge"), rows = [...document.querySelectorAll(".surge-row")];
   const diveAt = window.followScene ? window.followScene(2.2) : (goal) => goal;
-  let lastY = scrollY, speed = 0, drift = 0, prev = performance.now();
+  /* 글이 첫 화면 아래까지 이어지는 기기(작은 폰, 눕힌 폰, 좁은 노트북)에서는 글이 다 보인 뒤부터 흐려지게 합니다 */
+  let fadeFrom = 0;
+  const measure = () => {
+    let top = 0;
+    for (let el = stageText; el; el = el.offsetParent) top += el.offsetTop;
+    fadeFrom = Math.max(0, top + stageText.offsetHeight - innerHeight);
+  };
+  measure();
+  addEventListener("resize", measure);
+  addEventListener("load", measure);
+  let lastY = scrollY, speed = 0, drift = 0, prev = performance.now(), cueSeen = -1;
   function tick(now) {
     const dt = Math.max(1, Math.min(now - prev, 50));
     prev = now;
@@ -78,10 +87,13 @@
     lastY = y;
     drift += dt * (0.05 + Math.abs(speed) * 0.004);
 
-    ribbon.style.setProperty("--read", clamp01(y / (document.documentElement.scrollHeight - innerHeight)));
-    if (y < innerHeight) {
-      stageText.style.transform = `translateY(${y * 0.28}px)`;
-      stageText.style.opacity = 1 - clamp01(y / (innerHeight * 0.75));
+    /* '아래로 내려 보기'는 내리기 시작하면 바로 거둡니다(내려가는 글과 포개지지 않게) */
+    const cueNow = 1 - clamp01(y / 48);
+    if (cue && cueNow !== cueSeen) cue.style.opacity = cueSeen = cueNow;
+    const gone = Math.max(0, y - fadeFrom);
+    if (gone < innerHeight) {
+      stageText.style.transform = `translateY(${gone * 0.28}px)`;
+      stageText.style.opacity = 1 - clamp01(gone / (innerHeight * 0.75));
     }
     if (dive) {
       const dr = dive.getBoundingClientRect();
@@ -100,19 +112,4 @@
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-
-  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-
-  /* 4. 책 카드 기울기 */
-  document.querySelectorAll(".vol").forEach((v) => {
-    v.addEventListener("pointermove", (e) => {
-      const r = v.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      v.style.setProperty("--ry", `${(x - 0.5) * 14}deg`);
-      v.style.setProperty("--rx", `${(0.5 - y) * 11}deg`);
-      v.style.setProperty("--gx", `${x * 100}%`);
-      v.style.setProperty("--gy", `${y * 100}%`);
-    });
-    v.addEventListener("pointerleave", () => { v.style.removeProperty("--rx"); v.style.removeProperty("--ry"); });
-  });
-
 })();

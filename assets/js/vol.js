@@ -1,26 +1,16 @@
-/* Vol.1~5 서브 페이지: 마우스 따라 기울기, 다른 권 링크, 견본 확대 */
+/* 안쪽 화면: 휴대폰용 바로가기 줄, 다른 분야 카드, 견본 확대 */
 (() => {
   const VOL = {
-    web: [1, "홈페이지", "web"],
-    books: [2, "문집·교재", "books"],
-    print: [3, "홍보물·서식지", "print"],
-    events: [4, "행사 인쇄물", "events"],
+    web: ["WEBSITE", "홈페이지", "web"],
+    books: ["BOOKS", "문집·교재", "books"],
+    print: ["PRINT", "홍보물·서식지", "print"],
+    events: ["EVENT", "행사 인쇄물", "events"],
  };
   const here = document.body.dataset.page;
   const isVol = !!VOL[here];
   if (!isVol && !["portfolio", "about"].includes(here)) return; // 견본·회사소개도 같은 디자인을 씁니다
 
-  // 마우스를 따라 견본이 살짝 움직임
-  const fan = document.querySelector(".vfan");
   const hero = document.querySelector(".vhero");
-  if (fan && hero && matchMedia("(hover: hover)").matches) {
-    hero.addEventListener("pointermove", (e) => {
-      const r = hero.getBoundingClientRect();
-      fan.style.setProperty("--mx", ((e.clientX - r.left) / r.width - .5) * -26 + "px");
-      fan.style.setProperty("--my", ((e.clientY - r.top) / r.height - .5) * -18 + "px");
-    });
-    hero.addEventListener("pointerleave", () => { fan.style.setProperty("--mx", "0px"); fan.style.setProperty("--my", "0px"); });
-  }
 
   // 휴대폰: 긴 페이지에서 원하는 곳으로 바로 가는 줄 (이름은 HTML의 data-toc)
   const spots = [...document.querySelectorAll("main > section[data-toc]")];
@@ -31,16 +21,15 @@
     hero.after(nav);
   }
 
-  // 다른 권 보기
-  const colors = { 1: "#2f5248", 2: "#6b2a35", 3: "#a85f4d", 4: "#9a7536", 5: "#4a3552" };
-  const others = window.MOVIMENTO_ONLY_WEB ? [] : Object.entries(VOL).filter(([k]) => k !== here); // 홈페이지만 보여 주는 동안에는 다른 권이 없습니다
+  // 다른 분야 보기
+  const others = window.MOVIMENTO_ONLY_WEB ? [] : Object.entries(VOL).filter(([k]) => k !== here); // 홈페이지만 보여 주는 동안에는 다른 분야가 없습니다
   const band = document.querySelector(".band");
   if (band && others.length) {
     band.insertAdjacentHTML("beforebegin", `
-      <section class="vnext" aria-label="${isVol ? "다른 권" : "분야별 안내"}">
-        <h2 class="rv"><small>${isVol ? "OTHER VOLUMES" : "ALL VOLUMES"}</small>${isVol ? "다른 권도 펼쳐 보세요" : "분야별로 자세히 보세요"}</h2>
-        <div class="vnext-row${isVol ? " three" : ""}">${others.map(([, [n, name, href]]) =>
-          `<a class="rv" href="${href}" style="--c:${colors[n]};background-image:url(assets/img/lux/cover-${n}-s.webp)"><small>Vol.${n}</small><b>${name}</b></a>`).join("")}</div>
+      <section class="vnext" aria-label="${isVol ? "다른 분야" : "분야별 안내"}">
+        <h2 class="rv"><small>${isVol ? "MORE" : "ALL"}</small>${isVol ? "다른 분야도 보세요" : "분야별로 자세히 보세요"}</h2>
+        <div class="vnext-row${isVol ? " three" : ""}">${others.map(([, [en, name, href]]) =>
+          `<a class="rv" href="${href}"><small>${en}</small><b>${name}</b></a>`).join("")}</div>
       </section>`);
     document.querySelectorAll(".vnext .rv").forEach((el) => el.classList.add("in"));
   }
