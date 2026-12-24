@@ -1,7 +1,7 @@
 (() => {
   const f = document.getElementById("f"), out = f.querySelector("output"), pre = f.querySelector("pre");
   /* 다른 화면에 다녀와도 적던 내용이 남도록, 이 탭을 닫을 때까지만 이 기기에 임시 보관합니다(서버 전송 없음). */
-  const box = MV.keep("mv:contact"), FIELDS = ["org", "who", "qty", "date", "memo"], clear = f.querySelector("[data-clear]");
+  const box = MV.keep("mv:contact"), FIELDS = ["org", "who", "site", "date", "memo"], clear = f.querySelector("[data-clear]");
   const filled = () => FIELDS.some((n) => f[n].value);
   const save = () => {
     clear.hidden = !filled();
@@ -26,8 +26,7 @@
   const applyCarry = () => {
     const d = MV.keep("mchat:carry").take();
     if (!d || !d.q) return;
-    const kind = { web: "홈페이지 제작", books: "문집·교재", print: "홍보물·서식지" }[d.field];
-    if (kind) [...f.type].forEach((r) => { r.checked = r.value === kind; });
+    if (d.field === "web") [...f.type].forEach((r) => { r.checked = r.value === "홈페이지 제작"; });
     const asked = String(d.q).slice(0, 600), now = f.memo.value.trim();
     if (!now.includes(asked)) f.memo.value = now ? now + "\n\n" + asked : asked; // 적던 글이 있으면 그 아래에 이어 붙임
     save();
@@ -35,23 +34,23 @@
     f.memo.scrollIntoView({ block: "center" }); f.memo.focus({ preventScroll: true });
   };
   addEventListener("mchat:carry", applyCarry); applyCarry();
-  const text = () => ["[모비멘토 제작 견적 요청서]", "제작 분야: " + f.type.value,
+  const text = () => ["[모비멘토 문의 요청서]", "문의 분야: " + f.type.value,
     "기관·회사명: " + (f.org.value || "-"), "담당자: " + (f.who.value || "-"),
-    "수량·규모: " + (f.qty.value || "-"), "받고 싶은 날짜: " + (f.date.value || "-"),
+    "지금 쓰는 사이트: " + (f.site.value || "-"), "열고 싶은 날짜: " + (f.date.value || "-"),
     "", "필요한 내용:", f.memo.value || "-"].join("\n");
   f.addEventListener("submit", (e) => e.preventDefault());
   f.addEventListener("click", async (e) => {
     const a = e.target.closest("[data-a]"); if (!a) return;
     const s = text(); pre.textContent = s;
     if (a.dataset.a === "mail") {
-      const sub = "[제작 견적 문의] " + f.type.value + (f.org.value ? " · " + f.org.value : "");
+      const sub = "[홈페이지 문의] " + f.type.value + (f.org.value ? " · " + f.org.value : "");
       const { href, cut } = MV.fit(MV.mailto("movi261216@gmail.com"), sub, s, { tail: "\n…(길어서 일부만 담았습니다. 전체 내용은 '요청서 복사'로 붙여넣어 주세요.)" });
       out.value = cut ? "내용이 길어 일부만 담았어요. '요청서 복사'로 전체를 붙여넣어 주세요." : "메일 앱을 엽니다. 메일 앱에서 '보내기'를 눌러야 접수됩니다. 열리지 않으면 요청서를 복사해 보내 주세요.";
       location.href = href;
     } else if (a.dataset.a === "copy") {
       out.value = await MV.copy(s) ? "요청서를 복사했습니다. 아직 접수된 것은 아닙니다. 메일로 보내 주세요." : "자동 복사가 되지 않았습니다. 아래 내용을 선택해 복사해 주세요.";
     } else {
-      MV.file("모비멘토_견적요청서.txt", s); out.value = "파일로 저장했습니다.";
+      MV.file("모비멘토_문의요청서.txt", s); out.value = "파일로 저장했습니다.";
     }
   });
 })();

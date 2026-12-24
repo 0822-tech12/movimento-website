@@ -15,7 +15,8 @@ const COMPANY = {
    지금 보여 주는 사업: 홈페이지 제작만.
    문집·교재, 인쇄, 행사, 매장, 인쇄 견적 화면은 지우지 않고 숨겨 두었습니다.
    다시 보이게 하려면 ① 아래 ONLY_WEB을 false로 ② _redirects의 '잠시 숨김' 줄 지우기
-   ③ sitemap.xml·llms.txt에 주소 되살리기 ④ 글을 새로 쓴 화면(홈, 회사소개, 문의, 견본, 질문)은 숨기기 전 판에서 꺼내 오기.
+   ③ sitemap.xml·llms.txt에 주소 되살리기 ④ 글을 새로 쓴 화면(홈, 회사소개, 문의, 견본, 질문, 없는 주소)과
+   채팅 답 목록(chat-faq.js)의 인쇄 쪽 내용은 숨기기 전 판(a0894a4)에서 꺼내 오기.
    ───────────────────────────────────────────── */
 const ONLY_WEB = true;
 window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
@@ -129,13 +130,13 @@ window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
   MV.reveal(".rv");
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
-  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=9" });
+  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=10" });
   /* 주문 안내 창(바로 견적·상황으로 찾기·차이 한눈에): 추천 조합이 있는 페이지는 HTML에서 먼저 불러옵니다 */
   if (!ONLY_WEB && !document.querySelector('script[src*="guide.js"]')) document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/guide.js?v=3" }));
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
   document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
   /* 구석의 손길(복사, 가름끈, 종이 출력 등): 실패해도 나머지에 영향 없음 */
-  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=5" }));
-  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=9" }));
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=6" }));
+  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=10" }));
   document.body.append(faq);
 })();

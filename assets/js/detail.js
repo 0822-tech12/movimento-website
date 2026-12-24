@@ -81,13 +81,18 @@
     const pages = [
       ["./", "처음 화면", "home main index start top 홈 메인 처음 첫화면"],
       ["web", "홈페이지 제작", "website homepage site 홈페이지 웹 웹사이트 web-production"],
-      ["books", "문집·교재", "book 문집 교재 책 anthology textbook"],
-      ["print", "인쇄", "prints printing 인쇄 인쇄물 명함 전단 전단지 봉투 스티커 달력 메뉴판 쿠폰 flyer leaflet envelope sticker calendar menu coupon"],
-      ["events", "행사", "event 행사 현수막 배너 포스터 초대장 상장 banner poster invitation award"],
-      ["store", "매장", "shop store cart mall 매장 상품 상점 쇼핑 장바구니 주문함"],
+      ...(window.MOVIMENTO_ONLY_WEB ? [ // 홈페이지만 보여 주는 동안에는 숨긴 화면 대신 상품과 비용을 권합니다
+        ["web#plans", "홈페이지 상품 고르기", "plan plans product products shop store 상품 매장"],
+        ["web#cost", "비용 안내", "quote estimate price cost pricing order 견적 가격 비용"],
+      ] : [
+        ["books", "문집·교재", "book 문집 교재 책 anthology textbook"],
+        ["print", "인쇄", "prints printing 인쇄 인쇄물 명함 전단 전단지 봉투 스티커 달력 메뉴판 쿠폰 flyer leaflet envelope sticker calendar menu coupon"],
+        ["events", "행사", "event 행사 현수막 배너 포스터 초대장 상장 banner poster invitation award"],
+        ["store", "매장", "shop store cart mall 매장 상품 상점 쇼핑 장바구니 주문함"],
+        ["order", "인쇄·문집 견적", "quote estimate price 견적 주문 가격 비용"],
+      ]),
       ["portfolio", "견본", "sample samples gallery works 견본 포트폴리오 작업"],
       ["about", "회사소개", "company 회사 회사소개 소개 aboutus"],
-      ["order", "인쇄·문집 견적", "quote estimate price 견적 주문 가격 비용"],
       ["faq", "자주 묻는 질문", "faqs qna question questions help 질문 도움말"],
       ["contact", "문의", "contacts contactus mail email 문의 연락처 상담"],
       ["notices", "전자공고", "notice 공고 공지"],

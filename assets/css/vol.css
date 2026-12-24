@@ -85,7 +85,7 @@ body[data-page="media"] { --vc: #4a3552; --vd: #17101c; --cvimg: url(../img/lux/
 .vp .samples .sec-h small { color: #d7b878; }
 .vp .samples .sec-h h2 { color: #fff; }
 .vp .samples .gal { display: block; columns: 3; column-gap: 24px; }
-body[data-page="web"] .samples .gal { columns: 2; }
+body:is([data-page="web"], [data-page="portfolio"]) .samples .gal { columns: 2; }
 .vp .samples .gal figure, .vp .samples .gal figure.w { grid-column: auto; break-inside: avoid; margin: 0 0 24px; }
 .vp .samples .gal img, .vp .samples .gal figure.w img {
   width: 100%; height: auto; border-radius: 10px; cursor: zoom-in;
@@ -135,7 +135,7 @@ body[data-page="web"] .samples .gal { columns: 2; }
   .vfan img { width: min(200px, 44%); }
   .vnext-row { grid-template-columns: repeat(2, 1fr); }
   .vnext a { min-height: 180px; }
-  .vp .samples .gal, body[data-page="web"] .samples .gal { columns: 1; }
+  .vp .samples .gal, body:is([data-page="web"], [data-page="portfolio"]) .samples .gal { columns: 1; }
   .vp .box i { font-size: 68px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -457,3 +457,6 @@ body:is([data-page="events"], [data-page="portfolio"]) { --vt: #755519; }
   .vp .go-p h3, .vp .go-b h3 { margin: 0 0 4px; }
   .vp .go-t { padding-top: 8px; }
 }
+
+/* 견본 이름 아래 한 줄 설명 */
+.vp .samples .gal figcaption small { order: 3; flex-basis: 100%; margin-top: -4px; font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; font-size: 14px; letter-spacing: 0; color: #a98f92; }

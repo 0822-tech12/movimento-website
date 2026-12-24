@@ -11,15 +11,17 @@
   const byId = Object.fromEntries(FAQ.map((e) => [e.id, e]));
   /* 담당자가 판단해야 하는 내용은 자동으로 답하지 않습니다. */
   const SENSITIVE = /환불|불량|파손|클레임|보상|계약서|세금계산서|입금|계좌|카드번호|비밀번호|주민|여권|학생명단|소송|법적|취소하|주문취소|반품/;
-  /* 가격 질문은 분야에 따라 답이 달라서, 분야를 알 때만 바로 답하고 모르면 한 번만 묻습니다. */
-  const PRICE_IDS = new Set(["price", "web-price"]);
+  /* 가격 질문은 분야에 따라 답이 달라서, 분야를 알 때만 바로 답하고 모르면 한 번만 묻습니다.
+     답 목록에 분야별 가격 답(price-books)이 없으면, 곧 홈페이지만 안내하는 동안에는 묻지 않고 바로 답합니다. */
+  const MANY = !!byId["price-books"];
+  const PRICE_IDS = new Set(MANY ? ["price", "web-price"] : []);
   const FIELD_PRICE = { web: "web-price", books: "price-books", print: "price-print" };
   const FIELD_NAME = { web: "홈페이지 제작", books: "문집·교재", print: "인쇄·행사물" };
   const CARRY = MV.keep("mchat:carry"); /* 질문을 상담 입력란으로 넘길 때만 쓰는 탭 임시 저장. 넘기면 바로 지웁니다. */
 
   /* ── 질문 찾기 ── */
   /* 질문 속 분야를 알려 주는 말: 같은 분야의 답을 조금 더 앞에 둡니다. */
-  const HINTS = { web: /홈페이지|사이트|웹/, books: /문집|교재|책|기록집/,
+  const HINTS = !MANY ? {} : { web: /홈페이지|사이트|웹/, books: /문집|교재|책|기록집/,
     events: /행사|현수막|배너|플래카드|포스터|식순|초대장|상장|감사장/, print: /명함|전단|리플|설문|다이어리|서식|봉투|메뉴판|달력|스티커|쿠폰/ };
   const match = MV.answers(FAQ, { hints: HINTS, here: PAGE_TOPIC, common: ["quote"] });
 
@@ -100,7 +102,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
       <div class="mc-foot">
         <form class="mc-form" autocomplete="off">
           <label class="sr-only" for="mc-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">질문 입력</label>
-          <input id="mc-input" name="q" type="text" maxlength="200" placeholder="예) 명함도 되나요?" enterkeyhint="send">
+          <input id="mc-input" name="q" type="text" maxlength="200" placeholder="예) 예약도 받을 수 있나요?" enterkeyhint="send">
           <button type="submit">보내기</button>
         </form>
         <button class="mc-human" type="button" data-mc="human">담당자에게 문의하기</button>
@@ -110,7 +112,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
 
   const launch = root.querySelector(".mc-launch"), log = root.querySelector(".mc-log");
   const form = root.querySelector(".mc-form"), input = root.querySelector("#mc-input");
-  const safeHref = (h) => /^(order|contact|web|books|print|events|about|privacy|portfolio|notices)(#[\w/-]*)?$/.test(h) || /^mailto:/.test(h) ? h : "#";
+  const safeHref = (h) => /^(order|contact|web|books|print|events|about|privacy|portfolio|notices|faq|terms|demo-travel)(#[\w/-]*)?$/.test(h) || /^mailto:/.test(h) ? h : "#";
 
   /* 로그 항목: {t:"bot"|"user"|"note", s:문장} 또는 {t:"acts", a:[[글자, 주소 또는 cmd:명령, 흐리게]]} */
   /* 새 안내는 사람이 답하듯 "…" 을 잠깐 보인 뒤 나타납니다(움직임 줄이기 설정에서는 바로). 기록은 이미 저장되어 있어 새로고침해도 그대로입니다. */
