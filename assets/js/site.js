@@ -31,8 +31,8 @@ window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
   }
   /* 메뉴는 손님이 찾는 말로. 셋째 칸은 좁은 화면의 펼친 메뉴에서만 보이는 한 줄 설명입니다. */
   const menu = ONLY_WEB ? [
-    ["web", "상품 고르기", "세 가지를 견주어 고릅니다"], ["portfolio", "견본", "만들어 본 화면을 봅니다"], ["web#after", "연 뒤 관리", "직접, 함께, 맡기기"],
-    ["faq", "자주 묻는 질문", "비용, 준비물, 진행 순서"], ["about", "회사소개", "누가 어떻게 만드는지"],
+    ["web", "상품 고르기", "세 가지를 견주어 고릅니다"], ["portfolio", "견본", "직접 눌러 봅니다"], ["web#after", "만든 뒤 관리", "직접, 함께, 맡기기"],
+    ["faq", "자주 묻는 질문", "비용, 관리, 진행 순서"], ["about", "회사소개", "지키는 약속과 회사 정보"],
   ] : [
     ["web", "홈페이지"], ["books", "문집·교재"], ["print", "인쇄"], ["events", "행사"],
     ["portfolio", "견본"], ["about", "회사소개"],
@@ -53,6 +53,7 @@ window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
     <header class="masthead">
       <a class="logo" href="./" aria-label="모비멘토 홈"><img src="assets/img/logo.png" width="1304" height="259" alt="Movimento 모비멘토"></a>${mode}
       <nav id="site-nav" aria-label="주 메뉴">${links}${ONLY_WEB ? "" : `<a class="nav-print" href="order#order/start"${here === "order" ? ' aria-current="page"' : ""}>인쇄·문집 견적</a>`}${talk}</nav>
+      <a class="btn head-talk" href="${here === "web" ? "#request" : "web#request"}">상담</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">메뉴</button>
     </header><div class="nav-veil"></div>`);
 
@@ -87,10 +88,6 @@ window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
   /* 키보드 사용자: 메뉴를 건너뛰고 본문으로 (주소는 바꾸지 않습니다) */
   MV.skip(document.querySelector(".skip"));
 
-  /* 폰·태블릿 하단 버튼: 인쇄 분야 페이지에서는 견적, 그 밖에는 홈페이지 상담 */
-  const fabLink = !ONLY_WEB && ["books", "print", "events"].includes(here)
-    ? `<a class="fab" href="order#order/start">인쇄·문집 견적</a>`
-    : `<a class="fab" href="${here === "web" ? "#request" : "web#request"}">홈페이지 상담</a>`;
   const val = (k) => COMPANY[k] ? COMPANY[k].replace(/</g, "&lt;") : "";
   const rows = [[ONLY_WEB ? "상호" : "펴낸 곳", "모비멘토 주식회사"], ["대표자", val("대표자")], ["사업자등록번호", val("사업자등록번호")],
     ["주소", val("주소"), "주소를"], ["전화", val("전화") && `<a href="tel:${val("전화").replace(/\D/g, "")}">${val("전화")}</a>`, "전화번호를"], ["이메일", val("이메일") && `<a href="mailto:${val("이메일")}">${val("이메일")}</a>`, "이메일을"], ["카카오톡", val("카카오톡")]];
@@ -102,26 +99,9 @@ window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
       </div>
       <nav class="colophon-nav" aria-label="바닥 메뉴">${ONLY_WEB ? "" : `<a href="store">매장</a>`}${menu.map(([id, name]) => `<a href="${id}">${name}</a>`).join("")}<a href="web#request">홈페이지 상담</a>${ONLY_WEB ? "" : `<a href="order#order/start">인쇄·문집 견적</a><a href="faq">자주 묻는 질문</a>`}<a href="contact">문의</a><a href="notices">전자공고</a><a href="terms">이용약관</a><a href="privacy">개인정보처리방침</a></nav>
       <p>© MOVIMENTO. All rights reserved.</p>
-    </footer>${["contact", "order", "store"].includes(here) ? "" : fabLink}`);
+    </footer>`);
 
   document.querySelector(`.colophon-nav a[href="${here}"]`)?.setAttribute("aria-current", "page");
-
-  const fab = document.querySelector(".fab");
-  if (fab) {
-    const foot = document.querySelector(".colophon");
-    const form = document.getElementById("request");
-    const finale = document.querySelector(".finale"); // 홈 마지막 장면: 같은 일을 하는 큰 버튼이 있음
-    const heroActs = document.querySelector(".stage .acts"); // 홈 첫 화면: 같은 일을 하는 버튼이 지나간 뒤에 띄움(작은 폰에서 그 버튼을 가리지 않게)
-    const pageBottom = (el) => { let y = el.offsetHeight; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
-    const tick = () => {
-      /* 상담 입력란이 화면에 보이거나 메뉴·채팅이 열려 있으면 숨깁니다. */
-      const formShown = form && form.getBoundingClientRect().top < innerHeight && form.getBoundingClientRect().bottom > 0;
-      const finaleShown = finale && finale.getBoundingClientRect().top < innerHeight * 0.5 && finale.getBoundingClientRect().bottom > 0;
-      const past = heroActs ? scrollY > pageBottom(heroActs) - 72 : scrollY > 160;
-      fab.classList.toggle("on", past && foot.getBoundingClientRect().top > innerHeight - 40 && !formShown && !finaleShown);
-    };
-    addEventListener("scroll", tick, { passive: true }); tick();
-  }
 
   /* 입력 중에는(폰·태블릿) 고정 버튼이 입력칸과 초안 버튼을 가리지 않게 잠시 숨깁니다. */
   MV.typing("main input:not([type=checkbox]):not([type=radio]), main textarea, main select");
@@ -133,13 +113,13 @@ window.MOVIMENTO_ONLY_WEB = ONLY_WEB;
   MV.reveal(".rv");
 
   /* FAQ 채팅 안내 (assets/js/chat.js) */
-  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=10" });
+  const faq = Object.assign(document.createElement("script"), { src: "assets/js/chat-faq.js?v=11" });
   /* 주문 안내 창(바로 견적·상황으로 찾기·차이 한눈에): 추천 조합이 있는 페이지는 HTML에서 먼저 불러옵니다 */
   if (!ONLY_WEB && !document.querySelector('script[src*="guide.js"]')) document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/guide.js?v=3" }));
   /* 마감 다듬기(작은 움직임): 실패해도 나머지에 영향 없음 */
-  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=2" }));
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/refine.js?v=3" }));
   /* 구석의 손길(복사, 읽은 만큼 차는 선, 종이 출력 등): 실패해도 나머지에 영향 없음 */
-  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=7" }));
-  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=10" }));
+  document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/detail.js?v=8" }));
+  faq.onload = () => document.body.append(Object.assign(document.createElement("script"), { src: "assets/js/chat.js?v=11" }));
   document.body.append(faq);
 })();

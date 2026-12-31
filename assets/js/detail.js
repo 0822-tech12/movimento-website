@@ -59,23 +59,7 @@
     addEventListener("scroll", draw, { passive: true }); addEventListener("resize", draw); draw();
   });
 
-  /* 3. 핀트 맞추기: 머리의 큰 표식이 색판 세 장으로 들어와 한 장으로 맞아떨어짐. 커서가 움직이면 아주 조금 어긋남 */
-  run(() => {
-    const hero = document.querySelector(".sub-hero");
-    if (!hero || getComputedStyle(hero, "::after").display === "none") return;
-    const p = make("span", { className: "dt-plates" }, make("i", {}), make("i", {}), make("i", {}));
-    p.setAttribute("aria-hidden", "true");
-    hero.append(p); hero.classList.add("has-plates");
-    if (calm || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const set = (x, y) => { p.style.setProperty("--px", x + "px"); p.style.setProperty("--py", y + "px"); };
-    hero.addEventListener("pointermove", (e) => {
-      const b = hero.getBoundingClientRect();
-      set(((e.clientX - b.left) / b.width - .5) * 14, ((e.clientY - b.top) / b.height - .5) * 10);
-    }, { passive: true });
-    hero.addEventListener("pointerleave", () => set(0, 0));
-  });
-
-  /* 4. 없는 주소: 적힌 주소와 가장 닮은 쪽을 찾아 줌 */
+  /* 3. 없는 주소: 적힌 주소와 가장 닮은 쪽을 찾아 줌 */
   run(() => {
     const spot = document.querySelector("[data-lost]");
     if (!spot) return;
@@ -123,7 +107,7 @@
     spot.hidden = false;
   });
 
-  /* 5. 자주 묻는 질문: 찾기, 주소로 들어오면 그 답이 펼쳐짐, 답 하나의 주소 복사 */
+  /* 4. 자주 묻는 질문: 찾기, 주소로 들어오면 그 답이 펼쳐짐, 답 하나의 주소 복사 */
   run(() => {
     const nav = document.querySelector(".faq-nav"), all = [...document.querySelectorAll(".faq details[id]")];
     if (page !== "faq" || !nav || !all.length) return;
@@ -155,7 +139,7 @@
     box.append(label, make("span", {}, input, key), out);
     nav.before(box);
     const secs = [...new Set(all.map((d) => d.closest("section")))];
-    const empty = make("p", { className: "dt-none", hidden: true }, "찾는 말이 들어 있는 질문이 없습니다. ", make("a", { href: "contact", textContent: "문의 요청서로 물어보기 →" }));
+    const empty = make("p", { className: "dt-none", hidden: true }, "찾는 말이 들어 있는 질문이 없습니다. ", make("a", { href: "contact", textContent: "바로 물어보기 →" }));
     nav.after(empty);
     /* 고객이 쓰는 말과 답에 적힌 말이 다를 때 이어 줌 */
     const SAME = { "납기": ["걸리", "일정"], "기간": ["걸리", "일정"], "교정": ["시안"], "가격": ["견적", "비용"], "단가": ["견적", "비용"], "비용": ["견적", "가격"], "택배": ["배송"], "입금": ["결제"], "카드": ["결제"], "부수": ["수량", "소량"], "플래카드": ["현수막"], "전화번호": ["연락처"], "홈피": ["홈페이지"], "샘플": ["견본"], "예시": ["견본"], "최소": ["소량", "부터"], "몇부": ["소량", "수량"], "급해요": ["걸리"], "급한": ["걸리"], "언제": ["걸리"], "위치": ["어디에있", "어디에 있"], "찾아가": ["주소는", "방문"], "리플릿": ["리플렛"], "팜플렛": ["리플렛"], "팸플릿": ["리플렛"], "스프링노트": ["스프링"],
@@ -181,7 +165,7 @@
     });
   });
 
-  /* 6. 날짜 칸: 고른 날의 요일과 남은 날수를 보여 줌 */
+  /* 5. 날짜 칸: 고른 날의 요일과 남은 날수를 보여 줌 */
   run(() => {
     document.querySelectorAll('#f input[type="date"], #cform input[type="date"]').forEach((d, i) => {
       const label = d.closest("label"), name = label.firstChild.textContent.trim();
@@ -199,9 +183,9 @@
     });
   });
 
-  /* 7. 연락처 칸: 전화번호는 보기 좋게 띄우고, 흔한 이메일 오타는 물어봄(마음대로 고치지 않음) */
+  /* 6. 연락처 칸: 전화번호는 보기 좋게 띄우고, 흔한 이메일 오타는 물어봄(마음대로 고치지 않음) */
   run(() => {
-    const c = document.querySelector('#cform input[name="contact"]');
+    const c = document.querySelector(':is(#cform, #f) input[name="contact"]');
     if (!c) return;
     const tip = make("button", { type: "button", className: "dt-fix", hidden: true });
     c.closest("label").after(tip);
@@ -223,7 +207,7 @@
     c.addEventListener("input", () => { if (c.value !== tip.dataset.to) tip.hidden = true; });
   });
 
-  /* 8. 양식의 복사·저장 버튼: 실제로 됐을 때만 버튼 글자도 바뀜 */
+  /* 7. 양식의 복사·저장 버튼: 실제로 됐을 때만 버튼 글자도 바뀜 */
   run(() => {
     document.addEventListener("click", (e) => {
       const b = e.target instanceof Element && e.target.closest('#f [data-a="copy"], #f [data-a="save"], #cform [data-copy], #cform [data-save]');
@@ -232,7 +216,7 @@
     });
   });
 
-  /* 9. 인터넷이 끊겼을 때 */
+  /* 8. 인터넷이 끊겼을 때 */
   run(() => {
     const bar = make("div", { className: "dt-net", hidden: true });
     bar.setAttribute("role", "status");
@@ -249,14 +233,14 @@
     });
   });
 
-  /* 10. 그림을 못 받았을 때: 깨진 표시 대신 종이 바탕에 설명 글 */
+  /* 9. 그림을 못 받았을 때: 깨진 표시 대신 종이 바탕에 설명 글 */
   run(() => {
     const lost = (i) => { if (i.closest("main") && !i.closest(".lb")) i.classList.add("img-lost"); };
     document.addEventListener("error", (e) => { if (e.target instanceof HTMLImageElement) lost(e.target); }, true);
     document.querySelectorAll("main img").forEach((i) => { if (i.complete && i.currentSrc && !i.naturalWidth) lost(i); });
   });
 
-  /* 11. 종이로 뽑을 때: 접힌 답을 모두 펼치고, 모서리에 재단선, 끝에 어디서 언제 뽑았는지 */
+  /* 10. 종이로 뽑을 때: 접힌 답을 모두 펼치고, 모서리에 재단선, 끝에 어디서 언제 뽑았는지 */
   run(() => {
     if (page === "order") return; // 견적 화면은 따로 만든 인쇄 양식을 씁니다
     let shut = [], extra = [];
@@ -272,6 +256,6 @@
     addEventListener("afterprint", () => { shut.forEach((d) => { d.open = false; }); extra.forEach((x) => x.remove()); shut = []; extra = []; });
   });
 
-  /* 12. 개발자 도구를 연 분께 */
-  run(() => console.log("%c모비멘토%c\n여기까지 열어 보셨군요, 반갑습니다.\n고칠 곳을 찾으셨다면 movi261216@gmail.com 으로 알려 주세요.", "font:700 20px sans-serif;color:#6b2a35", "color:#74676a;line-height:1.7"));
+  /* 11. 개발자 도구를 연 분께 */
+  run(() => console.log("%c모비멘토%c\n여기까지 열어 보셨군요, 반갑습니다.\n고칠 곳을 찾으셨다면 movi261216@gmail.com으로 알려 주세요.", "font:700 20px sans-serif;color:#6b2a35", "color:#74676a;line-height:1.7"));
 })();

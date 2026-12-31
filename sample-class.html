@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>학원 홈페이지 견본 | 모비멘토</title>
+<meta name="description" content="가상의 학원으로 만든 홈페이지 견본입니다. 학년별 시간표를 찾고 상담을 신청하면, 그 신청이 원장님 화면에 어떻게 들어오는지까지 볼 수 있습니다.">
+<link rel="canonical" href="https://www.movimento.co.kr/sample-class">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 236 251'%3E%3Cpath fill='%236b2a35' d='M0 0h72v251H0zM87 0h149v166H87z'/%3E%3Cpath fill='%23a46b76' d='M87 181h149v70H87z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/sample.css">
+<link rel="stylesheet" href="assets/css/sample-class.css">
+</head>
+<body data-kind="학원" data-sample="학원 견본(기본)">
+
+<div class="sb">
+  <a class="sb-home" href="./"><svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 1 7l6 6"/></svg>모비멘토</a>
+  <p><b>학원 견본</b> · 가상의 학원</p>
+  <a class="sb-go" href="web#request" data-consult>상담</a>
+</div>
+
+<!-- 견본 홈페이지. 화면 넷(첫 화면, 시간표, 공지, 상담 신청)과 원장님 화면(문의함)을 주소 뒤 #이름으로 갈아 끼웁니다(sample-class.js).
+     스크립트가 꺼지면 네 화면이 아래로 이어서 모두 보입니다. 날짜는 스크립트가 오늘(한국 시각)에서 계산해 넣습니다. -->
+<div class="c" data-view="home" data-g="초등">
+<a class="c-skip" href="#home">본문으로 건너뛰기</a>
+<a class="c-strip" href="#notice-special">방학 특강 접수를 시작했습니다<span data-sp="strip"></span></a>
+
+<header class="c-head">
+  <div class="c-in">
+    <a class="c-brand" href="#home"><b data-name>우리 학원</b></a>
+    <nav class="c-nav" aria-label="메뉴"><a href="#timetable">시간표</a><a href="#notice">공지</a><a href="#consult">상담 신청</a></nav>
+    <a class="c-tel" href="tel:02-000-0000" data-fake="견본이라 전화가 걸리지는 않습니다.">02-000-0000</a>
+  </div>
+</header>
+
+<main>
+
+<!-- 첫 화면 -->
+<section class="c-view" id="home" aria-labelledby="c-home">
+  <div class="c-hero">
+    <div class="c-hero-t">
+      <h1 id="c-home">배우는 즐거움이<br>머무는 곳</h1>
+      <p>초등 3학년부터 중학교 3학년까지.<br>국어, 영어, 수학을 여덟 명씩 가르칩니다.</p>
+      <a class="c-btn c-wide-only" href="#consult">상담·레벨 테스트 신청</a>
+      <div class="c-tabs" role="group" aria-label="아이 학년" data-tabs hidden><button type="button" data-g="초등" aria-pressed="true">초등</button><button type="button" data-g="중등" aria-pressed="false">중등</button><span data-week></span></div>
+    </div>
+    <div class="c-sheet">
+      <div class="c-in">
+        <ol class="c-week" data-home-week>
+          <li><b>월</b> 초등 국어</li><li><b>화</b> 중등 영어</li><li><b>수</b> 초등 수학</li><li><b>목</b> 중등 수학</li><li><b>금</b> 초등 영어</li>
+        </ol>
+        <div class="c-sheet-end">
+          <p data-home-sum aria-live="polite">자세한 시각과 남은 자리는 시간표에 있습니다.</p>
+          <a class="c-more" href="#timetable">시간표 자세히 보기</a>
+          <a class="c-btn c-phone-only" href="#consult">상담·레벨 테스트 신청</a>
+        </div>
+      </div>
+    </div>
+    <div class="c-photo"><img src="assets/img/hero/class.webp" width="720" height="470" alt="햇빛이 드는 교실. 학생들이 책상에 둘러앉아 공부하고, 선생님이 칠판에 쓰고 있습니다."></div>
+  </div>
+
+  <section class="c-sec c-in c-5" id="special" aria-labelledby="c-sp">
+    <div class="c-side">
+      <h2 id="c-sp" data-sp="title">방학 특강 접수를 받고 있습니다.</h2>
+      <p>오전 10시부터 12시까지, <span data-sp="weeks">방학</span> 동안 합니다. 초등은 <span class="c-nb">월·수·금,</span> 중등은 <span class="c-nb">화·목에</span> 옵니다.</p>
+      <a class="c-btn" href="#consult" data-type="방학 특강">특강 신청하기</a>
+    </div>
+    <div class="c-main c-quilt" data-quilt aria-hidden="true"></div>
+  </section>
+
+  <section class="c-sec c-in c-5" id="news" aria-labelledby="c-nw" hidden>
+    <div class="c-side"><h2 id="c-nw">공지</h2><a class="c-more" href="#notice">공지 모두 보기</a></div>
+    <ul class="c-main c-news" data-news></ul>
+  </section>
+
+  <section class="c-road" id="way" aria-labelledby="c-way">
+    <div class="c-in c-5">
+      <div class="c-side">
+        <h2 id="c-way">○○동 사거리,<br>약국 건물 2층입니다.</h2>
+        <p>○○초등학교 후문에서 걸어서 3분입니다.<br>건물 앞에 차를 잠깐 세울 수 있습니다.</p>
+        <p class="c-road-a"><button type="button" data-fake="견본이라 지도가 열리지는 않습니다.">길찾기</button><a href="tel:02-000-0000" data-fake="견본이라 전화가 걸리지는 않습니다.">전화 02-000-0000</a></p>
+      </div>
+      <div class="c-main">
+        <h3>초등은 차량이 다닙니다</h3>
+        <ol class="c-bus"><li><b>3:35</b>○○아파트 정문</li><li><b>3:42</b>○○초등학교 후문</li><li><b>3:48</b>○○공원 앞</li><li><b>3:55</b><span data-name>우리 학원</span></li></ol>
+        <p>수요일은 수업이 이른 날이라 40분씩 일찍 다닙니다.<br>집에 갈 때는 수업이 끝나고 10분 뒤에 떠나고, 중등도 함께 탑니다.</p>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- 시간표: 아래 목록이 원본입니다. data-l="학년 과목 대상 시작 길이(분) 남은자리" 를 스크립트가 읽어 첫 화면과 이 화면을 그립니다. -->
+<section class="c-view" id="timetable" aria-labelledby="c-tt">
+  <div class="c-in c-top c-top-row">
+    <h1 id="c-tt">시간표</h1>
+    <p data-sum aria-live="polite">요일마다 수업 시각과 남은 자리를 적었습니다.</p>
+    <div class="c-bar">
+      <div class="c-tabs" role="group" aria-label="아이 학년" data-tabs hidden><button type="button" data-g="초등" aria-pressed="true">초등</button><button type="button" data-g="중등" aria-pressed="false">중등</button><span data-week></span></div>
+      <div class="c-subs" role="group" aria-label="과목" data-subs hidden><button type="button" data-sub="" aria-pressed="true">전체</button><button type="button" data-sub="국어" aria-pressed="false">국어</button><button type="button" data-sub="영어" aria-pressed="false">영어</button><button type="button" data-sub="수학" aria-pressed="false">수학</button></div>
+    </div>
+  </div>
+  <div class="c-sheet">
+    <div class="c-in">
+      <div class="c-grid" data-grid>
+        <section class="c-day" data-d="1"><h2>월</h2><ul>
+          <li data-l="초등 국어 3·4학년 16:00 70 3">오후 4:00 초등 3·4학년 국어, 3자리</li>
+          <li data-l="초등 수학 5·6학년 17:20 80 1">오후 5:20 초등 5·6학년 수학, 1자리</li>
+          <li data-l="중등 수학 2학년 19:00 80 2">오후 7:00 중등 2학년 수학, 2자리</li>
+          <li data-l="중등 국어 3학년 20:30 80 3">오후 8:30 중등 3학년 국어, 3자리</li>
+        </ul></section>
+        <section class="c-day" data-d="2"><h2>화</h2><ul>
+          <li data-l="초등 영어 3·4학년 16:00 70 4">오후 4:00 초등 3·4학년 영어, 4자리</li>
+          <li data-l="초등 영어 5·6학년 17:20 80 0">오후 5:20 초등 5·6학년 영어, 마감</li>
+          <li data-l="중등 영어 1학년 19:00 80 4">오후 7:00 중등 1학년 영어, 4자리</li>
+          <li data-l="중등 영어 2학년 20:30 80 1">오후 8:30 중등 2학년 영어, 1자리</li>
+        </ul></section>
+        <section class="c-day" data-d="3"><h2>수</h2><ul>
+          <li data-l="초등 수학 3·4학년 15:20 70 2">오후 3:20 초등 3·4학년 수학, 2자리</li>
+          <li data-l="초등 수학 5·6학년 16:40 80 1">오후 4:40 초등 5·6학년 수학, 1자리</li>
+          <li data-l="중등 국어 1학년 19:00 80 5">오후 7:00 중등 1학년 국어, 5자리</li>
+          <li data-l="중등 영어 3학년 20:30 80 2">오후 8:30 중등 3학년 영어, 2자리</li>
+        </ul></section>
+        <section class="c-day" data-d="4"><h2>목</h2><ul>
+          <li data-l="초등 국어 5·6학년 17:20 80 5">오후 5:20 초등 5·6학년 국어, 5자리</li>
+          <li data-l="중등 수학 1학년 19:00 80 3">오후 7:00 중등 1학년 수학, 3자리</li>
+          <li data-l="중등 수학 3학년 20:30 80 0">오후 8:30 중등 3학년 수학, 마감</li>
+        </ul></section>
+        <section class="c-day" data-d="5"><h2>금</h2><ul>
+          <li data-l="초등 영어 3·4학년 16:00 70 4">오후 4:00 초등 3·4학년 영어, 4자리</li>
+          <li data-l="초등 영어 5·6학년 17:20 80 0">오후 5:20 초등 5·6학년 영어, 마감</li>
+          <li data-l="중등 국어 2학년 19:00 80 4">오후 7:00 중등 2학년 국어, 4자리</li>
+        </ul></section>
+      </div>
+      <div class="c-pick" data-pick hidden>
+        <span class="c-seat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <p aria-live="polite"><b data-p="name"></b><span data-p="when"></span><span data-p="seat"></span><span data-p="next"></span></p>
+        <a class="c-btn" href="#consult" data-apply>이 수업으로 상담 신청</a>
+      </div>
+    </div>
+  </div>
+  <section class="c-sec c-in c-5" aria-labelledby="c-fee">
+    <h2 class="c-side" id="c-fee">교습비</h2>
+    <div class="c-main">
+      <dl class="c-fee"><div><dt>초등, 일주일에 한 번</dt><dd>한 달 90,000원</dd></div><div><dt>초등, 일주일에 두 번</dt><dd>한 달 160,000원</dd></div><div><dt>중등, 일주일에 한 번</dt><dd>한 달 110,000원</dd></div></dl>
+      <p>한 과목 값이고 교재비는 따로입니다. 견본에 적은 가상의 값입니다.</p>
+    </div>
+  </section>
+</section>
+
+<!-- 공지: data-ago 는 며칠 전에 올린 글인지 -->
+<section class="c-view" id="notice" aria-labelledby="c-nt">
+  <div class="c-in c-5 c-top">
+    <div class="c-side"><h1 id="c-nt">공지</h1><p data-today>급한 일은 전화로 물어봐 주세요.</p></div>
+    <div class="c-main c-notes">
+      <details id="notice-special" data-ago="2" open><summary><time></time><b>방학 특강 접수를 시작했습니다</b></summary><div>
+        <p data-sp="when">방학 둘째 주 월요일에 시작합니다.</p>
+        <dl><div><dt>초등</dt><dd>월·수·금 오전 10시부터 12시</dd></div><div><dt>중등</dt><dd>화·목 오전 10시부터 12시</dd></div><div><dt>인원</dt><dd>한 반에 여덟 명</dd></div></dl>
+        <p>학기 중 시간표는 특강 동안에도 그대로입니다.</p>
+        <a class="c-btn" href="#consult" data-type="방학 특강">특강 신청하기</a></div></details>
+      <details id="notice-table" data-ago="6"><summary><time></time><b data-title="table">새 시간표를 올렸습니다</b></summary><div>
+        <p>수요일 초등 수업이 40분 빨라졌습니다. 학교가 일찍 끝나는 날이라 3시 20분에 시작합니다. 다른 요일은 그대로입니다.</p>
+        <a class="c-more" href="#timetable">시간표 보기</a></div></details>
+      <details id="notice-bus" data-ago="13"><summary><time></time><b>차량이 ○○공원 앞에도 섭니다</b></summary><div>
+        <p>공원 앞 버스 정류장에서 3시 48분에 탑니다. 수요일은 40분 이른 3시 8분입니다. 타실 분은 전날까지 전화로 알려 주세요.</p>
+        <a class="c-more" href="#way">차량 시간 보기</a></div></details>
+      <details id="notice-off" data-ago="20"><summary><time></time><b>공휴일에는 수업을 쉽니다</b></summary><div>
+        <p>쉬는 날의 수업은 그 주 토요일 오전에 보충합니다. 토요일에 오기 어려우면 전화로 알려 주세요. 다음 수업 앞뒤로 시간을 잡아 드립니다.</p></div></details>
+      <details id="notice-test" data-ago="34"><summary><time></time><b>레벨 테스트는 이렇게 봅니다</b></summary><div>
+        <p>지금 학교에서 배우는 단원으로 열다섯 문제를 30분 동안 풉니다. 결과는 그 자리에서 함께 봅니다. 준비물은 없고, 테스트만 보고 가셔도 됩니다.</p>
+        <a class="c-btn" href="#consult" data-type="레벨 테스트">레벨 테스트 신청하기</a></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 상담 신청 → 접수되었습니다 -->
+<section class="c-view" id="consult" aria-labelledby="c-cs">
+  <div class="c-in c-5 c-top" data-ask>
+    <div class="c-side">
+      <h1 id="c-cs">상담 신청</h1>
+      <p>상담은 30분이고, 레벨 테스트도 같은 날 볼 수 있습니다.</p>
+      <div class="c-line" data-line hidden>
+        <h2>오늘 신청하시면</h2>
+        <ol><li><b data-when="call"></b>전화로 상담 시간을 정합니다.</li><li><b data-when="visit"></b>학원에서 상담하고 레벨 테스트를 봅니다.</li><li><b data-when="first"></b>맞는 반에서 첫 수업을 합니다.</li></ol>
+      </div>
+    </div>
+    <form class="c-main c-form" method="dialog" novalidate>
+      <p class="c-from" data-from hidden><b data-f="name"></b> <span data-f="when"></span></p>
+      <fieldset class="c-f3"><legend>무엇을 신청할까요?</legend><div>
+        <label><input type="radio" name="type" value="상담" checked><span>상담</span></label><label><input type="radio" name="type" value="레벨 테스트"><span>레벨 테스트</span></label><label><input type="radio" name="type" value="방학 특강"><span>방학 특강</span></label></div></fieldset>
+      <fieldset><legend>아이 학년</legend><div>
+        <label><input type="radio" name="grade" value="초등 3·4학년" checked><span>초3·4</span></label><label><input type="radio" name="grade" value="초등 5·6학년"><span>초5·6</span></label><label><input type="radio" name="grade" value="중등 1학년"><span>중1</span></label><label><input type="radio" name="grade" value="중등 2학년"><span>중2</span></label><label><input type="radio" name="grade" value="중등 3학년"><span>중3</span></label></div></fieldset>
+      <fieldset class="c-f3"><legend>과목 <small>여러 개 골라도 됩니다</small></legend><div>
+        <label><input type="checkbox" name="subject" value="국어" checked><span>국어</span></label><label><input type="checkbox" name="subject" value="영어"><span>영어</span></label><label><input type="checkbox" name="subject" value="수학"><span>수학</span></label></div><p class="c-err" data-err="subject" hidden>과목을 하나는 골라 주세요.</p></fieldset>
+      <fieldset><legend>올 수 있는 요일 <small>여러 개 골라도 됩니다</small></legend><div>
+        <label><input type="checkbox" name="day" value="월" checked><span>월</span></label><label><input type="checkbox" name="day" value="화"><span>화</span></label><label><input type="checkbox" name="day" value="수" checked><span>수</span></label><label><input type="checkbox" name="day" value="목"><span>목</span></label><label><input type="checkbox" name="day" value="금"><span>금</span></label></div><p class="c-err" data-err="day" hidden>올 수 있는 요일을 하나는 골라 주세요.</p></fieldset>
+      <fieldset class="c-dates"><legend>상담 원하는 날</legend><div data-dates><p>전화로 정합니다.</p></div></fieldset>
+      <div class="c-who">
+        <p>연락처는 예시로 적어 두었습니다. 그대로 보내도 되고, 아무 글자나 적어도 됩니다.</p>
+        <label>보호자<input name="who" value="하늘이 보호자" maxlength="20" autocomplete="off"></label>
+        <label>전화번호<input name="tel" value="010-0000-0000" maxlength="20" inputmode="tel" autocomplete="off"></label>
+        <label class="c-full">남길 말<textarea name="memo" rows="2" maxlength="200">학원은 처음입니다. 레벨 테스트도 함께 보고 싶습니다.</textarea></label>
+        <p class="c-err" data-err="who" hidden>보호자와 전화번호를 적어 주세요. 아무 글자나 괜찮습니다.</p>
+      </div>
+      <button class="c-btn" type="submit">신청 보내기</button>
+      <p class="c-form-n">견본이라 어디로도 보내지 않습니다. 보내면 원장님 화면에 어떻게 들어오는지 이어서 보여 드립니다.</p>
+    </form>
+  </div>
+
+  <div class="c-in c-5 c-top c-done" data-done hidden>
+    <div class="c-side">
+      <h2 tabindex="-1"><svg class="c-ok" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 25.5 20.5 35 38 15"/></svg>접수되었습니다</h2>
+      <p data-d="call"></p>
+      <dl><div><dt>신청</dt><dd data-d="what"></dd></div><div><dt>요일</dt><dd data-d="days"></dd></div><div><dt>상담 원하는 날</dt><dd data-d="wish"></dd></div></dl>
+    </div>
+    <div class="c-main c-next">
+      <h3>같은 시각, 원장님 휴대폰</h3>
+      <div class="c-lock">
+        <b data-d="clock"></b><span data-d="date"></span>
+        <div class="c-kakao"><small>카카오톡 알림 <i>지금</i></small><strong data-d="k1"></strong><span data-d="k2"></span></div>
+      </div>
+      <div class="c-go">
+        <p>새 신청이 들어오면 원장님께 카카오톡으로 알려 줍니다. 신청 내용은 문의함에 그대로 들어와 있습니다.</p>
+        <a class="c-btn" href="#inbox" data-go>원장님 화면 열기</a>
+        <p class="c-auto">잠시 뒤 저절로 열립니다. <button type="button" class="c-more" data-stay>여기 머물기</button></p>
+        <button type="button" class="c-more" data-again>한 번 더 신청해 보기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 원장님 화면: 문의함과 요청 달력. 손님 화면과 다른 업무용 모양입니다. -->
+<section class="c-view c-desk" id="inbox" aria-labelledby="c-ib" hidden>
+  <header class="c-desk-h"><div class="c-in"><p><b data-name>우리 학원</b> <span class="c-nb">관리 화면</span></p><a class="c-nb" href="#home">학부모 화면으로</a></div></header>
+  <div class="c-in">
+    <div class="c-desk-t"><h1 id="c-ib">원장님께는 이렇게 보입니다</h1><p data-desk-say></p></div>
+    <div class="c-desk-g">
+      <section class="c-box" aria-labelledby="c-bx">
+        <div class="c-box-h"><h2 id="c-bx">문의함</h2><button type="button" data-xls><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.8 7.2 8 10.4l3.2-3.2M2.5 13.5h11"/></svg>엑셀로 내려받기</button></div>
+        <div class="c-cols" aria-hidden="true"><span>신청</span><span>보호자</span><span>상담 원하는 날</span><span>받은 때</span></div>
+        <div data-groups></div>
+        <p class="sr-only" aria-live="polite" data-moved></p>
+      </section>
+      <section class="c-cal" aria-labelledby="c-cl">
+        <div class="c-box-h"><h2 id="c-cl">요청 달력</h2><div class="c-cal-m"><button type="button" data-m="-1" aria-label="앞 달"><svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 1 7l6 6"/></svg></button><b data-month aria-live="polite"></b><button type="button" data-m="1" aria-label="다음 달"><svg viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg></button></div></div>
+        <div class="c-cal-g" data-cal></div>
+        <div class="c-cal-d" data-cal-day aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="c-foot">
+  <div class="c-in">
+    <p class="c-foot-n"><b data-name>우리 학원</b></p>
+    <p>○○시 ○○동 00-0, 2층<br>전화 02-000-0000<br>월요일부터 금요일, 오후 2시부터 10시까지</p>
+    <p>학원 등록번호 제0000호<br>견본을 위해 만든 가상의 학원입니다. 시간, 자리, 값은 모두 지어낸 것입니다.</p>
+    <a class="c-more" href="#inbox" data-desk-link hidden>원장님 화면 보기</a>
+  </div>
+</footer>
+</div>
+
+<section class="se" aria-labelledby="se-t">
+  <div class="se-in">
+    <p class="se-k">모비멘토 견본 · 기본</p>
+    <h2 id="se-t">‘기본’으로 만든 화면입니다</h2>
+    <p>알리는 데서 끝나지 않고, 들어온 요청을 한곳에서 챙깁니다. 10페이지 가운데 네 페이지와 원장님 화면을 담았습니다.</p>
+    <p class="se-l">‘기본’에 들어 있는 것</p>
+    <ul class="se-has"><li>10페이지, 휴대폰 화면까지</li><li>공지사항과 사진첩</li><li>업종에 맞춰 묻는 요청서</li><li>문의함과 요청 달력</li><li>엑셀로 내려받기</li><li>카카오톡 알림 한 종</li></ul>
+    <p class="se-x"><b>값 없이 더 넣은 기능 하나</b> 레벨 테스트 신청<br><b>따로 고른 기능</b> 학년과 과목으로 골라 보는 시간표</p>
+    <div class="se-acts"><a class="se-btn" href="web#request" data-consult>이런 홈페이지 상담하기</a><a class="se-tel" href="tel:01024190899">전화 010-2419-0899</a></div>
+    <nav class="se-more" aria-label="다른 견본"><a href="sample-bakery">빵집 견본</a><a href="sample-salon">미용실 예약 견본</a><a href="web">상품 비교</a></nav>
+  </div>
+</section>
+
+<script src="assets/js/mv.js"></script>
+<script src="assets/js/sample.js"></script>
+<script src="assets/js/sample-class.js"></script>
+</body>
+</html>

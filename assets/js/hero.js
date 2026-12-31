@@ -47,22 +47,19 @@
     if (t) { rest(); show(t.dataset.kind); }
   });
 
-  /* 적은 상호는 예시 화면과 맨 아래 장면의 이름이 됩니다. */
+  /* 적은 상호는 예시 화면의 이름이 됩니다. */
   const shop = () => input.value.replace(/\s+/g, " ").trim();
-  const names = [...fig.querySelectorAll("[data-name]")], last = document.querySelector(".scr-hero strong"), lastWas = last && last.innerHTML;
+  const names = [...fig.querySelectorAll("[data-name]")];
   input.addEventListener("input", () => {
     rest();
     const v = shop();
     names.forEach((n) => { n.textContent = v || n.dataset.name; });
-    if (!last) return;
-    last.style.fontSize = v.length > 5 ? "calc(var(--w) * " + (0.78 / v.length).toFixed(3) + ")" : ""; // 긴 상호도 한 줄에
-    if (v) last.replaceChildren(v, document.createElement("br"), "홈페이지"); else last.innerHTML = lastWas;
   });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) input.blur(); });
 
-  /* 상호를 적고 상품 화면으로 넘어가면 그 상호와 업종이 그곳 상담 요청서에 미리 들어갑니다(이 탭 안에서만). */
+  /* 상호를 적고 넘어가면 같은 업종의 견본은 그 이름으로 열리고, 상담 양식에는 상호와 업종이 미리 들어갑니다(이 탭 안에서만). */
   document.addEventListener("click", (e) => {
-    if (!shop() || !e.target.closest('a[href^="web"]')) return;
+    if (!shop() || !e.target.closest('a[href^="web"], a[href^="sample-"]')) return;
     MV.keep("mv:from").save({ org: shop(), kind: tabs.find((t) => t.dataset.kind === now).textContent });
   });
 })();

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>미용실 예약 홈페이지 견본 | 모비멘토</title>
+<meta name="description" content="가상의 미용실 홈페이지입니다. 빈 시간을 보고 예약하고, 시간을 바꾸거나 취소하고, 그 예약이 사장님 화면에 들어온 모습까지 직접 눌러 볼 수 있습니다.">
+<link rel="canonical" href="https://www.movimento.co.kr/sample-salon">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 236 251'%3E%3Cpath fill='%236b2a35' d='M0 0h72v251H0zM87 0h149v166H87z'/%3E%3Cpath fill='%23a46b76' d='M87 181h149v70H87z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/sample.css">
+<link rel="stylesheet" href="assets/css/sample-salon.css">
+</head>
+<body data-kind="미용실" data-sample="미용실 예약 견본(다시 쓰는 홈페이지)">
+
+<div class="sb">
+  <a class="sb-home" href="./"><svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 1 7l6 6"/></svg>모비멘토</a>
+  <p><b>미용실 예약 견본</b> · 가상의 가게</p>
+  <a class="sb-go" href="web#request" data-consult>상담</a>
+</div>
+
+<!-- 견본을 보는 단추: 손님이 보는 화면과 사장님이 보는 화면을 오갑니다. -->
+<div class="sl-sw" role="group" aria-label="보는 화면" data-sw hidden>
+  <p data-hint>손님이 예약하면 사장님 화면에 바로 들어옵니다</p>
+  <button type="button" data-do="guest" aria-pressed="true">손님 화면</button>
+  <button type="button" data-do="owner" aria-pressed="false">사장님 화면<span data-badge></span></button>
+</div>
+
+<!-- 손님 화면 -->
+<div class="sl-g" data-guest>
+  <header class="sl-h">
+    <h1 class="sl-name" data-name>우리 미용실</h1>
+    <nav aria-label="미용실 안내"><a href="#book" data-do="back:svc">시술과 가격</a><a href="#way" data-do="to:way">오시는 길</a><a href="#book" data-do="my">내 예약<span data-count></span></a></nav>
+  </header>
+
+  <main>
+    <section class="sl-hero" aria-labelledby="sl-soon">
+      <div class="sl-first">
+        <div class="sl-tabs" role="group" aria-label="시술" data-tabs hidden>
+          <button type="button" data-do="quick:cut" aria-pressed="true">커트</button><button type="button" data-do="quick:color" aria-pressed="false">염색</button><button type="button" data-do="quick:perm" aria-pressed="false">펌</button><button type="button" data-do="quick:care" aria-pressed="false">클리닉</button>
+        </div>
+        <div class="sl-soon" data-soon aria-live="polite">
+          <p class="sl-k">문 여는 시각</p>
+          <h2 id="sl-soon"><span>화요일–일요일 오전</span> <b class="sl-num">10:00</b></h2>
+          <p class="sl-with">오후 8시까지 엽니다. 월요일은 쉽니다.</p>
+        </div>
+        <div class="sl-acts" data-acts hidden>
+          <button class="sl-btn" type="button" data-do="take">이 시간으로 예약하기</button>
+          <button class="sl-link" type="button" data-do="other">다른 시간 보기</button>
+        </div>
+      </div>
+      <figure class="sl-photo">
+        <img src="assets/img/hero/plant.webp" width="648" height="700" alt="흰 창가에 놓인 초록 화분" fetchpriority="high">
+        <figcaption><span>○○동 2층</span> <span>화–일 <i>10시–8시</i></span> <span>월요일은 쉽니다</span></figcaption>
+      </figure>
+    </section>
+
+    <!-- 예약: 시술, 담당, 시간, 확인. 내 예약도 이 자리에서 봅니다. 아래 목록은 스크립트가 꺼져도 보이는 첫 걸음입니다. -->
+    <section class="sl-book" id="book" aria-labelledby="sl-q">
+      <ol class="sl-line" aria-label="예약 순서" data-line hidden></ol>
+      <div class="sl-step" data-step>
+        <div class="sl-q"><h2 id="sl-q" tabindex="-1">어떤 머리를 하실까요?</h2><p>적힌 값이 전부입니다. 머리가 길어도 더 받지 않습니다.</p></div>
+        <ul class="sl-rows">
+          <li><div><b>커트</b><span>40분. 샴푸와 드라이까지</span><em>25,000원</em></div></li>
+          <li><div><b>염색</b><span>1시간 30분. 전체 한 가지 색</span><em>80,000원</em></div></li>
+          <li><div><b>펌</b><span>2시간. 커트까지</span><em>110,000원</em></div></li>
+          <li><div><b>클리닉</b><span>1시간. 상한 머리 손질</span><em>50,000원</em></div></li>
+        </ul>
+      </div>
+      <noscript><p class="sl-no">빈 시간을 보고 예약하려면 브라우저의 스크립트를 켜 주세요.</p></noscript>
+    </section>
+
+    <section class="sl-info" id="way" aria-labelledby="sl-info-t">
+      <h2 id="sl-info-t">오시기 전에</h2>
+      <dl>
+        <div><dt>예약을 바꿀 수 있나요?</dt><dd>네. <a href="#book" data-do="my">내 예약</a>에서 직접 바꾸거나 취소하세요. 시작 30분 전까지면 예약금을 모두 돌려드립니다.</dd></div>
+        <div><dt>누가 해 주나요?</dt><dd>지우와 하린, 두 사람이 합니다. 처음부터 끝까지 한 사람이 맡습니다.</dd></div>
+        <div><dt>전화로도 되나요?</dt><dd><a href="tel:020000000" data-fake="견본이라 전화가 걸리지는 않습니다.">02-000-0000</a><br>머리하는 동안에는 전화를 못 받습니다. 여기서 잡으시는 편이 빠릅니다.</dd></div>
+        <div><dt>어디인가요?</dt><dd>○○동 ○○로 00, 2층. ○○역 2번 출구에서 걸어서 4분입니다.<br><a href="#way" data-fake="견본이라 길찾기가 열리지는 않습니다.">길찾기</a></dd></div>
+        <div><dt>주차되나요?</dt><dd>건물 뒤에 두 대 댈 수 있습니다. 자리가 없으면 옆 공영주차장 한 시간을 내 드립니다.</dd></div>
+      </dl>
+      <figure class="sl-map">
+        <svg viewBox="0 0 350 300" role="img" aria-label="약도. ○○역 2번 출구로 나와 큰길을 따라 곧장 걷다가 편의점을 지나면 왼쪽 건물 2층입니다. 주차는 건물 뒤입니다.">
+          <g class="lot"><path d="M16 16h84v72H16zM16 104h84v72H16zM164 16h170v36H164zM164 104h60v72h-60zM296 104h38v72h-38zM16 240h84v44H16zM164 240h170v44H164z"/></g>
+          <path class="road" d="M0 192h116V0M148 0v68h202M350 88H148v104h202M0 224h116v76M148 300v-76h202"/>
+          <path class="here" d="M236 124h48v52h-48z"/>
+          <path class="walk" d="M38 236v-28h222v-24"/>
+          <circle class="exit" cx="38" cy="252" r="14"/>
+          <text x="38" y="257.5" class="on mid">2</text>
+          <text x="57" y="257.5">○○역</text>
+          <text x="194" y="146" class="mid">편의점</text>
+          <text x="260" y="156" class="on mid">2층</text>
+          <text x="260" y="115" class="mid">주차</text>
+        </svg>
+      </figure>
+    </section>
+  </main>
+
+  <footer class="sl-f">
+    <p><b data-name>우리 미용실</b> ○○동 ○○로 00, 2층 · 02-000-0000</p>
+    <p>가상의 가게입니다. 사람과 주소, 전화는 모두 지어냈습니다.</p>
+  </footer>
+</div>
+
+<!-- 사장님 화면: 안의 내용은 스크립트가 그립니다. -->
+<main class="sl-o" data-owner hidden>
+  <section class="sl-top" aria-labelledby="sl-o-t">
+    <p class="sl-o-n"><span><b data-name>우리 미용실</b> 사장님 화면</span><span data-clock></span></p>
+    <div data-news aria-live="polite"></div>
+  </section>
+  <div class="sl-work">
+    <section class="sl-day" aria-labelledby="sl-day-t" data-day></section>
+    <section class="sl-price" aria-labelledby="sl-price-t" data-price></section>
+  </div>
+</main>
+
+<section class="se" aria-labelledby="se-t">
+  <div class="se-in">
+    <p class="se-k">모비멘토 견본 · 다시 쓰는 홈페이지</p>
+    <h2 id="se-t">‘다시 쓰는 홈페이지’로 만든 화면입니다</h2>
+    <p>손님 머리를 하는 동안에도 예약은 홈페이지가 받습니다. 15페이지 가운데 손님이 예약하는 화면과 사장님 화면을 담았습니다.</p>
+    <p class="se-l">‘다시 쓰는 홈페이지’에 들어 있는 것</p>
+    <ul class="se-has"><li>예약 달력과 남은 자리</li><li>예약금, 카드와 간편결제, 환불</li><li>카카오·네이버·구글 로그인</li><li>내 예약과 지난 예약</li><li>글·사진·가격 직접 바꾸기</li><li>카카오톡과 문자 알림</li></ul>
+    <p class="se-x"><b>따로 고른 기능</b> 담당자별 예약. 혼자 하시는 곳에는 필요 없습니다.</p>
+    <div class="se-acts"><a class="se-btn" href="web#request" data-consult>이런 홈페이지 상담하기</a><a class="se-tel" href="tel:01024190899">전화 010-2419-0899</a></div>
+    <nav class="se-more" aria-label="다른 견본"><a href="sample-bakery">빵집 견본</a><a href="sample-class">학원 견본</a><a href="web">상품 비교</a></nav>
+  </div>
+</section>
+
+<script src="assets/js/mv.js"></script>
+<script src="assets/js/sample.js"></script>
+<script src="assets/js/sample-salon.js"></script>
+</body>
+</html>

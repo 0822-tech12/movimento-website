@@ -5,7 +5,7 @@
   "use strict";
   const D = window.MCHAT_DATA;
   if (!D || document.getElementById("mchat")) return;
-  const MAIL = D.mail, FAQ = D.faq, TOPICS = D.topics, box = MV.keep("mchat:v1");
+  const MAIL = D.mail, TEL = D.tel, FAQ = D.faq, TOPICS = D.topics, box = MV.keep("mchat:v1");
   const PAGE = document.body.dataset.page || "index";
   const PAGE_TOPIC = { books: "books", print: "print", events: "events", web: "web", about: "company" }[PAGE];
   const byId = Object.fromEntries(FAQ.map((e) => [e.id, e]));
@@ -36,6 +36,7 @@
 .mc-launch:hover{background:#7d3240}.mc-launch:focus-visible{outline:3px solid #e8c9a8;outline-offset:3px}
 .mc-launch svg{width:22px;height:22px;flex:none}
 #mchat.open .mc-launch{display:none}
+#mchat.by-form .mc-launch{visibility:hidden;opacity:0;translate:0 14px}
 .mc-panel{position:fixed;z-index:61;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:380px;max-width:calc(100vw - 24px);height:min(620px,calc(100dvh - 36px));display:none;flex-direction:column;background:var(--mp);border:1px solid var(--ml);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(42,18,24,.3)}
 #mchat.open .mc-panel{display:flex}
 .mc-head{display:flex;align-items:center;gap:10px;padding:14px 14px 14px 18px;background:var(--mc);color:#fff}
@@ -57,14 +58,10 @@
 .mc-form input:focus{outline:2px solid var(--mc);outline-offset:0;border-color:transparent}
 .mc-form button{height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--mc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .mc-human{display:block;width:100%;margin-top:8px;border:0;background:none;color:var(--mc);font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
-@media (max-width:1180px){body:has(.fab.on) .mc-launch{bottom:calc(76px + env(safe-area-inset-bottom))}.mc-launch{transition:bottom .3s}}
-@media (prefers-reduced-motion:reduce){.mc-launch{transition:none}}
-@media (max-width:560px){.mc-launch{height:48px;padding:0 16px 0 13px;font-size:14px}
-/* 폰에서 화면 맨 위에 있을 때와 문의·견적 페이지에서는 메뉴와 입력칸을 가리지 않게 그림만 있는 동그란 버튼으로 (이름은 화면낭독기에 그대로 읽힘) */
-body:not(:has(.fab.on)) .mc-launch{width:48px;padding:0;justify-content:center;gap:0}
-body:not(:has(.fab.on)) .mc-launch span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* 홈의 첫 화면과 마지막 장면에는 상담 버튼이 이미 크게 있으므로 그동안은 숨김 */
-body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:0}
+/* 좁은 화면에서는 글을 가리지 않게 그림만 있는 동그란 버튼으로 (이름은 화면낭독기에 그대로 읽힘) */
+@media (max-width:760px){.mc-launch{width:48px;height:48px;padding:0;justify-content:center;gap:0}
+.mc-launch span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media (max-width:560px){
 .mc-panel{right:0;left:0;bottom:0;width:100%;max-width:none;height:min(100dvh,680px);border-radius:18px 18px 0 0;border-bottom:0}}
 @media (max-width:560px){html.mchat-lock,html.mchat-lock body{overflow:hidden;overscroll-behavior:none}}
 @media print{#mchat{display:none!important}}
@@ -72,7 +69,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
 .mc-dots{display:inline-flex;gap:4px;padding:6px 2px;vertical-align:middle}.mc-dots i{width:6px;height:6px;border-radius:50%;background:var(--mm);opacity:.4}
 @media (prefers-reduced-motion:no-preference){.mc-msg,.mc-acts{animation:mc-in .26s cubic-bezier(.16,1,.3,1)}@keyframes mc-in{from{opacity:0;transform:translateY(8px) scale(.985)}}
 #mchat.open .mc-panel{animation:mc-pop .36s cubic-bezier(.16,1,.3,1) both;transform-origin:100% 100%}@keyframes mc-pop{from{opacity:0;transform:translateY(18px) scale(.96)}}
-.mc-launch{transition:background .25s,transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s,bottom .3s}
+.mc-launch{transition:background .25s,transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s,opacity .3s,translate .3s,visibility .3s}
 .mc-launch:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(42,18,24,.34)}.mc-launch:active{transform:scale(.97);transition-duration:.08s}
 .mc-launch svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}.mc-launch:hover svg{transform:rotate(-8deg) scale(1.1)}
 .mc-launch::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:mc-ring 2.8s ease-out 4s 3 both}
@@ -112,7 +109,7 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
 
   const launch = root.querySelector(".mc-launch"), log = root.querySelector(".mc-log");
   const form = root.querySelector(".mc-form"), input = root.querySelector("#mc-input");
-  const safeHref = (h) => /^(order|contact|web|books|print|events|about|privacy|portfolio|notices|faq|terms|demo-travel)(#[\w/-]*)?$/.test(h) || /^mailto:/.test(h) ? h : "#";
+  const safeHref = (h) => /^(order|contact|web|books|print|events|about|privacy|portfolio|notices|faq|terms|demo-travel|sample-bakery|sample-class|sample-salon)(#[\w/-]*)?$/.test(h) || /^(mailto:|tel:[\d-]+$)/.test(h) ? h : "#";
 
   /* 로그 항목: {t:"bot"|"user"|"note", s:문장} 또는 {t:"acts", a:[[글자, 주소 또는 cmd:명령, 흐리게]]} */
   /* 새 안내는 사람이 답하듯 "…" 을 잠깐 보인 뒤 나타납니다(움직임 줄이기 설정에서는 바로). 기록은 이미 저장되어 있어 새로고침해도 그대로입니다. */
@@ -193,9 +190,10 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
   };
   function human(reason) {
     const d = draftOf();
-    bot((reason ? reason + "\n" : "") + "사람이 확인하려면 문의를 남겨 주셔야 해요. 방법은 두 가지예요.\n① 요청서에 이어 쓰기: 방금 질문이 입력란에 옮겨지고, 고치거나 지울 수 있어요.\n② 메일로 보내기: 메일 앱에서 '보내기'까지 눌러야 접수돼요. 메일 앱이 열린 것만으로, 또는 복사한 것만으로는 접수되지 않아요.\n받는 메일 주소: " + MAIL);
+    bot((reason ? reason + "\n" : "") + "담당자에게는 전화나 메일로 물어보세요.\n전화: " + TEL + "\n메일: " + MAIL + "\n메일은 메일 앱에서 '보내기'까지 눌러야 접수돼요.");
     acts([
-      ["요청서에 이어 쓰기", "cmd:carry"],
+      ["전화하기", "tel:" + TEL],
+      ["양식에 이어 쓰기", "cmd:carry"],
       ["메일로 문의 작성", MV.mailto(MAIL)(d.subject, d.body)],
       ["문의 내용 복사", "cmd:copyq", true],
       ["메일 주소 복사", "cmd:copy", true],
@@ -308,6 +306,10 @@ body[data-page="index"]:has(.fab:not(.on)) .mc-launch{visibility:hidden;opacity:
   });
   form.addEventListener("submit", (ev) => { ev.preventDefault(); ask(input.value); input.value = ""; });
   root.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && state.open) { ev.stopPropagation(); setOpen(false); } });
+
+  /* 상담 양식을 보는 동안에는 여는 단추가 글과 보내기 단추를 가리지 않게 비켜섭니다. */
+  const near = document.querySelector("#cform, #f");
+  if (near && window.IntersectionObserver) new IntersectionObserver((es) => root.classList.toggle("by-form", es[es.length - 1].isIntersecting), { rootMargin: "-45% 0px -12% 0px" }).observe(near);
 
   if (state.open && !matchMedia("(max-width:560px)").matches) setOpen(true, true);
 })();

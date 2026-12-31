@@ -5,10 +5,16 @@
   const root = document.querySelector(".dm");
   if (!root) return;
   const ORIGIN = [
-    { id: "jeju", name: "제주 단체 3일", who: "학교·기관 단체", dep: "2027-04-03", price: 389000, status: "모집 중", ph: "linear-gradient(135deg, #8cc2c9, #2f6b74)" },
-    { id: "gyeongju", name: "경주 역사 탐방 2일", who: "수학여행", dep: "2027-05-14", price: 219000, status: "모집 중", ph: "linear-gradient(135deg, #d9b48a, #8a5a3c)" },
-    { id: "busan", name: "부산 바다 워크숍 2일", who: "기업 연수", dep: "2027-06-04", price: 265000, status: "마감 임박", ph: "linear-gradient(135deg, #9fb8d9, #3b5b86)" },
+    { id: "jeju", name: "제주 단체 3일", who: "학교·기관 단체", dep: "2027-04-03", price: 389000, status: "모집 중" },
+    { id: "gyeongju", name: "경주 역사 탐방 2일", who: "수학여행", dep: "2027-05-14", price: 219000, status: "모집 중" },
+    { id: "busan", name: "부산 바다 워크숍 2일", who: "기업 연수", dep: "2027-06-04", price: 265000, status: "마감 임박" },
   ];
+  /* 상품 그림: 직접 그린 풍경(제주 유채밭과 한라산, 경주 첨성대와 큰 무덤, 부산 바다 다리) */
+  const ART = {
+    jeju: '<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="150" fill="#cfe7ec"/><circle cx="250" cy="34" r="14" fill="#fff6dc"/><path d="M0 103C58 97 96 62 138 50q10 7 20 4 12 5 24-3c40 12 78 44 138 51v48H0z" fill="#7fb0ab"/><path d="M0 112c70-12 122-6 176 0s96 4 144-6v44H0z" fill="#4f8a7c"/><path d="M0 121c60 7 120-6 180-3s100 9 140 2v30H0z" fill="#f2c94c"/><path d="M0 134c70-7 130 6 200 0s90-7 120-5M0 145c60-5 130 5 190 0s100-5 130-3" fill="none" stroke="#dba62e" stroke-width="2.4"/></svg>',
+    gyeongju: '<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="150" fill="#f6e2c6"/><circle cx="70" cy="44" r="17" fill="#f0a868"/><path d="M0 104c40-9 90-9 140-3s120 3 180-5v54H0z" fill="#d9c08d"/><path d="M-8 122c14-46 92-46 110 0z" fill="#8ea368"/><path d="M196 122c18-58 118-58 140 0z" fill="#7d9559"/><path d="M96 124c12-34 72-34 86 0z" fill="#a5b67c"/><path d="M181 122c6-14 9-26 9-41h-4v-6h28v6h-4c0 15 3 27 9 41z" fill="#7c6650"/><path d="M195 92h10v9h-10z" fill="#4f3f31"/><path d="M0 120h320v30H0z" fill="#b9c48c"/><path d="M0 133c80-5 160 5 320-2" fill="none" stroke="#a3b176" stroke-width="2.4"/></svg>',
+    busan: '<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="150" fill="#d3e0f2"/><path d="M0 96V74h16V58h14v20h12V44h12v28h14V60h16v30h168V66h13V52h13v22h12V40h13v34h17v22z" fill="#a9bedd"/><path d="M0 94h320v56H0z" fill="#3f679c"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M0 92h320" stroke-width="4"/><path d="M104 40v70M216 40v70" stroke-width="5"/><path d="M0 84c50-4 84-20 104-42 26 56 86 56 112 0 20 22 54 38 104 42" stroke-width="2.4"/><path d="M122 66v24M141 79v11M160 83v7M179 79v11M198 66v24M84 58v32M64 71v19M44 78v12M236 58v32M256 71v19M276 78v12" stroke-width="1.4"/></g><path d="M20 118h54M120 126h70M226 115h60M60 138h44M196 139h66" stroke="#6f93c2" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  };
   const FIELDS = ["dep", "price", "status"];
   const LABEL = { dep: "출발일", price: "1인 요금", status: "상태" };
   const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -31,7 +37,6 @@
   function setStep(step) {
     const order = ["edit", "preview", "publish", "undo"], at = order.indexOf(step);
     root.querySelectorAll(".dm-steps li").forEach((li, i) => { li.classList.toggle("is-on", i === at); li.classList.toggle("is-done", i < at); });
-    root.querySelectorAll(".dm-notes li").forEach((li) => li.classList.toggle("is-on", li.dataset.note === step));
   }
   const say = (t) => { status.textContent = t; };
 
@@ -58,7 +63,7 @@
   function cardA(d, base, showChg) {
     const chg = (k, html) => (showChg && String(d[k]) !== String(base[k]) ? `<span class="dm-chg"><s>${esc(fmtVal(k, base[k]))}</s>${html}</span>` : html);
     const any = showChg && diff(base, d).length;
-    return `<article class="dm-card"><div class="dm-ph" style="--ph:${d.ph}"><span>${esc(d.who)}</span></div><div class="dm-card-in">
+    return `<article class="dm-card"><div class="dm-ph">${ART[d.id]}<span>${esc(d.who)}</span></div><div class="dm-card-in">
       ${any ? '<span class="dm-chgtag">바뀜</span>' : ""}<h4>${esc(d.name)}</h4>
       <span class="dm-dep">${chg("dep", esc(fmtDate(d.dep)) + " 출발")}</span>
       <span class="dm-price">${chg("price", "1인 " + esc(Number(d.price).toLocaleString("ko-KR")) + "원")}</span>
@@ -126,7 +131,7 @@
     if (b.dataset.view) { view = b.dataset.view; render(); return; }
     if (b.dataset.design) { design = b.dataset.design; render(); return; }
     if (b.hasAttribute("data-dm-consult")) {
-      const name = "가상 제작 견본 · 여행사 (" + (design === "a" ? "시안 A 상품 둘러보기" : "시안 B 출발일 일정") + ")";
+      const name = "여행사 관리 화면 (" + (design === "a" ? "상품으로 보기" : "출발일로 보기") + ")";
       MV.keep("mv:from").save({ sample: name });
       return;
     }
@@ -141,7 +146,7 @@
       history.push({ before: clone(live), changes: list });
       live = clone(draft); view = "live";
       paintPick(); fill(); render(); paintLog(); setStep("publish"); showFrame();
-      say("공개했어요(가상). 고객 화면의 시안 A와 시안 B가 함께 바뀌었어요. 잘못 올렸다면 ‘마지막 공개 되돌리기’를 눌러 보세요.");
+      say("공개했어요(가상). 고객 화면의 상품 화면과 일정표가 함께 바뀌었어요. 잘못 올렸다면 ‘마지막 공개 되돌리기’를 눌러 보세요.");
     } else if (act === "undo") {
       const h = history.pop();
       if (!h) return;

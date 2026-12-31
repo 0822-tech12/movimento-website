@@ -3,10 +3,10 @@
   const root = document.documentElement;
   root.classList.add("rf");
 
-  /* 모바일 주소창 색을 머리와 같은 종이색으로 */
+  /* 모바일 주소창 색을 머리와 같은 흰색으로 */
   if (!document.querySelector('meta[name="theme-color"]')) {
     const m = document.createElement("meta");
-    m.name = "theme-color"; m.content = "#fbf8f1";
+    m.name = "theme-color"; m.content = "#ffffff";
     document.head.append(m);
   }
 
@@ -67,7 +67,7 @@
   /* 마우스가 있는 화면에서만: 카드 위 은은한 빛, 큰 버튼의 아주 약한 자석 */
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   let magnet = null;
-  const MAG = ".stage .btn, .vhero .btn, .band .btn, .btn.big";
+  const MAG = ".stage .btn, .vhero .btn, .band .btn, .last .btn, .btn.big";
   const release = () => { if (magnet) { magnet.style.removeProperty("--bmx"); magnet.style.removeProperty("--bmy"); magnet = null; } };
   document.addEventListener("pointermove", (e) => {
     const t = e.target instanceof Element ? e.target : null;

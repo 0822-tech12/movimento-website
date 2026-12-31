@@ -36,40 +36,15 @@ main:focus { outline: none; }
 .dt-read { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; background: var(--wine); transform-origin: left; transform: scaleX(var(--read, 0)); }
 .dt-read[hidden] { display: none; }
 
-/* 핀트 맞추기: 색판 세 장 */
-.has-plates.sub-hero::after { display: none !important; }
-.dt-plates { position: absolute; z-index: -1; right: var(--edge); top: 9%; width: clamp(130px, 19vw, 300px); aspect-ratio: 236/251; pointer-events: none; --px: 0px; --py: 0px; }
-.dt-plates i {
-  position: absolute; inset: 0; opacity: .06; mix-blend-mode: screen; transition: transform .7s cubic-bezier(.16, 1, .3, 1);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 236 251'%3E%3Cpath d='M0 0h72v251H0zM87 0h149v166H87zM87 181h149v70H87z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 236 251'%3E%3Cpath d='M0 0h72v251H0zM87 0h149v166H87zM87 181h149v70H87z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.dt-plates i:nth-child(1) { background: #e2aab3; transform: translate(var(--px), var(--py)); }
-.dt-plates i:nth-child(2) { background: #ecd7a8; transform: translate(calc(var(--px) * -1), calc(var(--py) * -.6)); }
-.dt-plates i:nth-child(3) { background: #fff; }
-@media (prefers-reduced-motion: no-preference) {
-  .dt-plates i { animation: dt-reg 1.9s .25s cubic-bezier(.16, 1, .3, 1) backwards; }
-  .dt-plates i:nth-child(1) { --fx: -26px; --fy: 12px; }
-  .dt-plates i:nth-child(2) { --fx: 24px; --fy: -14px; animation-delay: .4s; }
-  @keyframes dt-reg { from { opacity: 0; translate: var(--fx, 0) var(--fy, 0); } 35% { opacity: .16; } }
-}
-
-@media (max-width: 760px) { .dt-plates { top: 8%; width: 108px; } }
-@media (max-width: 359px) { .dt-plates { width: 60px; } } /* 큰 영문 제목과 겹치지 않게 */
-
 /* 없는 주소: 갈 곳을 반듯한 목록으로 */
-.lost { padding-top: clamp(30px, 4vw, 56px) !important; }
 .lost-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 28px; }
 .lost-typed { color: var(--muted); font-size: 14px; }
 .lost-typed code { padding: 3px 8px; border-radius: 4px; background: var(--paper); color: var(--ink); font-family: var(--mono); overflow-wrap: anywhere; }
-.lost-guess { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 13px 20px; border: 1px solid var(--wine); border-radius: 4px; color: var(--wine); transition: background .25s, color .25s; }
+.lost-guess { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 13px 20px; border: 1px solid var(--wine); border-radius: 12px; color: var(--wine); transition: background .25s, color .25s; }
 .lost-guess small { font-size: 13px; }
 .lost-guess:hover { background: var(--wine); color: #fff; }
-.lost-toc { max-width: 1080px; }
-.lost-toc h2 { margin-bottom: 16px; font-size: 22px; }
-.lost-toc ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.lost-toc ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
 .lost-toc a { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 14px 20px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; transition: border-color .25s, color .25s; }
-.lost-toc a b { font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .1em; color: var(--wine); }
 .lost-toc a span { flex: 1; font-weight: 600; }
 .lost-toc a i { font-style: normal; color: var(--muted); transition: translate .3s, color .25s; }
 .lost-toc a:hover { border-color: var(--wine); color: var(--wine); }
@@ -77,7 +52,7 @@ main:focus { outline: none; }
 .lost-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
 
 /* 어두운 머리 바로 아래가 답답하지 않게 */
-body:is([data-page="contact"], [data-page="notices"], [data-page="privacy"], [data-page="terms"]) main > .sec { padding-top: clamp(40px, 4.4vw, 64px) !important; }
+body:is([data-page="notices"], [data-page="privacy"], [data-page="terms"]) main > .sec { padding-top: clamp(40px, 4.4vw, 64px) !important; }
 
 /* 전자공고: 비어 있어도 공고 대장의 모양 */
 .gazette { width: 100%; max-width: 980px; border-collapse: collapse; background: #fff; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
@@ -109,9 +84,6 @@ body:is([data-page="contact"], [data-page="notices"], [data-page="privacy"], [da
 @media (pointer: coarse) { .dt-link { padding: 8px 14px; } }
 @media (prefers-reduced-motion: no-preference) { .faq details.dt-here > summary { animation: dt-mark 2.4s ease-out; } @keyframes dt-mark { 0%, 45% { background: linear-gradient(transparent 58%, rgb(236 215 168 / .75) 58%); } } }
 
-/* 상담 양식의 연락처 칸: 옆 칸과 같은 높이와 안쪽 여백(그동안 혼자 납작했음) */
-.vp .cform input[name="contact"] { width: 100%; min-height: 51px; padding: 14px 15px; border: 1px solid var(--rule); font-weight: 400; }
-
 /* 적는 칸: 적은 만큼 늘어나고, 날짜는 요일까지 */
 #f textarea, #cform textarea { field-sizing: content; max-height: 60vh; }
 .form label, .cform label { align-content: start; }
@@ -139,9 +111,9 @@ img.img-lost { min-height: 120px; padding: 16px; background: repeating-linear-gr
   .colophon, .colophon p, .dt-copy, .dt-up { color: #fff; }
 }
 @media (forced-colors: active) {
-  .btn, .fab, .chips span, .dt-copy { border: 1px solid ButtonText; }
+  .btn, .chips span, .dt-copy { border: 1px solid ButtonText; }
   .chips input:checked + span, .filters button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .dt-plates, .dt-read { display: none; }
+  .dt-read { display: none; }
 }
 
 /* 종이로 뽑을 때: 화면을 그대로 찍지 않고 A4에 다시 앉힘 */
@@ -151,10 +123,10 @@ img.img-lost { min-height: 120px; padding: 16px; background: repeating-linear-gr
 @media print {
   body:not([data-page="order"]) {
     page: dt-sheet; padding: 6mm 8mm; background: #fff; color: #000; font-size: 10pt; line-height: 1.65;
-    & > :is(.masthead, .fab, .lb, .gd, .skip, .nav-veil, .dt-net, .dt-live), & :is(.vfan, .vtoc, .vnext, .dt-plates, .faq-nav, .dt-find, .dt-link, .dt-copy, .dt-up, .colophon-nav, .colophon img, .filters, .acts, .band, .dive, .surge, .lb-go, .rcl-more, .rcl-go, .pl-check, .qs-find, #request, .reel-head p, .gd-sits, .consult-grid) { display: none !important; }
+    & > :is(.masthead, .lb, .gd, .skip, .nav-veil, .dt-net, .dt-live), & :is(.vfan, .vtoc, .vnext, .faq-nav, .dt-find, .dt-link, .dt-copy, .dt-up, .colophon-nav, .colophon img, .filters, .acts, .band, .dive, .surge, .lb-go, .rcl-more, .rcl-go, .pl-check, .qs-find, .req, .last, .shot, .sw-go, .pk-go, .tell-more, .sw-else, .reel-head p, .gd-sits, .clink) { display: none !important; }
     & *, & *::before, & *::after { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; }
     & .rv { opacity: 1 !important; transform: none !important; filter: none !important; }
-    & :is(.vhero, .sub-hero, .sec, .samples, .colophon, .box, .stage, .way) { min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 0 6mm !important; background: none !important; color: #000 !important; clip-path: none !important; border-radius: 0 !important; }
+    & :is(.vhero, .sub-hero, .sec, .samples, .colophon, .box, .stage, .way, .part) { min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 0 6mm !important; background: none !important; color: #000 !important; clip-path: none !important; border-radius: 0 !important; }
     & :is(.vhero, .sub-hero, .sec, .samples)::before, & :is(.vhero, .sub-hero, .sec, .samples)::after, & .faq summary::after { display: none !important; }
     & .vhero-in { display: block; min-height: 0; padding: 0; }
     & :is(.ven, .sub-hero .en, .vno) { padding: 0; margin: 0 0 2mm; border: 0; background: none; color: #6b2a35 !important; font-size: 12pt !important; filter: none; letter-spacing: .04em; }
@@ -164,6 +136,21 @@ img.img-lost { min-height: 120px; padding: 16px; background: repeating-linear-gr
     & :is(p, li, dd, dt, small, span, figcaption) { color: #222 !important; }
     & .sec-h, & .sub-hero .row { display: block; margin-bottom: 4mm; border: 0; padding: 0; }
     & :is(.sec-h, .chap, .reel-head, .gate-in > span, .finale .ft-k) { display: block; break-inside: avoid; break-after: avoid; }
+    & .hd { margin-bottom: 3mm; break-after: avoid; }
+    & .hd p { max-width: none; margin-top: 1mm; font-size: 10pt; }
+    & :is(.sw, .pk-card, .qa > div, .qa dd, .own, .fq, .fq > section) { display: block; }
+    & :is(.sw, .pk-card, .qa > div, .both > div, .when > div, .trio > div, .steps li, .own, .sheet, .vows li, .firm > div) { margin: 0; padding: 2.5mm 0; border-radius: 0; background: none; break-inside: avoid; }
+    & :is(.sw, .pk-card) { border-top: .3mm solid #999; }
+    & .pk { display: block; max-width: none; }
+    & .pk-card > * { margin: 1.5mm 0 0; }
+    & .pk-all { break-inside: auto; border: 0; }
+    & :is(.pk-all, .xt-pick) > summary { display: none; }
+    & .sw-name b { padding: 0; background: none; color: #000 !important; }
+    & .cmp { font-size: 9.5pt; }
+    & .cmp :is(th, td) { padding: 1.6mm; }
+    & :is(.both, .xt, .sheet) { margin-top: 4mm; padding: 0; background: none; }
+    & .steps li::before { border: .3mm solid #000; background: none; color: #000; }
+    & .fq > section { margin-bottom: 5mm; }
     & .grid { gap: 4mm; }
     & .rcl.is-fold > .rcl-tiers { display: grid !important; }
     & .rcl.is-fold > .rcl-hint { display: block !important; }
@@ -211,6 +198,9 @@ img.img-lost { min-height: 120px; padding: 16px; background: repeating-linear-gr
     & .colophon::before { display: none; }
     & .colophon dl { display: grid; grid-template-columns: 1fr 1.5fr; column-gap: 8mm; width: 100%; border: 0; font-size: 8.5pt; }
     & .colophon-in { display: block; }
+    &[data-page="about"] .colophon dl, & [data-page="about"] .colophon dl { display: none; }
+    & .try li { padding: .9mm 0; }
+    & :is(.vows li, .firm > div) { padding: 1.6mm 0; }
     & .colophon dl > div { grid-template-columns: 24mm 1fr; padding: .6mm 0; border-color: #ddd; }
     & .colophon p { justify-content: space-between; margin: 2mm 0 0; padding: 0; font-size: 8.5pt; }
     & a { text-decoration: none; color: inherit !important; }
