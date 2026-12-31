@@ -52,22 +52,57 @@
         <a href="web#compare">나란히 견주기</a><a href="web#cost">비용</a><a href="portfolio">견본</a><a href="web#after">연 뒤 관리</a><a class="quick-print" href="demo-travel">관리 화면 직접 해 보기 →</a>
       </nav>
     </div>
-    <figure class="pair" aria-labelledby="pair-cap">
-      <a class="pair-tag" href="demo-travel">제작 예시 · 직접 해 보기 →</a>
-      <div class="pair-admin" aria-hidden="true">
-        <p class="pa-bar"><i></i><i></i><i></i><b>관리 화면<span> · 여행상품 수정</span></b></p>
-        <div class="pa-row"><span>상품명</span><em>제주 단체 3일</em></div>
-        <div class="pa-row is-changed"><span>출발일</span><em><s>4월 3일</s> 4월 10일 (토)</em></div>
-        <div class="pa-row is-changed"><span>1인 요금</span><em><s>389,000원</s> 359,000원</em></div>
-        <div class="pa-row"><span>상태</span><em>모집 중</em></div>
-        <p class="pa-save">저장</p>
+    <figure class="pair" data-hero aria-label="제작 예시: 업종과 상호를 바꿔 보는 홈페이지">
+      <div class="mk">
+        <div class="mk-tabs">
+          <span class="mk-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="mk-kinds" role="group" aria-label="예시 홈페이지 고르기">
+            <button type="button" data-kind="bakery" aria-pressed="true">빵집</button><button type="button" data-kind="class" aria-pressed="false">학원</button><button type="button" data-kind="clinic" aria-pressed="false">병원</button><button type="button" data-kind="corp" aria-pressed="false">회사</button>
+          </div>
+        </div>
+        <div class="mk-bar">
+          <label class="mk-name"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3L10.6 3a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2L5.5 12.8z"/></svg><input type="text" maxlength="12" placeholder="상호를 적어 보세요" aria-label="상호를 적으면 예시 홈페이지의 이름이 바뀝니다" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
+          <span class="mk-tag">제작 예시</span>
+        </div>
+        <div class="mk-view" aria-hidden="true">
+          <div class="ms ms-bakery is-on" data-site="bakery">
+            <p class="ms-note">이번 주 토요일은 오후 3시에 닫습니다</p>
+            <div class="ms-nav"><b data-name="우리 빵집">우리 빵집</b><span>오늘의 빵</span><span>매장</span><span>예약 주문</span></div>
+            <div class="ms-top">
+              <div class="ms-copy"><strong>손으로 굽는<br>매일의 빵</strong><p>아침 7시, 첫 빵이 나옵니다.</p><em>오늘의 빵 보기</em></div>
+              <img class="ms-photo" src="assets/img/hero/bread.webp" alt="" width="640" height="560">
+            </div>
+            <ul class="ms-row"><li><i></i><b>시골빵</b><span>오전 7시</span></li><li><i></i><b>크루아상</b><span>오전 9시</span></li><li><i></i><b>통밀빵</b><span>오전 11시</span></li></ul>
+          </div>
+          <div class="ms ms-class" data-site="class">
+            <p class="ms-note">방학 특강 접수를 시작했습니다</p>
+            <div class="ms-nav"><b data-name="우리 학원">우리 학원</b><span>수업 안내</span><span>시간표</span><span>상담</span></div>
+            <div class="ms-top">
+              <div class="ms-copy"><strong>배우는 즐거움이<br>머무는 곳</strong><p>학년과 요일로 시간표를 찾습니다.</p><em>레벨 테스트 신청</em></div>
+              <img class="ms-photo" data-src="assets/img/hero/class.webp" alt="" width="720" height="470">
+            </div>
+            <ul class="ms-row"><li><span>월</span><b>초등 국어</b></li><li><span>화</span><b>중등 영어</b></li><li><span>수</span><b>초등 수학</b></li><li><span>목</span><b>중등 수학</b></li><li><span>금</span><b>초등 영어</b></li></ul>
+          </div>
+          <div class="ms ms-clinic" data-site="clinic">
+            <p class="ms-note">이번 주 토요일은 진료를 쉽니다</p>
+            <div class="ms-nav"><b data-name="우리 병원">우리 병원</b><span>진료 안내</span><span>의료진</span><span>오시는 길</span></div>
+            <div class="ms-top">
+              <img class="ms-photo" data-src="assets/img/hero/plant.webp" alt="" width="648" height="700">
+              <div class="ms-copy"><strong>기다리기 전에,<br>먼저 예약하세요</strong><ul class="ms-row"><li><span>평일</span><b>09:00–18:30</b></li><li><span>점심</span><b>12:30–13:30</b></li><li><span>토요일</span><b>09:00–13:00</b></li></ul><em>진료 예약</em></div>
+            </div>
+          </div>
+          <div class="ms ms-corp" data-site="corp">
+            <p class="ms-note">새 제품 안내서를 올렸습니다</p>
+            <div class="ms-nav"><b data-name="우리 회사">우리 회사</b><span>회사소개</span><span>제품</span><span>고객지원</span></div>
+            <div class="ms-top">
+              <div class="ms-copy"><strong>복잡한 일을<br>한결 가볍게</strong><p>제품 소개부터 문의까지 한곳에서.</p><em>도입 문의</em></div>
+              <img class="ms-photo" data-src="assets/img/hero/glass.webp" alt="" width="480" height="420">
+            </div>
+            <ul class="ms-row"><li><b>제품</b><span>기능과 사양</span></li><li><b>도입 절차</b><span>상담부터 설치까지</span></li><li><b>자료실</b><span>안내서 내려받기</span></li></ul>
+          </div>
+        </div>
       </div>
-      <p class="pair-arrow" aria-hidden="true"><span>저장하면 바로 반영</span></p>
-      <div class="pair-view" aria-hidden="true">
-        <div class="pv-photo"><span>요금 변경</span></div>
-        <div class="pv-body"><b>제주 단체 3일</b><p>4월 10일 (토) 출발</p><p class="pv-price">1인 359,000원</p><p class="pv-btn">단체 견적 문의</p></div>
-      </div>
-      <figcaption id="pair-cap">관리 화면에서 일정과 요금을 고치면, 고객이 보는 화면에 바로 반영됩니다. 실제 고객 사이트가 아닌 제작 예시이며, 직접 고치는 화면은 ‘다시 쓰는 홈페이지’에 들어 있습니다.</figcaption>
+      <figcaption>적은 이름은 어디로도 보내지 않습니다.</figcaption>
     </figure>
     <div class="cue" aria-hidden="true"><i></i>아래로 내려 보기</div>
   </section>
@@ -207,6 +242,7 @@
 <script src="assets/js/mv.js"></script>
 <script src="assets/js/site.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/hero.js"></script>
 <script src="assets/js/lenis.min.js"></script>
 <script src="assets/js/fx.js"></script>
 <script src="assets/js/flow.js"></script>

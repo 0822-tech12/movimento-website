@@ -127,6 +127,12 @@
   /* 견본 확대 창의 '이런 홈페이지 상담하기': 본 견본 이름을 '추가 요청'에 옮깁니다(고치거나 지울 수 있음). */
   const applyFrom = () => {
     const d = MV.keep("mv:from").take();
+    if (d && d.org) { // 첫 화면에서 적은 상호와 고른 업종
+      f.org.value ||= String(d.org).slice(0, 100); f.kind.value ||= String(d.kind || "").slice(0, 40);
+      more.open = true; invalidate(); save();
+      out.value = "첫 화면에서 적으신 상호를 ‘상세 요청서’에 옮겼어요. 고치거나 지워도 됩니다.";
+      return;
+    }
     if (!d || !d.sample) return;
     const line = "참고한 견본: " + String(d.sample).replace(/\s+/g, " ").slice(0, 80);
     if (!f.notes.value.includes(line)) f.notes.value = [f.notes.value.trim(), line].filter(Boolean).join("\n");
