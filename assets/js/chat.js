@@ -35,6 +35,9 @@
 .mc-launch{position:fixed;z-index:60;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;height:52px;padding:0 20px 0 16px;border:0;border-radius:26px;background:var(--mc);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 10px 30px rgba(42,18,24,.28)}
 .mc-launch:hover{background:#7d3240}.mc-launch:focus-visible{outline:3px solid #e8c9a8;outline-offset:3px}
 .mc-launch svg{width:22px;height:22px;flex:none}
+.mc-launch span{max-width:9em;overflow:hidden;white-space:nowrap}
+/* 첫 화면을 지나면 이름을 접어 글을 덜 가립니다. 마우스를 올리거나 키보드로 고르면 다시 펴집니다. */
+#mchat.slim .mc-launch:not(:hover,:focus-visible){gap:0;padding:0 15px}#mchat.slim .mc-launch:not(:hover,:focus-visible) span{max-width:0;opacity:0}
 #mchat.open .mc-launch{display:none}
 #mchat.by-form .mc-launch{visibility:hidden;opacity:0;translate:0 14px}
 .mc-panel{position:fixed;z-index:61;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:380px;max-width:calc(100vw - 24px);height:min(620px,calc(100dvh - 36px));display:none;flex-direction:column;background:var(--mp);border:1px solid var(--ml);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(42,18,24,.3)}
@@ -69,7 +72,8 @@
 .mc-dots{display:inline-flex;gap:4px;padding:6px 2px;vertical-align:middle}.mc-dots i{width:6px;height:6px;border-radius:50%;background:var(--mm);opacity:.4}
 @media (prefers-reduced-motion:no-preference){.mc-msg,.mc-acts{animation:mc-in .26s cubic-bezier(.16,1,.3,1)}@keyframes mc-in{from{opacity:0;transform:translateY(8px) scale(.985)}}
 #mchat.open .mc-panel{animation:mc-pop .36s cubic-bezier(.16,1,.3,1) both;transform-origin:100% 100%}@keyframes mc-pop{from{opacity:0;transform:translateY(18px) scale(.96)}}
-.mc-launch{transition:background .25s,transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s,opacity .3s,translate .3s,visibility .3s}
+.mc-launch{transition:background .25s,transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s,opacity .3s,translate .3s,visibility .3s,gap .4s,padding .4s cubic-bezier(.16,1,.3,1)}
+.mc-launch span{transition:max-width .4s cubic-bezier(.16,1,.3,1),opacity .2s}
 .mc-launch:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(42,18,24,.34)}.mc-launch:active{transform:scale(.97);transition-duration:.08s}
 .mc-launch svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}.mc-launch:hover svg{transform:rotate(-8deg) scale(1.1)}
 .mc-launch::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:mc-ring 2.8s ease-out 4s 3 both}
@@ -307,9 +311,19 @@
   form.addEventListener("submit", (ev) => { ev.preventDefault(); ask(input.value); input.value = ""; });
   root.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && state.open) { ev.stopPropagation(); setOpen(false); } });
 
-  /* 상담 양식을 보는 동안에는 여는 단추가 글과 보내기 단추를 가리지 않게 비켜섭니다. */
-  const near = document.querySelector("#cform, #f");
-  if (near && window.IntersectionObserver) new IntersectionObserver((es) => root.classList.toggle("by-form", es[es.length - 1].isIntersecting), { rootMargin: "-45% 0px -12% 0px" }).observe(near);
+  /* 상담 양식을 보는 동안, 그리고 맨 아래 전화와 상담 단추가 지나가는 동안에는 여는 단추가 가리지 않게 비켜섭니다. */
+  const near = new Set();
+  const stepAside = (el, rootMargin) => el && new IntersectionObserver((es) => {
+    near[es[es.length - 1].isIntersecting ? "add" : "delete"](el);
+    root.classList.toggle("by-form", near.size > 0);
+  }, { rootMargin }).observe(el);
+  if (window.IntersectionObserver) {
+    stepAside(document.querySelector("#cform, #f"), "-45% 0px -12% 0px");
+    stepAside(document.querySelector(".last-go"), "-80% 0px 0px 0px");
+  }
+  const slim = () => root.classList.toggle("slim", scrollY > innerHeight * .4);
+  addEventListener("scroll", slim, { passive: true });
+  slim();
 
   if (state.open && !matchMedia("(max-width:560px)").matches) setOpen(true, true);
 })();
