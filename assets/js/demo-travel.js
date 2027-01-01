@@ -146,7 +146,7 @@
       history.push({ before: clone(live), changes: list });
       live = clone(draft); view = "live";
       paintPick(); fill(); render(); paintLog(); setStep("publish"); showFrame();
-      say("공개했어요(가상). 고객 화면의 상품 화면과 일정표가 함께 바뀌었어요. 잘못 올렸다면 ‘마지막 공개 되돌리기’를 눌러 보세요.");
+      say("공개했어요. 고객 화면의 상품 화면과 일정표가 함께 바뀌었어요. 잘못 올렸다면 ‘마지막 공개 되돌리기’를 눌러 보세요.");
     } else if (act === "undo") {
       const h = history.pop();
       if (!h) return;

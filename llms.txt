@@ -21,7 +21,7 @@
 ## 안내
 
 - [자주 묻는 질문](https://www.movimento.co.kr/faq): 비용, 만든 뒤 관리, 상품과 기능, 상담과 진행에 관한 문답
-- [눌러 보는 견본](https://www.movimento.co.kr/portfolio): 빵집(한 페이지), 학원(시간표 찾기와 상담 신청), 미용실(예약과 사장님 화면), 여행사(요금을 고치고 되돌리는 관리 화면). 실제 고객 사이트가 아닌 가상 제작 견본
+- [눌러 보는 견본](https://www.movimento.co.kr/portfolio): 빵집(한 페이지), 학원(시간표 찾기와 상담 신청), 미용실(예약과 사장님 화면), 여행사(요금을 고치고 되돌리는 관리 화면). 모비멘토가 만든 제작 견본
 - [문의](https://www.movimento.co.kr/contact): 전화, 이메일, 적어서 보내는 양식
 - [회사소개](https://www.movimento.co.kr/about): 지키는 약속 다섯 가지와 회사 정보
 
