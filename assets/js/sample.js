@@ -1,5 +1,5 @@
 /* 눌러 보는 견본(sample-빵집·학원·미용실)이 함께 쓰는 동작. 어디로도 보내지 않고 이 화면에서만 움직입니다.
-   <body data-kind="빵집" data-sample="빵집 견본(알리기)"> · [data-name] 상호 자리 · [data-fake="안내"] 견본이라 실제로는 하지 않는 단추 · [data-consult] 상담으로 */
+   <body data-kind="빵집" data-sample="빵집 견본(한 페이지 홈페이지)"> · [data-name] 상호 자리 · [data-fake="안내"] 견본이라 실제로는 하지 않는 단추 · [data-consult] 상담으로 */
 (() => {
   const { kind, sample } = document.body.dataset, box = MV.keep("mv:from");
 
